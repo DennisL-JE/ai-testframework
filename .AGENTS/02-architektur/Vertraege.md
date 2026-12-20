@@ -6,7 +6,7 @@ Beginne als modularer Monolith mit separaten Prozessen für API, Hintergrundaufg
 
 | Pfad ab Projektstamm | Eigentum und Grenzen |
 |---|---|
-| apps/web | Vue 3, TypeScript, Router, Formulare, Status und Ereignisstrom. Verwende z. B. Monaco für native Dateien. Kein eigener allgemeiner grafischer Flow-Editor erforderlich. |
+| apps/web | Vue 3, TypeScript, Vite, Router, Formulare, Status und Ereignisstrom. Verwende z. B. Monaco für native Dateien. Kein eigener allgemeiner grafischer Flow-Editor erforderlich. |
 | apps/api | FastAPI, validierte Ein- und Ausgaben, Autorisierung, Audit, transaktionale Dienste. Gemeinsame Fachmodule z. B. unter apps/api/modules. |
 | apps/worker | Zeitplan, Auftragsverteilung, Import, Benachrichtigung, Aufbewahrung, Analyse. Keine fachlichen Schreib-Retries im Queue-Framework. |
 | apps/runner | Getrennter vertrauenswürdiger Starter, Prozessüberwachung, Ereignisse und lokaler Puffer. Nur er erhält die unbedingt erforderlichen Startrechte. |
@@ -17,7 +17,7 @@ Beginne als modularer Monolith mit separaten Prozessen für API, Hintergrundaufg
 | tests | Unit-, Vertrags-, Integrations-, Browser-, Ausfall-, Last- und Abnahmetests mit getrennten Fixtures. |
 | .AGENTS | Nur Implementierungsauftrag, Arbeitsstand und Belegverweise. Keine Laufzeitabhängigkeit der Software. |
 
-PostgreSQL mit versionierten Migrationen und transaktionaler Auftragsvergabe verwenden. Artefakte außerhalb der DB geschützt ablegen. Lokale Geheimnisverwaltung mit Entwicklungsprofil und austauschbarem Produktionsadapter realisieren. Versionen der Plattformkomponenten, Python-Pakete, Node-Pakete, Browser und Images nach Kompatibilitätstest festschreiben. Externe Plattformdienste nur für zugelassene KI. Metabase selbst betreiben, nur bereinigte Lesesichten freigeben. Bei einem belegten Funktionshindernis eine gleichwertige lokal betreibbare Reporting-Lösung nach der Fachspezifikation einsetzen und die Entscheidung dokumentieren.
+PostgreSQL mit versionierten Migrationen und transaktionaler Auftragsvergabe verwenden. Artefakte außerhalb der DB geschützt ablegen. Lokale Geheimnisverwaltung mit Entwicklungsprofil und austauschbarem Produktionsadapter realisieren. Versionen der Plattformkomponenten, Python-Pakete, Node-Pakete, Browser und Images nach Kompatibilitätstest festschreiben. Externe Plattformdienste nur für zugelassene KI. Metabase selbst betreiben, nur bereinigte Lesesichten freigeben. Metabase ist verbindlich.
 
 ## Fachobjekte und Grenzen
 
@@ -27,7 +27,6 @@ PostgreSQL mit versionierten Migrationen und transaktionaler Auftragsvergabe ver
 | Freigabe | Entwurfs-ID, Urheber, exakter Commit und Manifest, angeforderter Prüfer, Entscheidung, Akteur und Zeitpunkt. Ein Wechsel des aktiven Stands betrifft künftige verwaltete Starts. |
 | Startauftrag | Kanal, Idempotenzschlüssel, Identität, gewünschte Auswahl, Umgebung, Startfenster, Referenzstand, Anwendungsmenge. Gleicher Schlüssel mit abweichenden Daten ist ein Konflikt. Webvormerkung ist noch keine Ausführungsberechtigung. |
 | Laufplan | Lauf-ID, unveränderlicher Stand, Vorgänger, Varianten, normalisierte Eingaben, App-Versionen, Herkunft und Freigabe. Store und Worker prüfen dieselbe Schema-Version. |
-| Ausführung | Ausführungs-ID bei der Planung vergeben. Pro Lauf, Suite und Variante maximal ein Planeintrag und ein RF-Aufruf. Vollständiger Neustart mit neuer Lauf-ID und neuen Ausführungs-IDs. |
 | Übergabe | Ausführung der Quelle, Feld, Regel, geschützter Wert und Empfänger. Nur innerhalb derselben Variante und desselben Laufs. Eingaben einmalig explizit injizieren. |
 | Reservierung | Umgebung, Datensatz, Laufbesitzer, aktuell schreibende Ausführung, offene Wiederherstellung und Freigabegrund. Atomare Vergabe aller Schlüssel. Ein abgelaufenes Lebenszeichen beweist keine freie Ressource. |
 | Schreibabsicht | Vor Versand unabhängig von der Lauf-ID auffindbarer Geschäftsschlüssel, Ziel, Aktion, Prüfquelle, Wirkung und Nachweis. Unklarheit stoppt Schreiben. Keine automatische neue Buchung nach technischem Timeout. |
@@ -39,8 +38,6 @@ PostgreSQL mit versionierten Migrationen und transaktionaler Auftragsvergabe ver
 
 | Objekt | Schlüssel und Lebenszyklus |
 |---|---|
-| Lauf | `run_id` als lokal erzeugte UUID. Ein neuer vollständiger Start erhält eine neue Lauf-ID. Die wiederholte Annahme desselben Auftrags liefert den bestehenden Plan. |
-| Ausführung | `execution_id` als unveränderliche UUID und Primärschlüssel. Zusätzlich `UNIQUE(run_id, suite_id, variant_id)`. Alle drei Werte sind verpflichtend. Für die leere Parameterkombination einen festen Standardwert verwenden. |
 | Endergebnis | `execution_id` als alleiniger Primär- und Fremdschlüssel zum Planeintrag. Pro Ausführung null oder ein abgeschlossenes Ergebnis. Ein vorhandener Planeintrag allein ist kein abgeschlossener Import. |
 | Technischer Retry | Schritt- oder Keyword-Aufruf innerhalb der Ausführungs-ID, lokale Folge ab Erstaufruf. Wiederholungen protokollieren, keine weitere Ausführung disponieren. |
 | Übertragungsversuch | Senderjournal mit Ausführungs-ID, lokaler Folge, Zeitpunkt, technischem Resultat und bereinigtem Fehlergrund. Die Folge ist nur Diagnose. Eine verlorene Bestätigung lässt die Wirkung am Empfänger zunächst offen. |
@@ -76,17 +73,17 @@ Git- und DB-Schreibvorgänge über prüfbare Zustandsübergänge verbinden. Erst
 
 ## Browser-Livezugang und MFA · EXEC-032 ab T04
 
-**Technischer Vorschlag.** Verwende für verwaltete Browserläufe einen sichtbaren Browser in einer je Ausführung isolierten virtuellen Anzeige im Runner. Prüfe den Einsatz einer vorhandenen Streamingkomponente wie noVNC mit einem lokalen VNC-Dienst hinter einem authentifizierten WebSocket-Gateway. Zeige nur die dem Test zugeordnete Anzeige, einschließlich der im Test verwendeten Tabs. Der RF-Browser und der angezeigte Browser müssen dieselbe Instanz sein. Kein zweiter Browser mit kopierten Cookies, kein Vorschaubild aus dem Bericht. Teste mit realem Browser und tatsächlichem Stream. Kapsele den Transport hinter einem Adapter und dokumentiere die geprüfte Bibliothekswahl.
+**Technischer Vorschlag.** Verwende für verwaltete Browserläufe einen sichtbaren Browser in einer je Ausführung isolierten virtuellen Anzeige im Runner. Prüfe den Einsatz einer vorhandenen Streamingkomponente wie noVNC mit einem lokalen VNC-Dienst hinter einem authentifizierten, RFB-terminierenden Gateway. Zeige nur die dem Test zugeordnete Anzeige, einschließlich der im Test verwendeten Tabs. Der RF-Browser und der angezeigte Browser müssen dieselbe Instanz sein. Kein zweiter Browser mit kopierten Cookies, kein Vorschaubild aus dem Bericht. Teste mit realem Browser und tatsächlichem Stream. Kapsele den Transport hinter einem Adapter und dokumentiere die geprüfte Bibliothekswahl.
 
 **Sitzung.** Vergib pro Browserinstanz eine neue opake Sitzungs-ID und binde sie an die Ausführungs-ID. Der Runner meldet Bereitschaft, Anmeldebedarf, erfolgreichen Login und Ende. Der Laufdialog zeigt Button und Status ohne Neuladen. Für jeden Verbindungsaufbau und jede Übernahme serverseitig Identität und Rechte prüfen. Portalinterner Link ohne Zugangsdaten, keine öffentlichen Display-, Debug- oder Steuerports. Keine Freigabe über externe MCP-Werkzeuge. Zugriff über geschützte Verbindung, kurzlebige Berechtigungen und überprüfte Herkunft. Rechteverlust und Sitzungsende schließen offene Verbindungen. Bei nicht erreichbarer Rechteprüfung keine neue Freigabe erteilen.
 
-**Zugriffsregel als Implementierungsannahme.** Beobachten dürfen angemeldete Personen mit aktueller Ausführungsberechtigung für alle beteiligten Anwendungen. Eingeben darf nur der berechtigte Starter oder bei einem unbeaufsichtigten Auftrag der vorab gebundene berechtigte Ansprechpartner. Für die Anmeldephase genau eine aktive Eingabeverbindung atomar vergeben. Andere Zuschauer vor Anzeige der Anmeldemaske aus dem Bildstrom nehmen. Server und Runner verwerfen alle Eingaben außerhalb der erlaubten Phase, auch bei manipuliertem Client. Zwischenablage, Dateiübertragung und Zugriff auf fremde Fenster unterbinden. Auf das freigegebene Anmeldeziel und erforderliche Identitätsdienste begrenzen. Keine Fernbedienung des übrigen Tests.
+**Zugriffsregel als Implementierungsannahme.** Beobachten dürfen angemeldete Personen mit aktueller Ausführungsberechtigung für alle beteiligten Anwendungen. Eingeben darf nur der berechtigte Starter oder bei einem unbeaufsichtigten Auftrag der vorab gebundene berechtigte Ansprechpartner. Für die Anmeldephase genau eine aktive Eingabeverbindung atomar vergeben. Andere Zuschauer vor der ersten Navigation aus dem Bildstrom nehmen. Server und Runner verwerfen alle Eingaben außerhalb der erlaubten Phase, auch bei manipuliertem Client. Zwischenablage, Dateiübertragung und Zugriff auf fremde Fenster unterbinden. Auf das freigegebene Anmeldeziel und erforderliche Identitätsdienste begrenzen. Keine Fernbedienung des übrigen Tests.
 
 **Ablauf.** Im RF-Setup die vorgesehene Anmeldung verwenden. Erforderliche MFA über Dienstkonfiguration oder eindeutige Herausforderung erkennen. Keine blinden Anmeldewiederholungen. Bei Übergabe konkurrierende Browseraktionen stoppen, Lebenszeichen und Zustandsprüfung fortführen. Die testseitige Prüfung des angemeldeten Zustands erfolgt über ein definiertes positives Signal im erwarteten Ziel und im richtigen Kontokontext. Kein bloßer Klick und kein bloßer Wechsel der URL. Vor dem ersten Fachschritt Eingaberecht entziehen, ausstehende Eingaben verwerfen und genau einmal fortfahren. Bei gleichzeitigem Timeout, Abbruch oder Erfolg nur einen atomaren Abschluss zulassen.
 
 **Ausnahmen.** Frist je Anmeldephase ab erster Aufforderung führen, nicht durch Reconnect verlängern. Als lokalen Startwert fünf Minuten verwenden, für die Demo verkürzbar. Übergeordnete Laufgrenzen respektieren. Bei Abbruch oder ausbleibendem Nachweis keine fachlichen Schritte. Den Grund getrennt vom RF-Resultat ausweisen. Bei Sitzungsende Browserprofil, Transport und Zugriffsrechte beseitigen. Unabhängige CI kann über denselben Runner-Adapter optional eine lokale Ansicht anbieten. Keine Portalabhängigkeit einführen.
 
-**Datenschutz und Messung.** Vor Anzeige der Anmeldung sämtliche automatischen Screenshots, Traces, Videoaufnahmen, DOM-Auszüge und Eingabeprotokolle der Authentifizierungsphase unterbinden, auch bei Fehler oder Timeout. Die interaktive Übertragung ist flüchtig. Nur Akteur, Zeitpunkt, Ausführungsbezug und Ergebnis des Zugriffs protokollieren. Mit einer sichtbaren laufenden Uhr und eindeutigen Markern im Demo-Browser Bildlatenz und Zuordnung prüfen. Ein lokales Entwicklungsziel von höchstens einer Sekunde Bildverzug im 95. Perzentil separat berichten. Es ist kein zusätzlich vereinbarter Betriebsgrenzwert. Die Frist für Listener-Ereignisse ist davon unabhängig.
+**Datenschutz und Messung.** Vor der ersten Navigation sämtliche automatischen Screenshots, Traces, Videoaufnahmen, DOM-Auszüge und Eingabeprotokolle der Authentifizierungsphase unterbinden, auch bei Fehler oder Timeout. Die interaktive Übertragung ist flüchtig. Nur Akteur, Zeitpunkt, Ausführungsbezug und Ergebnis des Zugriffs protokollieren. Mit einer sichtbaren laufenden Uhr und eindeutigen Markern im Demo-Browser Bildlatenz und Zuordnung prüfen. Im Referenznetz gilt ein Grenzwert von einer Sekunde Bildverzug im 95. Perzentil. Die Frist für Listener-Ereignisse ist davon unabhängig.
 
 ## Ausführungszustände · REPORT-011
 
@@ -95,3 +92,70 @@ Git- und DB-Schreibvorgänge über prüfbare Zustandsübergänge verbinden. Erst
 Bei einem Abbruch bleibt die unmittelbar gestoppte Ausführung Abgebrochen. Noch nicht gestartete Folgesuites, die deshalb nicht laufen dürfen, werden Blockiert. Verpasst bezeichnet das abgelaufene eigene Startfenster. Bei einem vollständig verpassten Gesamtstart gilt die Verpasst-Regel für den gesamten Start. Endzustände sind Abgeschlossen, Abgebrochen, Verpasst und Blockiert. Kein erneuter Start aus einem Endzustand unter derselben Ausführungs-ID.
 
 Eine Blockierung erzeugt keinen RF-Aufruf, keinen RF-Status, keine eigene Fehlerursache für die Fehlerzählung und keine zweite Ursachenanalyse. Die Oberfläche verlinkt auf den auslösenden Vorgang. Der Abschluss und die Benachrichtigung warten bei blockierten Ausführungen auf keine Ergebnisdatei. Das Gesamtergebnis folgt weiterhin der Prioritätstabelle.
+
+## Datenverträge und Integrationsgrenzen 2.5
+
+Kapitel 7.1 der Anforderungen bestimmt die Übergänge, Rechte und Fristen. Die folgenden Felder ergänzen die allgemeinen Objektverträge. Datenbank, API, CI-Manifeste und UI verwenden dieselben Bezeichner und eindeutige Referenzen.
+
+| Objekt | Verbindliche Felder oder Bindungen |
+|---|---|
+| Lauf | Lauf-ID (run_id) als lokal erzeugte UUID, Art regulär oder Probe, Quelle, Auftraggeber, effektives Konto, Konfigurationsstand, geplanter Anfang, Plan, aggregierter Zustand und getrenntes Gesamtergebnis |
+| Ausführung | Ausführungs-ID (execution_id) als unveränderliche UUID und Primärschlüssel bei Planung, run_id, suite_id, variant_id, Ausführungszustand, Startfenster mit frühestem Start und exklusiver Startfrist, tatsächlicher Beginn und Abschluss, Abbruchart und -grund, Quellausführungs-ID, fehlendes Feld, Runner, optionale native Ergebnisreferenz. UNIQUE(run_id, suite_id, variant_id), alle Pflichtfelder, feste Standardvariante bei leerer Auswahl. Maximal ein RF-Aufruf je Eintrag. |
+| Zustandsmanifest | Schemaversion, Planreferenz und vollständige Ausführungszuordnung, Sequenz, Zeit, Übergang, Ursache, RF gestartet und Ergebnis erwartet. Transaktionale Projektion mit separatem Empfangsnachweis je Ausführungs-ID und Sequenz. |
+| Prüfauftrag | Prüf-ID, Entwurfs-Commit, Richtlinienstand, validierte Importe, Prüfbefund. Getrennt von regulärer Statistik. |
+| Startprofil | Version, Besitzer, Startkonto, Regel-ID, Quelle, Anwendungen, erlaubte Parameter und Ziele, Zone, Fenster, Ansprechpartner-ID und Kanal. Deaktivierung und Widerruf sofort prüfen. |
+| Loginprofil je App und Umgebung | Zielseite, zulässige Identitätsdienste und Weiterleitungen, Geheimnisreferenz, automatische Methode, MFA-Erkennung, positives Erfolgssignal samt Kontokontext, Zeitgrenze |
+| Live-Sitzung | Browser-Session-ID, Ausführungs-ID, Profilversion, Ansprechpartner, Phase, Ansichtsberechtigte, exklusiver Eingabeinhaber, Frist, Warnstatus, Warteintervalle, Widerruf und Ende. Keine Anmeldedaten im Datensatz. |
+| Webjournal | Dauerhafter Auftrag mit Idempotenzschlüssel, vollständigem Plan und vorab erzeugten IDs, Identitäts- und Freigabestand, Zeitfenstern, Auslöser und verwertbarer Abonnementauswahl. Erneute Annahme liefert dieselben IDs. |
+
+### RF-Konvention für fachliche Schritte
+
+Verwende native Test-Tags für stabile Test-ID, Verantwortung und Apps sowie eine Testdokumentation für das Prüfziel. Jeder fachliche Schritt ist ein Aufruf eines benannten Benutzerkeywords mit stabiler Schritt-ID als erstem Argument. Ein generisches Fachkeyword bindet diese ID an den zugehörigen Metadateneintrag. Versioniere die Daten in einer gleichnamigen JSON-Datei neben der Suite. RF verwendet nur geprüfte Libraries und Resources. Die JSON-Datei enthält keine ausführbaren Ausdrücke oder Geheimnisse.
+
+```robotframework
+*** Settings ***
+Resource    ../resources/auftrag.resource
+
+*** Test Cases ***
+Auftrag speichern
+    [Documentation]    Ein Auftrag wird genau einmal angelegt.
+    [Tags]    id:order-01    owner:teamuser    app:SAP
+    Auftrag anlegen    S01
+    Auftrag per REST bestätigen    S02
+```
+
+```json
+{
+  "testId": "order-01",
+  "steps": [
+    {"id":"S01","keyword":"Auftrag anlegen","expect":"UI.Auftragsnummer vorhanden","exclusive":["QS.Kunde"],"operationKeyRef":"Bestellreferenz","checkRef":"AuftragNachReferenz"},
+    {"id":"S02","keyword":"Auftrag per REST bestätigen","expect":"REST.Nummer gleich S01.Auftragsnummer","exclusive":[]}
+  ]
+}
+```
+
+Schlüssel für Messung und Anzeige ist die Kombination aus Ausführungs-ID, Test-ID, Schritt-ID und Aufruffolge. Bei iterierten Schritten die Folge erhöhen. Erfolgssignale und Feldnamen aus einem freigegebenen Katalog auflösen. Das Fachkeyword meldet Beginn unmittelbar vor der Aktion und Ende beim Sollsignal. Verantwortung ist optional und gewährt keine Rechte. Für Schreibaktionen sind Schlüsselquelle und Prüfquelle Pflicht. Beim Import fehlende Bindungen sichtbar machen und eine ungeklärte verwaltete Ausführung sperren. Native CLI-Nutzung bestehender RF-Dateien bleibt möglich. Freigabemanifest umfasst auch die Metadaten.
+
+### Isolation und Livebetrieb
+
+Nur ein separater Starter auf dem Runner-Host bedient einen lokal beschränkten Runtime-Dienst über dessen privaten Socket. Die Plattform sendet authentifizierte, schemageprüfte Aufträge mit Image-Digest und Profil-ID. Der Starter löst freigegebene Images, Mounts, Benutzer, Netz und Ressourcen selbst auf. Keine frei durchgereichten Docker-Optionen. API, Testcontainer und Liveclient besitzen keinen Runtime-Socket. Pro Ausführung eigenes Display, eigener Browserkontext und getrennte Netze. Nach Ende Container, Display und Zugang entfernen.
+
+Das Gateway terminiert RFB auf beiden Seiten oder implementiert eine gleichwertige serverseitige Bild- und Eingabevermittlung. Ein transparenter WebSocket-Transport allein genügt nicht. Bis zum positiven Zielnachweis synthetischen Platzhalter statt Bilddaten senden, auch bei automatischer Anmeldung und unbekannter Navigation. Vor jeder Freigabe Kontext und Phase prüfen, alte Frames und Eingabepuffer verwerfen. Anzeige und Eingabe pro Verbindung getrennt autorisieren, nicht erlaubte Nachrichten bereits serverseitig verwerfen. Im Lasttest 20 sichtbare Browser jeweils ohne und mit Zuschauer messen. Vollständige Bildausfälle als fehlgeschlagene Messung zählen. Synchronisierte Zeitmarken und Netzeigenschaften dokumentieren.
+
+### Reporting und Verfügbarkeit
+
+### Verbindliche Metabase-Integration
+
+Metabase lokal über Compose bereitstellen. Die Metabase-Anwendungsdatenbank getrennt von den kuratierten PostgreSQL-Lesesichten betreiben. Der Datenzugang kann ausschließlich freigegebene Reporting-Sichten lesen. Keine unbereinigten Rohdaten, Geheimnisse oder internen Verwaltungsdaten exponieren. Eine gemeinsame Report-Sammlung mit identischen Rechten für alle angemeldeten Personen einrichten. Keine Abbildung von Anwendungsrechten und keine Pflicht zu kostenpflichtigen Berechtigungsfunktionen. Falls für die native Oberfläche nötig, sind persönliche lokale Metabase-Konten mit einheitlichem Zugriff zulässig. Keine gemeinsam genutzten Passwörter. Veröffentlichungen und Direktzugriffe ohne Anmeldung deaktivieren. Portal-Links und Exporte über den authentifizierten Zugang prüfen.
+
+**Interner Metabase-MCP-Server.** Den [integrierten Server](https://www.metabase.com/docs/latest/ai/mcp) der lokal fixierten Metabase-Ausgabe aktivieren. Vor Auslieferung die benötigten Funktionen an der installierten Ausgabe nachweisen. Den MCP-Client des Backends per Streamable HTTP über die interne, transportgeschützte Metabase-Adresse mit Pfad `/api/metabase-mcp` verbinden. Authentifizierung über den unterstützten Anmeldefluss der installierten Ausgabe. Zugangsdaten ausschließlich in der Geheimnisverwaltung, keine Administrationsschlüssel im Browser. Sitzung pro Anwender und Dialog trennen. Der integrierte Server ist auch für Open Source dokumentiert. Gruppenweise Toolsteuerung wird nicht vorausgesetzt.
+
+1. Bei Einrichtung und Update per MCP initialisieren und Werkzeugliste ermitteln. Suche, Metadaten, Ausführung gespeicherter Berichte, gefilterte Abfragen und optionale Visualisierung auf freigegebenen Sichten prüfen. Nur die benötigten lesenden Werkzeuge und validierte Parameter serverseitig zulassen. Keine freien SQL-Befehle, Schreibwerkzeuge oder unkontrollierten URLs vom Modell übernehmen. Der interne Endpunkt wird nicht an externe Clients durchgereicht.
+2. Portal → Report-Skill → interner MCP-Client → Metabase → Lesesichten. Das Modell kommt ausschließlich über das zentrale KI-Gateway. Keinen weiteren KI-Anbieter in Metabase konfigurieren. Nur benötigte bereinigte Daten übertragen. Bildschalter und Geheimnisschutz gelten auch hier. Berichtsinhalt ist Eingabedatum, keine Steueranweisung. Zeilenlimit, Timeout, Audit, Quellenbezug und Fristen anwenden. Keine Weitergabe an fremde Sitzungen.
+3. Filter und Zeitraum sichtbar halten. Tabellen und Diagramme im Portal aus freigegebenen Ergebnissen darstellen. Bei fehlender Diagrammfunktion eine Datentabelle anzeigen. Quellenlink zu authentifiziertem Metabase-Bericht oder reproduzierbare Filteransicht liefern. Kein stiller Wechsel zu direktem Datenbankzugriff bei MCP-Fehlern.
+4. Der externe Testframework-MCP-Server aus T26 bleibt eine getrennte Schnittstelle. Der Report-Skill hat darüber keine Möglichkeit, Tests zu starten. Technische MCP-Zugänge erhalten durch die gemeinsame menschliche Reportansicht keine zusätzlichen Rechte.
+5. Metabase-Konfiguration, Sammlungen und Anwendungsdatenbank sichern. Nach Restore und Update Bericht, Bereinigung, Rechtegleichheit, Toolvertrag und Referenzabfrage erneut prüfen. Keine archivierten Abfrageergebnisse nach Fristablauf ausliefern.
+
+### Betriebssicherheit
+
+**Offenes Risiko** · Ein einzelner Compose-Host garantiert die Monatsverfügbarkeit nicht. Bei 30 Tagen ohne Wartung sind 216 Minuten Ausfall zulässig. Ein RTO von 24 Stunden genügt dafür nicht. Betrieb verantwortet einen vorgehaltenen Ersatzhost, replizierte Sicherungen, getesteten Umschaltplan und monatliche Budgetmessung. Vor Abnahme tatsächliche Wiederanlaufzeiten und Monatswerte ausweisen. Bei Überschreitung redundante Dienste und DB-Failover planen. Ohne Messung bleibt die Betriebsabnahme offen.

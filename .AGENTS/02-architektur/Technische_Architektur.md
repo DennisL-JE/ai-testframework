@@ -1,7 +1,7 @@
 # Technische Architektur für das Testframework
 
-**Architekturstand 2.4 · 20. Dezember 2026**  
-Grundlage ist [Anforderungen 2.4](../01-soll/Anforderungen.md) mit 124 Anforderungen und 164 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Agentenpakets 2.4. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
+**Architekturstand 2.6 · 20. Dezember 2026**  
+Grundlage ist [Anforderungen 2.6](../01-soll/Anforderungen.md) mit 124 Anforderungen und 196 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Agentenpakets 2.6. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
 
 ## 1. Empfehlung
 
@@ -45,15 +45,15 @@ Die beiden Puffer liegen außerhalb der kurzlebigen Testcontainer. Die Pfeile ze
 
 | Baustein | Technischer Vorschlag | Aufgabe und Grenze |
 | --- | --- | --- |
-| Weboberfläche | React, TypeScript, Vite | Fachansicht, Variantenwahl, Scope-Editor, Dialoge, Freigaben, Status und Ergebnisdetails |
+| Weboberfläche | Vue 3, TypeScript, Vite | Fachansicht, Variantenwahl, Scope-Editor, Dialoge, Freigaben, Status und Ergebnisdetails |
 | Web-API | FastAPI, Pydantic, SQLAlchemy, Alembic | Eingaben prüfen, Anwendungsrechte durchsetzen, Zustandswechsel und Migrationen steuern |
 | MCP | Separater Adapter vor den gleichen Anwendungsfunktionen | Nur zulässige Listen-, Lese- und Startoperationen. Kein allgemeiner Zugriff auf die internen Verwaltungsfunktionen |
 | Scope-Bibliothek | Python-Paket im Test-Repository oder aus demselben Checkout installierbar | Abhängigkeiten prüfen, Varianten bilden, Felder zuordnen und Startentscheidungen berechnen |
 | Hintergrundprozesse | Python-Worker aus demselben Backend-Quellstand | Zeitplanung, Auftragsvergabe, Import, Benachrichtigung, Bereinigung und Analyse mit getrennten Warteschlangen |
 | Datenhaltung | PostgreSQL, optional pgvector | Transaktionen, Reservierungen, Aufträge, Ergebnisindex, Verlauf und semantische Suche [3, 7] |
 | Artefakte | Vorhandener lokaler S3-kompatibler Speicher, alternativ dedizierter interner Dateispeicher | Geschützte Ergebnisdateien, Screenshots, Logs und Belege mit Löschfristen |
-| Ausführung | Ausführungs-ID, Lauf, Suite, Variante, Runner, optionaler RF-Status und Blockierungsgrund | Plan vor Zuteilung speichern. Je Lauf, Suite und Variante höchstens ein RF-Aufruf. |
-| Auswertung | RF-Ausgaben, Rebot und lokal betriebenes Metabase | Native Testdetails und frei konfigurierbare historische Auswertungen über SQL-Lesesichten [1, 2, 5] |
+| Runner | Getrennter Host-Starter und isolierte Testcontainer | Ein RF-Aufruf je gestarteter Ausführung |
+| Auswertung | RF-Ausgaben, Rebot und lokales Metabase | Native Testdetails und frei konfigurierbare historische Auswertungen über SQL-Lesesichten [1, 2, 5] |
 | Geheimnisse | Bestehende interne Geheimnisverwaltung, bei Bedarf lokaler OpenBao-Dienst | Technische Identitäten, befristete Zugänge und isolierte Bereitstellung je Auftrag |
 | Betrieb | Docker Compose, optional Prometheus, Grafana und Loki | Installation, Dienstzustände, Kapazität und Betriebsprotokolle. Fachliche Testberichte bleiben in der Ergebnisansicht |
 
@@ -149,8 +149,6 @@ Die Datenbanktransaktion endet vor dem RF-Start. Ein fehlendes Lebenszeichen lö
 | --- | --- | --- |
 | Testdefinition | Fachliche ID, Pfad, Commit, Verantwortlicher | Inhalt aus Git, Historie über stabile ID |
 | Freigabe | Commit, Urheber, angeforderte Prüfung, Entscheidung, Akteur, Zeitpunkt | Kein Übertrag auf einen neuen Stand |
-| Lauf | Lauf-ID, Startquelle, Umgebung, Commit, Zeitfenster, Zustand, Gesamtergebnis | Vollständiger Neustart erhält neue ID |
-| Ausführung | Ausführungs-ID, Lauf, Suite, Variante, Runner, optionaler RF-Status und Blockierungsgrund | Plan vor Zuteilung speichern. Je Lauf, Suite und Variante höchstens ein RF-Aufruf. |
 | Feldübergabe | Quell- und Zielschritt, Typ, Wertreferenz, Herkunft | Nur aus demselben Lauf und derselben Variante |
 | Datenreservierung | Umgebung, Anwendung, Objektart, Objektkennung, Lauf, aktueller Nutzer, Bereinigungszustand | Höchstens ein zentraler Eigentümer je Schlüsselkombination |
 | Schreibvorgang | Geschäftsschlüssel, Ziel, Aktion, Nachweis, Ergebnis, Prüfzeit | Eigenständige Prüfung über Laufgrenzen hinweg |
@@ -162,8 +160,6 @@ Die Datenbanktransaktion endet vor dem RF-Start. Ein fehlendes Lebenszeichen lö
 
 | Objekt | Schlüssel und Lebenszyklus |
 |---|---|
-| Lauf | `run_id` als lokal erzeugte UUID. Ein neuer vollständiger Start erhält eine neue Lauf-ID. Die wiederholte Annahme desselben Auftrags liefert den bestehenden Plan. |
-| Ausführung | `execution_id` als unveränderliche UUID und Primärschlüssel. Zusätzlich `UNIQUE(run_id, suite_id, variant_id)`. Alle drei Werte sind verpflichtend. Für die leere Parameterkombination einen festen Standardwert verwenden. |
 | Endergebnis | `execution_id` als alleiniger Primär- und Fremdschlüssel zum Planeintrag. Pro Ausführung null oder ein abgeschlossenes Ergebnis. Ein vorhandener Planeintrag allein ist kein abgeschlossener Import. |
 | Technischer Retry | Schritt- oder Keyword-Aufruf innerhalb der Ausführungs-ID, lokale Folge ab Erstaufruf. Wiederholungen protokollieren, keine weitere Ausführung disponieren. |
 | Übertragungsversuch | Senderjournal mit Ausführungs-ID, lokaler Folge, Zeitpunkt, technischem Resultat und bereinigtem Fehlergrund. Die Folge ist nur Diagnose. Eine verlorene Bestätigung lässt die Wirkung am Empfänger zunächst offen. |
@@ -193,7 +189,7 @@ Für eigenständige CI muss die Referenz aus dem Zielsystem oder aus einem dauer
 
 ### Reservierung und Bereinigung
 
-Für zentral verwaltete Ausführungen gehört die Reservierung dem Lauf. Eine abhängige Suite darf sie nach Ende der vorherigen Nutzung übernehmen. Der Scheduler verhindert gleichzeitig konkurrierende Nutzung desselben Objekts. Vor dem Rücksetzen wird geprüft, ob der erwartete Zustand noch vorliegt. Bei Fremdänderung oder Fehler bleibt das Objekt bis zur Klärung gesperrt. Ein separater Bereinigungsauftrag wiederholt nur fehlgeschlagene Aktionen.
+Der zentrale Lauf reserviert vor seinem ersten Aufruf sämtliche exklusiven Schlüssel gemeinsam oder keinen. Eine abhängige Suite darf sie nach Ende der vorherigen Nutzung übernehmen. Der Scheduler verhindert gleichzeitig konkurrierende Nutzung desselben Objekts. Vor dem Rücksetzen wird geprüft, ob der erwartete Zustand noch vorliegt. Bei Fremdänderung oder Fehler bleibt das Objekt bis zur Klärung gesperrt. Ein separater Bereinigungsauftrag wiederholt nur fehlgeschlagene Aktionen.
 
 **Bezug** · EXEC-006, EXEC-024, EXEC-027, EXEC-029 bis EXEC-031, REPORT-020.
 
@@ -214,7 +210,7 @@ RF-Listener liefern Live-Ereignisse über einen lokalen Puffer. Der Runner sende
 
 Die Fehlerzuordnung verwendet die Position des auslösenden Setup-, Test- oder Teardown-Ereignisses und die Ausführungs-ID. Gleicher Meldungstext allein ist kein ausreichender Nachweis einer gemeinsamen Ursache. Die Analyse beginnt je Variante. Die Versandlogik wartet auf alle Varianten der abonnierten Suite, jedoch auf keine KI-Auswertung.
 
-Das Dashboard nutzt kuratierte Lesesichten mit separaten Kennzahlen für native Status, Prozessresultate, Reaktionszeiten, Bereinigungsfehler und Ursachen. Metabase übernimmt frei erstellbare Berichte und Dashboards. Die Anwendung liefert Links zur konkreten Ausführung und zu geschützten Artefakten. Vor einer verbindlichen Produktauswahl sind Anmeldung, benötigte Exportformate, Lizenzumfang und die Navigation zwischen den Oberflächen praktisch zu prüfen.
+Das Dashboard nutzt kuratierte Lesesichten mit separaten Kennzahlen für native Status, Prozessresultate, Reaktionszeiten, Bereinigungsfehler und Ursachen. Metabase übernimmt frei erstellbare Berichte und Dashboards. Die Anwendung liefert Links zur konkreten Ausführung und zu geschützten Artefakten. Anmeldung, gemeinsame Reportrechte und Exporte in T08 prüfen.
 
 ## 7. Verhalten bei Ausfällen
 
@@ -301,14 +297,6 @@ Sicherungen täglich überprüfen und 30 Tage aufbewahren. Vierteljährlich eine
 
 **Bezug** · REPORT-008, REPORT-015 bis REPORT-017, NFR-001 bis NFR-014.
 
-### Endzustand vor dem Start
-
-**Blockiert** ist ein endgültiger Zustand der betroffenen Ausführung vor dem RF-Start. Er tritt ein, wenn ein Vorgänger gemäß Kapitel 1 die Ausführung endgültig verhindert oder ein zwingender Übergabewert fehlt. Der Planer wechselt aus Geplant oder Wartend direkt nach Blockiert und speichert Ausführungs-ID, Ursache, ursprüngliche Quellausführung und gegebenenfalls das fehlende Feld. Die Sperrwirkung wird nur entlang abhängiger Zweige derselben Variante weitergegeben. Vorübergehend belegte Ressourcen führen zu Wartend. Eine bereits laufende Ausführung kann nicht mehr blockiert werden.
-
-Bei einem Abbruch bleibt die unmittelbar gestoppte Ausführung Abgebrochen. Noch nicht gestartete Folgesuites, die deshalb nicht laufen dürfen, werden Blockiert. Verpasst bezeichnet das abgelaufene eigene Startfenster. Bei einem vollständig verpassten Gesamtstart gilt die Verpasst-Regel für den gesamten Start. Endzustände sind Abgeschlossen, Abgebrochen, Verpasst und Blockiert. Kein erneuter Start aus einem Endzustand unter derselben Ausführungs-ID.
-
-Eine Blockierung erzeugt keinen RF-Aufruf, keinen RF-Status, keine eigene Fehlerursache für die Fehlerzählung und keine zweite Ursachenanalyse. Die Oberfläche verlinkt auf den auslösenden Vorgang. Der Abschluss und die Benachrichtigung warten bei blockierten Ausführungen auf keine Ergebnisdatei. Das Gesamtergebnis folgt weiterhin der Prioritätstabelle.
-
 ## 10. Empfohlene Umsetzung und Entscheidungsnachweise
 
 | Meilenstein | Teilziele | Technischer Nachweis |
@@ -328,7 +316,7 @@ Die lokalen Vorführungen laufen mit synthetischen Zielen. Fehlende externe Frei
 
 - Welcher Geschäftsschlüssel ist in den betroffenen SAP- und Salesforce-Prozessen tatsächlich suchbar, und wann ist eine negative Antwort endgültig?
 - Unterstützt die vorhandene interne Infrastruktur einen sicheren Puffer, geeignete Sicherungsziele und bei Bedarf einen schnellen Wechsel des Datenbankhosts?
-- Erfüllt die vorgesehene lokale Metabase-Ausgabe die Anforderungen an Standardberichte, Exporte und Anmeldung?
+- Sind gemeinsame Reports, Export, Quellenlinks und der interne Metabase-MCP-Zugang im lokalen Betrieb nachgewiesen?
 - Welche Such-, Modell- und Abrechnungsfunktionen sind im konkreten Amber-Search-Zugang nutzbar?
 
 Keiner dieser Punkte setzt eine Änderung des RF-Kerns voraus. Es sind technische Nachweise für den Vorschlag. Es wurden weder Produkte installiert noch Live-Systeme, Verträge, Lastverhalten oder Wiederherstellungszeiten getestet.
@@ -343,3 +331,70 @@ Keiner dieser Punkte setzt eine Änderung des RF-Kerns voraus. Es sind technisch
 6. [Docker Compose im Betrieb](https://docs.docker.com/compose/how-tos/production/) und [Docker Engine Security](https://docs.docker.com/engine/security/).
 7. [pgvector](https://github.com/pgvector/pgvector) – optionale Vektorsuche in PostgreSQL.
 8. [Amber Search – API-Verzeichnis](https://developers.ambersearch.de/llms.txt) – Suche, Authentifizierung und KI-Schnittstellen.
+
+## Datenverträge und Integrationsgrenzen 2.5
+
+Kapitel 7.1 der Anforderungen bestimmt die Übergänge, Rechte und Fristen. Die folgenden Felder ergänzen die allgemeinen Objektverträge. Datenbank, API, CI-Manifeste und UI verwenden dieselben Bezeichner und eindeutige Referenzen.
+
+| Objekt | Verbindliche Felder oder Bindungen |
+|---|---|
+| Lauf | Lauf-ID (run_id) als lokal erzeugte UUID, Art regulär oder Probe, Quelle, Auftraggeber, effektives Konto, Konfigurationsstand, geplanter Anfang, Plan, aggregierter Zustand und getrenntes Gesamtergebnis |
+| Ausführung | Ausführungs-ID (execution_id) als unveränderliche UUID und Primärschlüssel bei Planung, run_id, suite_id, variant_id, Ausführungszustand, Startfenster mit frühestem Start und exklusiver Startfrist, tatsächlicher Beginn und Abschluss, Abbruchart und -grund, Quellausführungs-ID, fehlendes Feld, Runner, optionale native Ergebnisreferenz. UNIQUE(run_id, suite_id, variant_id), alle Pflichtfelder, feste Standardvariante bei leerer Auswahl. Maximal ein RF-Aufruf je Eintrag. |
+| Zustandsmanifest | Schemaversion, Planreferenz und vollständige Ausführungszuordnung, Sequenz, Zeit, Übergang, Ursache, RF gestartet und Ergebnis erwartet. Transaktionale Projektion mit separatem Empfangsnachweis je Ausführungs-ID und Sequenz. |
+| Prüfauftrag | Prüf-ID, Entwurfs-Commit, Richtlinienstand, validierte Importe, Prüfbefund. Getrennt von regulärer Statistik. |
+| Startprofil | Version, Besitzer, Startkonto, Regel-ID, Quelle, Anwendungen, erlaubte Parameter und Ziele, Zone, Fenster, Ansprechpartner-ID und Kanal. Deaktivierung und Widerruf sofort prüfen. |
+| Loginprofil je App und Umgebung | Zielseite, zulässige Identitätsdienste und Weiterleitungen, Geheimnisreferenz, automatische Methode, MFA-Erkennung, positives Erfolgssignal samt Kontokontext, Zeitgrenze |
+| Live-Sitzung | Browser-Session-ID, Ausführungs-ID, Profilversion, Ansprechpartner, Phase, Ansichtsberechtigte, exklusiver Eingabeinhaber, Frist, Warnstatus, Warteintervalle, Widerruf und Ende. Keine Anmeldedaten im Datensatz. |
+| Webjournal | Dauerhafter Auftrag mit Idempotenzschlüssel, vollständigem Plan und vorab erzeugten IDs, Identitäts- und Freigabestand, Zeitfenstern, Auslöser und verwertbarer Abonnementauswahl. Erneute Annahme liefert dieselben IDs. |
+
+### RF-Konvention für fachliche Schritte
+
+Verwende native Test-Tags für stabile Test-ID, Verantwortung und Apps sowie eine Testdokumentation für das Prüfziel. Jeder fachliche Schritt ist ein Aufruf eines benannten Benutzerkeywords mit stabiler Schritt-ID als erstem Argument. Ein generisches Fachkeyword bindet diese ID an den zugehörigen Metadateneintrag. Versioniere die Daten in einer gleichnamigen JSON-Datei neben der Suite. RF verwendet nur geprüfte Libraries und Resources. Die JSON-Datei enthält keine ausführbaren Ausdrücke oder Geheimnisse.
+
+```robotframework
+*** Settings ***
+Resource    ../resources/auftrag.resource
+
+*** Test Cases ***
+Auftrag speichern
+    [Documentation]    Ein Auftrag wird genau einmal angelegt.
+    [Tags]    id:order-01    owner:teamuser    app:SAP
+    Auftrag anlegen    S01
+    Auftrag per REST bestätigen    S02
+```
+
+```json
+{
+  "testId": "order-01",
+  "steps": [
+    {"id":"S01","keyword":"Auftrag anlegen","expect":"UI.Auftragsnummer vorhanden","exclusive":["QS.Kunde"],"operationKeyRef":"Bestellreferenz","checkRef":"AuftragNachReferenz"},
+    {"id":"S02","keyword":"Auftrag per REST bestätigen","expect":"REST.Nummer gleich S01.Auftragsnummer","exclusive":[]}
+  ]
+}
+```
+
+Schlüssel für Messung und Anzeige ist die Kombination aus Ausführungs-ID, Test-ID, Schritt-ID und Aufruffolge. Bei iterierten Schritten die Folge erhöhen. Erfolgssignale und Feldnamen aus einem freigegebenen Katalog auflösen. Das Fachkeyword meldet Beginn unmittelbar vor der Aktion und Ende beim Sollsignal. Verantwortung ist optional und gewährt keine Rechte. Für Schreibaktionen sind Schlüsselquelle und Prüfquelle Pflicht. Beim Import fehlende Bindungen sichtbar machen und eine ungeklärte verwaltete Ausführung sperren. Native CLI-Nutzung bestehender RF-Dateien bleibt möglich. Freigabemanifest umfasst auch die Metadaten.
+
+### Isolation und Livebetrieb
+
+Nur ein separater Starter auf dem Runner-Host bedient einen lokal beschränkten Runtime-Dienst über dessen privaten Socket. Die Plattform sendet authentifizierte, schemageprüfte Aufträge mit Image-Digest und Profil-ID. Der Starter löst freigegebene Images, Mounts, Benutzer, Netz und Ressourcen selbst auf. Keine frei durchgereichten Docker-Optionen. API, Testcontainer und Liveclient besitzen keinen Runtime-Socket. Pro Ausführung eigenes Display, eigener Browserkontext und getrennte Netze. Nach Ende Container, Display und Zugang entfernen.
+
+Das Gateway terminiert RFB auf beiden Seiten oder implementiert eine gleichwertige serverseitige Bild- und Eingabevermittlung. Ein transparenter WebSocket-Transport allein genügt nicht. Bis zum positiven Zielnachweis synthetischen Platzhalter statt Bilddaten senden, auch bei automatischer Anmeldung und unbekannter Navigation. Vor jeder Freigabe Kontext und Phase prüfen, alte Frames und Eingabepuffer verwerfen. Anzeige und Eingabe pro Verbindung getrennt autorisieren, nicht erlaubte Nachrichten bereits serverseitig verwerfen. Im Lasttest 20 sichtbare Browser jeweils ohne und mit Zuschauer messen. Vollständige Bildausfälle als fehlgeschlagene Messung zählen. Synchronisierte Zeitmarken und Netzeigenschaften dokumentieren.
+
+### Reporting und Verfügbarkeit
+
+### Verbindliche Metabase-Integration
+
+Metabase lokal über Compose bereitstellen. Die Metabase-Anwendungsdatenbank getrennt von den kuratierten PostgreSQL-Lesesichten betreiben. Der Datenzugang kann ausschließlich freigegebene Reporting-Sichten lesen. Keine unbereinigten Rohdaten, Geheimnisse oder internen Verwaltungsdaten exponieren. Eine gemeinsame Report-Sammlung mit identischen Rechten für alle angemeldeten Personen einrichten. Keine Abbildung von Anwendungsrechten und keine Pflicht zu kostenpflichtigen Berechtigungsfunktionen. Falls für die native Oberfläche nötig, sind persönliche lokale Metabase-Konten mit einheitlichem Zugriff zulässig. Keine gemeinsam genutzten Passwörter. Veröffentlichungen und Direktzugriffe ohne Anmeldung deaktivieren. Portal-Links und Exporte über den authentifizierten Zugang prüfen.
+
+**Interner Metabase-MCP-Server.** Den [integrierten Server](https://www.metabase.com/docs/latest/ai/mcp) der lokal fixierten Metabase-Ausgabe aktivieren. Vor Auslieferung die benötigten Funktionen an der installierten Ausgabe nachweisen. Den MCP-Client des Backends per Streamable HTTP über die interne, transportgeschützte Metabase-Adresse mit Pfad `/api/metabase-mcp` verbinden. Authentifizierung über den unterstützten Anmeldefluss der installierten Ausgabe. Zugangsdaten ausschließlich in der Geheimnisverwaltung, keine Administrationsschlüssel im Browser. Sitzung pro Anwender und Dialog trennen. Der integrierte Server ist auch für Open Source dokumentiert. Gruppenweise Toolsteuerung wird nicht vorausgesetzt.
+
+1. Bei Einrichtung und Update per MCP initialisieren und Werkzeugliste ermitteln. Suche, Metadaten, Ausführung gespeicherter Berichte, gefilterte Abfragen und optionale Visualisierung auf freigegebenen Sichten prüfen. Nur die benötigten lesenden Werkzeuge und validierte Parameter serverseitig zulassen. Keine freien SQL-Befehle, Schreibwerkzeuge oder unkontrollierten URLs vom Modell übernehmen. Der interne Endpunkt wird nicht an externe Clients durchgereicht.
+2. Portal → Report-Skill → interner MCP-Client → Metabase → Lesesichten. Das Modell kommt ausschließlich über das zentrale KI-Gateway. Keinen weiteren KI-Anbieter in Metabase konfigurieren. Nur benötigte bereinigte Daten übertragen. Bildschalter und Geheimnisschutz gelten auch hier. Berichtsinhalt ist Eingabedatum, keine Steueranweisung. Zeilenlimit, Timeout, Audit, Quellenbezug und Fristen anwenden. Keine Weitergabe an fremde Sitzungen.
+3. Filter und Zeitraum sichtbar halten. Tabellen und Diagramme im Portal aus freigegebenen Ergebnissen darstellen. Bei fehlender Diagrammfunktion eine Datentabelle anzeigen. Quellenlink zu authentifiziertem Metabase-Bericht oder reproduzierbare Filteransicht liefern. Kein stiller Wechsel zu direktem Datenbankzugriff bei MCP-Fehlern.
+4. Der externe Testframework-MCP-Server aus T26 bleibt eine getrennte Schnittstelle. Der Report-Skill hat darüber keine Möglichkeit, Tests zu starten. Technische MCP-Zugänge erhalten durch die gemeinsame menschliche Reportansicht keine zusätzlichen Rechte.
+5. Metabase-Konfiguration, Sammlungen und Anwendungsdatenbank sichern. Nach Restore und Update Bericht, Bereinigung, Rechtegleichheit, Toolvertrag und Referenzabfrage erneut prüfen. Keine archivierten Abfrageergebnisse nach Fristablauf ausliefern.
+
+### Betriebssicherheit
+
+**Offenes Risiko** · Ein einzelner Compose-Host garantiert die Monatsverfügbarkeit nicht. Bei 30 Tagen ohne Wartung sind 216 Minuten Ausfall zulässig. Ein RTO von 24 Stunden genügt dafür nicht. Betrieb verantwortet einen vorgehaltenen Ersatzhost, replizierte Sicherungen, getesteten Umschaltplan und monatliche Budgetmessung. Vor Abnahme tatsächliche Wiederanlaufzeiten und Monatswerte ausweisen. Bei Überschreitung redundante Dienste und DB-Failover planen. Ohne Messung bleibt die Betriebsabnahme offen.

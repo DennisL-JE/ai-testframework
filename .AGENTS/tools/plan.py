@@ -26,7 +26,7 @@ def check():
     require(set(milestones) == {f"M{i:02}" for i in range(1,9)}, "Meilensteine")
     spec = (BASE / "01-soll/Anforderungen.md").read_text(encoding="utf-8")
     criteria = re.findall(r"^\| (?:[A-Z]+-\d{3}|↳) \| [^|]+ \| ([A-Z]+-\d{3}-A\d+) \|", spec, re.M)
-    require(len(criteria) == len(set(criteria)) == 164, "Register der Fachvorgaben prüfen")
+    require(len(criteria) == len(set(criteria)) == 196, "Register der Fachvorgaben prüfen")
     expected = {c.rsplit("-",1)[0] for c in criteria}
     scenarios = {}
     definitions = set()
@@ -86,7 +86,7 @@ def check():
     require(set(owners)==expected and len(owners)==124, "Anforderungszuordnung")
     with (BASE / "05-nachweise/Kriterien.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
-    require(len(rows)==164 and {r["Kriterium"] for r in rows}==set(criteria), "CSV unvollständig")
+    require(len(rows)==196 and {r["Kriterium"] for r in rows}==set(criteria), "CSV unvollständig")
     require(set(first)==set(criteria),"Erstprüfungen unvollständig")
     require(set(plan["T32"]["repeat"])==set(criteria)-set(plan["T32"]["first"]), "Gesamtprüfung unvollständig")
     require(first["EXEC-032-A06"]=="T21" and first["EXEC-032-A07"]=="T12","EXEC-032 zu früh")
@@ -101,6 +101,16 @@ def check():
         body=file.read_text(encoding="utf-8")
         require(not re.search(r"Ausführungsversuch|Variante(?:,| und) Versuch|neuem Versuch|Ausführung und Versuch|alle sechs Zuständ",body,re.I),f"Veraltete Regel in {file.name}")
     require("alleiniger Idempotenzschlüssel" in spec and "Übertragungsversuch" in spec,"Importidentität prüfen")
+    require("T04" in plan["T06"]["requires"],"T06 braucht T04")
+    for group, indexes, targets in [("EXEC-033",range(1,4),["T11","T12"]),("NFR-005",range(4,8),["T19","T20","T27","T29"])]:
+        for i in indexes:
+            for t in targets:
+                require((f"{group}-A{i:02}",t) in repeat,f"{group} Wiederholung fehlt in {t}")
+    require(len(repeat)==294,"Anzahl der Wiederholungen prüfen")
+    for name in ["Vertraege","Technische_Architektur"]:
+        require("Vue 3, TypeScript, Vite" in (BASE / f"02-architektur/{name}.md").read_text(encoding="utf-8"),"Web-Stack prüfen")
+    for case, target in {"REPORT-004-A02":"T08","REPORT-005-A02":"T18","REPORT-005-A03":"T25","REPORT-005-A04":"T25","REPORT-005-A05":"T25"}.items():
+        require(first[case]==target and (case,"T29") in repeat and (case,"T32") in repeat, f"{case} Metabase-Prüfung fehlt")
     def proof(row):
         k,c=row["Teilziel"],row["Kriterium"]
         if k not in done:
@@ -121,7 +131,7 @@ def check():
         require(row["Prüfkontext"].strip(),"Prüfkontext fehlt")
         proof(row)
     print(f"{len(repeat)} Pflichtwiederholungen zugeordnet.")
-    print(f"Plan konsistent. 32 Teilziele, 8 Meilensteine, 124 Anforderungen, 164 Kriterien. Lokal abgeschlossen: {len(done)}.")
+    print(f"Plan konsistent. 32 Teilziele, 8 Meilensteine, 124 Anforderungen, 196 Kriterien. Lokal abgeschlossen: {len(done)}.")
     for m in sorted(milestones):
         require((BASE / f"04-meilensteine/{m}.md").is_file(),m)
         possible = all(k in done for k,v in plan.items() if v["milestone"]<=m)

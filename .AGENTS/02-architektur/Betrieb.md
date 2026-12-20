@@ -19,7 +19,7 @@ M01 und T01 sind Beispiele. Unterstütze die weiteren Kennungen beim Ausbau. Sta
 ## Durchgängige Beispieldaten
 
 - Testkonten Admin, Fachanwender mit SAP und Fachanwender mit SAP und Salesforce. Lokal erzeugte Anmeldedaten über den lokalen Geheimnisspeicher zugänglich machen. Keine Passwörter im Repository oder im Prüfprotokoll.
-- QS-A und QS-B sind getrennte Simulatoren. Zwei Varianten mit Buchungskreis 1000 und den Vertriebsbereichen 1000/01/00 sowie 1000/02/00. Weitere ungültige Kombinationen nur für Negativtests. Unterschiedliche Kunden und Produkte, ein exklusiver Datensatz.
+- QS-A und QS-B sind getrennte Simulatoren. Zwei Varianten mit Buchungskreis 1000 und den Vertriebsbereichen 1100/01/00 sowie 2000/02/00. Weitere ungültige Kombinationen nur für Negativtests. Unterschiedliche Kunden und Produkte, ein exklusiver Datensatz.
 - Ab M01 einfache native Suite „Auftrag prüfen“ gegen lokale Beispieldaten. Ab M03 Scope mit A „Auftragsnummer lesen“, B „Auftrag prüfen“ und unabhängigem C „Stammdaten prüfen“. Ab M04 zusätzliche schreibende Variante mit simuliertem Auftrag, verzögerter Bestätigung und Gegenbuchung. Keine echten SAP- oder Salesforce-Daten.
 - Steuerbare Uhr und Fehler nur über lokale Testwerkzeuge. Kein Testschalter im produktiven API-Pfad. Biete im Demo-Startbildschirm eindeutig benannte Szenarien passend zu den Meilensteinen an. Mögliche Fachaktionen im Simulator deutlich kennzeichnen.
 - Ab M06 lokaler Modellserver mit reproduzierbaren Antworten, Fehlern und prüfbarem, geheimnisfreiem Anfragenachweis. Ab M07 lokale Quellen und Jira. Reale Adapter getrennt konfigurierbar machen. Niemals einen Simulator stillschweigend für eine echte Verbindung einsetzen.
@@ -50,3 +50,7 @@ Kein Kalenderintervall darf durch eine simulierte Uhr als real belegt werden. Ei
 ## M01 · Lokale MFA-Probe
 
 Ab T04 zwei Demo-Anmeldungen anbieten. Ohne MFA läuft der Test automatisch. Im Szenario „MFA erforderlich“ zeigt ein getrennter lokaler Testdienst die ausstehende synthetische Bestätigung. Der Mensch öffnet „Jetzt anmelden“ und bestätigt im Simulator. Die automatisierte Prüfung verwendet ausschließlich dessen isolierte Testschnittstelle. Baue einen weiteren Fall ohne erfolgreiche Bestätigung und einen abgewiesenen Fremdzugriff ein. Der sichtbare Wechsel von der Anmeldeseite zum fachlichen Test muss in derselben Browserinstanz nachweisbar sein. Keine realen MFA-Codes oder Zugangsdaten für die Demo verwenden.
+
+## Metabase und Entwicklungsumgebung
+
+Das Planwerkzeug benötigt Python ab 3.10 mit Standardbibliothek. Compose enthält verpflichtend Metabase und dessen persistente Anwendungsdatenbank. Die Reporting-Datenbankverbindung verwendet ausschließlich bereinigte Sichten. Vorführungen ab M02 liefern denselben Beispielreport für alle angemeldeten Konten. Ab M05 den internen Metabase-MCP-Endpunkt über einen authentifizierten Funktionsaufruf prüfen. Ab M07 eine Frage und eine Folgefrage mit zwei Portalrollen gegen die gleichen Referenzdaten testen. Für die automatisierte Prüfung echte lokale Metabase-Daten mit simuliertem Modell kombinieren. Die Berichtsabfrage darf keine externe Aktion auslösen.

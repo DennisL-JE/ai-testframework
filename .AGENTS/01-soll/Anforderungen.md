@@ -1,6 +1,6 @@
 # Testframework – Hauptziele und Funktionsanforderungen
 
-**Stand 2.4 · 20.12.2026** · Sieben Ausführungszustände und gestufte Prüfungen für Rollen, Anwendungsgrenzen und MCP. Die Ausführungs-ID aus EXEC-033 bleibt verbindlich.
+**Stand 2.6 · 20.12.2026** · Ergänzende Festlegungen und Projektannahmen stehen in Kapitel 7.1.
 
 Das Unternehmen führt Robot Framework für automatisierte, anwendungsübergreifende Regressionstests ein. Eine Weboberfläche unterstützt die Teams bei Erstellung, Pflege, Ausführung und Auswertung. Dieselben Tests bleiben direkt aus Git in CI/CD-Pipelines ausführbar.
 
@@ -138,8 +138,8 @@ Die Zuordnung **1000 → 100 / 10 / 00** dient als Beispiel. Die verfügbaren Zu
 ### Parallelität und Fehlerverhalten
 
 - Varianten derselben Suite laufen standardmäßig nacheinander. Parallelität wird pro Suite ausdrücklich aktiviert. Freie Runner, zulässige Mehrfachanmeldungen, Abhängigkeiten und bekannte Datenkonflikte begrenzen die Ausführung.
-- **Exklusive Testdaten.** Testersteller kennzeichnen exklusiv benötigte Datenfelder. Die KI kann Felder vorschlagen. Bei zentral gesteuerten Starts reserviert die Plattform die betreffenden Datensätze der gewählten Umgebung vor der Ausführung automatisch. Konkurrierende Ausführungen warten im Zustand „Wartend“, bis alle benötigten Daten frei sind.
-- **Freigabe der Reservierung.** Bei erforderlicher Wiederherstellung gehört die Reservierung dem gesamten Lauf. Abhängige Suites desselben Laufs können sie kontrolliert übernehmen. Gleichzeitige konkurrierende Schreibzugriffe bleiben ausgeschlossen. Die Plattform gibt die Reservierung erst nach abgeschlossener Bereinigung frei, auch bei Abbruch. Scheitert die Wiederherstellung, bleibt der Datensatz bis zur erfolgreichen Bereinigung oder dokumentierten Klärung durch den Admin gesperrt. Ohne ausstehende Bereinigung erfolgt die Freigabe automatisch nach Abschluss oder Abbruch. Nach einem Runner-Absturz prüft die Plattform vor der Freigabe den Runner-Zustand. Admins können Reservierungen manuell aufheben. Eigenständige CI/CD-Pipelines sind von der zentralen Reservierung ausgenommen. Admins koordinieren deren Datennutzung organisatorisch. Bei unbekannter Belegung verbleibt ein Überschneidungsrisiko.
+- **Exklusive Testdaten.** Testersteller kennzeichnen exklusiv benötigte Datenfelder. Die KI kann Felder vorschlagen. Bei zentral gesteuerten Starts reserviert die Plattform die betreffenden Datensätze der gewählten Umgebung vor der Ausführung automatisch. Konkurrierende Läufe warten im Zustand „Wartend“, bis alle benötigten Daten frei sind.
+- **Freigabe der Reservierung.** Die Reservierung gehört immer dem gesamten zentralen Lauf. Abhängige Suites desselben Laufs können sie kontrolliert übernehmen. Gleichzeitige konkurrierende Schreibzugriffe bleiben ausgeschlossen. Die Plattform gibt die Reservierung erst nach abgeschlossener Bereinigung frei, auch bei Abbruch. Scheitert die Wiederherstellung, bleibt der Datensatz bis zur erfolgreichen Bereinigung oder dokumentierten Klärung durch den Admin gesperrt. Ohne ausstehende Bereinigung erfolgt die Freigabe automatisch nach Abschluss oder Abbruch des gesamten Laufs. Nach einem Runner-Absturz prüft die Plattform vor der Freigabe den Runner-Zustand. Admins können Reservierungen manuell aufheben. Eigenständige CI/CD-Pipelines sind von der zentralen Reservierung ausgenommen. Admins koordinieren deren Datennutzung organisatorisch. Bei unbekannter Belegung verbleibt ein Überschneidungsrisiko.
 - **Zeitgrenzen und Abbruch.** Für Testfälle und Benutzerkeywords die [nativen Timeouts][timeouts] verwenden. Für einen geordneten Abbruch gelten die [RF-Abbruchmechanismen][stop]. Die Laufverwaltung überwacht zusätzlich die Gesamtdauer und erkennt blockierte Prozesse. Fehlt bei einem Prozessausfall ein vollständiges Ergebnis, den technischen Abbruch ausweisen und keine fehlenden RF-Status erfinden.
 - **Wiederholungen.** Für vorübergehende technische Fehler begrenzte automatische Wiederholungen zulassen. Anzahl und Pause global konfigurieren, bei Bedarf je Applikation überschreiben. Erstaufruf und jeden Retry mit Reihenfolge am zugehörigen Schritt oder Keyword unter derselben Ausführungs-ID protokollieren. Für gefahrlos wiederholbare Prüfungen [`Wait Until Keyword Succeeds`][wait] einsetzen, sofern alle dabei erneut versuchten Fehler zulässig sind. Für differenzierte Fehlerbehandlung [`TRY/EXCEPT`][try] oder passende Bibliothekskeywords verwenden. RF-Test- und Keyword-Timeouts werden durch das Wartekeyword nicht erneut versucht.
 - Die Ausführung entscheidet vor dem Retry anhand der Fehlerart, unabhängig von der späteren KI-Analyse. Beispiele für mögliche Retry-Gründe sind vorübergehende Antwortzeitüberschreitungen des Zielsystems, Verbindungsabbrüche und vorübergehende Überlastung. Bei Zertifikats-, Anmelde-, Rechte-, Konfigurations- und Fachfehlern sowie unbekannter Ursache erfolgt kein automatischer Retry.
@@ -225,6 +225,7 @@ Die Beispiele dienen als Hinweise. Die Zuordnung richtet sich nach der belegten 
 | Testautomatisierungsfehler | Veralteter Selektor für ein UI-Element |
 | Berechtigungsfehler | Fehlende SAP-Berechtigung |
 | Konfigurationsfehler | Falsche Zieladresse |
+| Authentifizierung | MFA-Frist abgelaufen oder Ansprechperson fehlt |
 | Infrastrukturfehler | Ausgefallener Runner |
 | Unbekannte Ursache | Belege reichen für keine eindeutige Zuordnung aus |
 
@@ -279,14 +280,20 @@ Für jede untersuchte Änderung zeigt die Auswirkungsanalyse direkt und indirekt
 
 ## 5. Einfaches Reporting und transparente Testqualität
 
-**Architekturgrundsatz.** [Native Ergebnisdateien, Logs und Berichte][output] sowie [Rebot][rebot] bilden die Grundlage. Für laufübergreifende Dashboards und historische Auswertungen eine etablierte Reporting-Lösung einsetzen und dabei Open-Source-Lösungen prüfen. Eigenentwicklungen für verbleibende Lücken begründen.
+**Architekturgrundsatz.** [Native Ergebnisdateien, Logs und Berichte][output] sowie [Rebot][rebot] bilden die Grundlage. Für laufübergreifende Dashboards, frei konfigurierbare Reports und historische Auswertungen ist lokal betriebenes Metabase verpflichtend. Eigenentwicklungen für verbleibende Lücken begründen.
 
 ### Dashboard und Berichte
 
 - Ein gemeinsames Dashboard zeigt die letzten Läufe, Gesamtstatus, Ergebnisse je Applikation und Suite, Stabilität, Laufzeittrends und offene Fehleranalysen. Die Version jeder beteiligten Applikation wird je Lauf erfasst und in Trends angezeigt.
 - Vom Dashboard über den Bericht bis zum konkreten Testschritt, seiner Fehlerursache und den Belegen navigieren. Alle angemeldeten Anwender erhalten anwendungsübergreifend dieselbe Detailtiefe.
-- Anwender stellen Berichte und Dashboards mit den Standardfunktionen der Reporting-Lösung ohne Programmierung zusammen. Für Exporte gelten die verfügbaren Standardformate.
+- Anwender stellen Berichte und Dashboards mit den Standardfunktionen von Metabase ohne Programmierung zusammen. Für Exporte gelten die verfügbaren Standardformate.
 - Ein KI-Agent beantwortet frei formulierte Fragen zu historischen Ergebnissen, Fehlerhäufungen und Zusammenhängen anhand der vorhandenen Daten. Eine pauschale Testabdeckungsquote ohne vollständige Referenzbasis ist ausgeschlossen.
+
+### Gemeinsame Reports und Abfragen in natürlicher Sprache
+
+Alle angemeldeten Portalnutzer haben unabhängig von Rolle, Verantwortung und App-Zuordnung dieselben Reportrechte über alle Anwendungen. Sie können dieselben zentralen Reports und Dashboards öffnen, filtern, auswerten, exportieren, eigene Auswertungen zusammenstellen und per Prompt abfragen. Keine zusätzliche rollen-, zeilen-, spalten- oder anwendungsspezifische Autorisierung in Metabase entwickeln. Eine Synchronisation der Portalrollen, Metabase-SSO, Entra-Anbindung von Metabase und ein Nachbau fehlender Berechtigungsfunktionen sind außerhalb des Umfangs. Der Portalzugang bleibt authentifiziert. Keine öffentlichen Berichtslinks. Administration, Testausführung, Live-Sitzungen und Freigaben bleiben separat geschützt.
+
+Das Portal bietet im Reporting „Bericht fragen“ an. Der Report-Skill nutzt den internen MCP-Server von Metabase für Suche, Abfrage und Visualisierung. Nutzer können bestehende Berichte befragen und neue Ad-hoc-Auswertungen durch Folgefragen verfeinern. Antworten nennen Zeitraum, aktive Filter, Kennzahl, Datenstand und eine prüfbare Quelle. Bei unklarer Auswahl nachfragen. Leere Daten, fehlende Historie und technische Ausfälle unterscheiden. Der Promptpfad ist lesend. Dauerhafte Berichte werden über die regulären Metabase-Funktionen erstellt. Bei KI- oder MCP-Ausfall bleiben manuelle Metabase-Berichte verfügbar.
 
 ### Laufüberwachung und Stabilität
 
@@ -395,8 +402,8 @@ Die Anwendung hat genau zwei Rollen. Jeder Benutzer ist entweder **Admin** oder 
 
 | Rolle | Aufgaben und Befugnisse |
 | --- | --- |
-| Admin | Tests entwerfen, erproben, bearbeiten, löschen, versionieren, ausführen und aktivieren. Entwürfe der Fachanwender freigeben oder zurückgeben. Für eigene Entwürfe bei Bedarf die Freigabe durch einen Fachanwender anfordern. Benutzer, Applikationen, Parameter, Datenquellen, Agenten, Skills und MCP-Server verwalten. |
-| Fachanwender | Für zugeordnete Applikationen Tests und Suites starten, mit der KI Tests entwerfen und erproben sowie Änderungen dem Admin zur Freigabe vorlegen. Entwürfe des Admins ausschließlich auf dessen Anforderung fachlich prüfen und freigeben oder zurückgeben. |
+| Admin | Tests entwerfen, erproben, bearbeiten, löschen, versionieren, ausführen und aktivieren. Entwürfe der Fachanwender freigeben oder zurückgeben. Für eigene Entwürfe bei Bedarf die Freigabe durch einen Fachanwender anfordern. Alle verwalteten Läufe abbrechen. Zeitpläne und Deployment-Regeln verwalten. Benutzer, Applikationen, Umgebungen, Zielverbindungen, Runner, Startprofile, Auslöser, Parameter, Datenquellen, Agenten, Skills und MCP-Server verwalten. |
+| Fachanwender | Eigene manuelle Läufe und Proben bei vollständiger aktueller Zuordnung abbrechen. Für zugeordnete Applikationen Tests und Suites starten, mit der KI Tests entwerfen und erproben sowie Änderungen dem Admin zur Freigabe vorlegen. Entwürfe des Admins ausschließlich auf dessen Anforderung fachlich prüfen und freigeben oder zurückgeben. |
 
 **Gemeinsame Einsicht.** Der kleine zugelassene Benutzerkreis besitzt bereits Zugriff auf die betreffenden Geschäftsdaten. Beide Rollen dürfen deshalb für alle Applikationen sämtliche Testergebnisse und KI-Analysen einschließlich Belegen und enthaltener Geschäftsdaten einsehen. Die Einsicht erfordert keine Applikationszuordnung. Der Geheimnisschutz bleibt verbindlich.
 
@@ -523,6 +530,53 @@ Für zentrale Verwaltungsdaten darf der Verlust bei einem Ausfall höchstens ein
 
 Versionierte Docker-Images verwenden. Vor geplanten Updates laufende Tests kontrolliert beenden lassen und vor der Änderung eine Sicherung erstellen. Datenbankmigrationen automatisiert ausführen und protokollieren. Bei Fehlschlag eine Rückkehr zum funktionierenden Vorgängerstand einschließlich eines passenden Datenbankstands ermöglichen. Testdefinitionen müssen erhalten bleiben.
 
+## 7.1 Verbindliche Ausführungs- und Betriebsregeln
+
+Die folgenden Regeln präzisieren die Kapitel 1–7. Bei abweichenden Kurzbeschreibungen gelten diese Festlegungen. Wo bisher Werte fehlten, sind die genannten Vorgaben Projektannahmen für die Implementierung. Fachlich zu bestätigen sind insbesondere Fristen, Zeitfenster, Berechtigungen und RPO. Entwicklungs- und Abnahmetests verwenden diese Werte bis zu einer Änderung.
+
+### Planung, Fristen und Ausführungszustand
+
+- **Startfenster.** Admins pflegen eine positive Dauer je Startprofil, standardmäßig 30 Minuten. Speichere pro Ausführung den frühesten Start und eine exklusive Frist als UTC-Zeitpunkte. Basis ist der geplante Termin, bei Sofortstart die dauerhafte Annahme, beim Deployment der validierte Ereigniszeitpunkt. Für die Standardeinstellung haben alle Ausführungen eines Laufs dasselbe Fenster. Ein Profil kann für einzelne Suites längere oder kürzere Fristen ab derselben Basis festlegen. Zeiten werden beim Planen eingefroren. Wartezeit auf Vorgänger, Reservierungen, Runner und DB zählt mit. Frist vor der endgültigen Startfreigabe prüfen. Bereits laufende Prozesse werden dadurch nicht abgebrochen.
+- **Grenzfälle.** Bei vollständig verpasstem Start, bei dem noch kein Prozess anlief und sämtliche Fenster abgelaufen sind, alle noch offenen Einträge als Verpasst abschließen. Sonst bereits feststehende Blockierungsgründe zuerst auswerten. Bei gleichzeitigen Fristen Vorgänger vor Nachfolgern verarbeiten. Ist kein Blockierungsgrund vorhanden und die eigene Frist erreicht, gilt Verpasst. Beim Abbruch des gesamten Laufs alle noch nicht terminalen Einträge direkt abbrechen. Beim Abbruch nur einer Suite bleiben abhängige Nachfolger nach den Regeln aus Kapitel 1 blockiert.
+- **Ableitung des Laufzustands.** Über alle Ausführungen in dieser Reihenfolge entscheiden. Mindestens eine läuft → Laufend. Sonst solange offene Einträge existieren → Geplant, falls alle Einträge geplant sind, sonst Wartend. Sind alle terminal, gilt zuerst Abgebrochen bei mindestens einem Abbruch, dann Verpasst bei ausschließlich verpassten Einträgen, dann Blockiert bei ausschließlich blockierten Einträgen, sonst Abgeschlossen. Die Detailzustände bleiben sichtbar. Ein leerer Plan wird abgewiesen. Das fachliche Ergebnis folgt separat der Prioritätstabelle.
+- **Übersprungen** bezeichnet natives RF-SKIP. Eine vollständig übersprungene Suite ist Abgeschlossen mit nativem SKIP. Sie blockiert ihre Nachfolger. Einzelne übersprungene Fälle lösen die Benachrichtigung für die betroffenen Abos aus. Sie machen die Suite allein nicht zu einem übersprungenen Vorgänger. NOT RUN bleibt davon getrennt.
+- **Erforderliche Prüfungen** sind die nach Auswahl, Filtern und Variantenauflösung im eingefrorenen Plan enthaltenen fachlichen Sollprüfungen. Nicht ausgewählte Fälle und die freiwillige Vorprüfung zählen nicht. Fehlende, übersprungene, blockierte oder abbruchbedingt ausgefallene Pflichtprüfungen verhindern Erfolgreich. Ohne fachlichen Prüfversuch gilt Nicht ausgeführt, soweit kein endgültiger eigenständiger Testfehler vorliegt. Sonst gilt bei Lücken Unvollständig. Reine technische Startabbrüche zählen nicht als fachlicher Fehler.
+- **Reservierung.** Vor dem ersten zentralen RF-Aufruf die Vereinigungsmenge aller exklusiven Schlüssel sämtlicher Suites und Varianten des Laufs atomar beanspruchen. Bei Konflikt keine Teilmenge behalten. Innerhalb des Laufs pro Objekt maximal ein Schreiber. Dynamische Schlüssel vorab über einen begrenzten exklusiven Pool abdecken oder Planung zurückweisen. Kein nachträgliches Warten auf zusätzliche Schlüssel unter Teilbesitz. Freigabe am Laufende nach Bereinigung. Unsichere Objekte bis zur Klärung halten. Unabhängige CI bleibt organisatorisch getrennt.
+
+### Identitäten und Übergaben
+
+- **Zeitpläne und Deployment-Regeln** dürfen nur Admins anlegen, ändern und deaktivieren. Sie binden ein eigenständiges, widerrufbares technisches Startkonto an erlaubte Apps, Umgebung, Parameter, Laufzeit und aktivierte Auswahl. Der Ersteller bleibt auditierbar. Der Scheduler authentifiziert sich intern. Ein Deployment-Sender darf nur seine konfigurierte Regel auslösen. Keine Übernahme von Rechten oder Git-Ständen aus dem Ereignis. Pro Auslösung und unmittelbar vor Zuteilung alle betroffenen Apps und aktuelle Berechtigungen prüfen. Deduplizierung über Regel-ID und Termin in UTC bzw. registrierte Quelle und Ereignis-ID. Regeländerungen dürfen denselben Termin nicht doppelt starten.
+- **Zugangsklassen.** Benutzer arbeiten als Admin oder Fachanwender. Worker dürfen nur zugeteilte Aufgaben und deren Status bedienen. Technische Startkonten sind auf die Regel begrenzt. Deployment-Sender dürfen nur Ereignisse melden. CI-Importkonten dürfen ausschließlich für gebundene Projekte und Pools Pläne, Zustände, Ergebnisse und Belege liefern. MCP bleibt auf die Tabelle aus Kapitel 6 begrenzt. Diese Identitäten sind keine weiteren Benutzerrollen.
+- **Abbruch.** Admins dürfen alle verwalteten Läufe abbrechen. Fachanwender dürfen eigene manuelle Starts und Probeläufe bei aktuell vollständiger App-Zuordnung abbrechen. Ein MFA-Ansprechpartner darf seine Anmeldung beenden, erhält dadurch kein allgemeines Abbruchrecht. Worker vollziehen autorisierte Stopps oder technische Schutzmaßnahmen. MCP, Import und Eventquellen besitzen kein Abbruchrecht.
+- **DB-Ausfall.** Nur mit weiterhin prüfbarer Identität und verifiziertem lokalem Planstand vormerken. Vor Annahme Lauf-ID, Ausführungs-IDs, Auswahl, Sollprüfungen, autorisierten Planstand, Identität, Auslöser, Ansprechpartner, Abonnementstand und Fristen in einem persistenten Eingangsjournal atomar sichern. Derselbe Auftrag behält seine IDs. Ohne verlässliche Grundlage keine positive Quittung. Beim Abgleich zuerst abgelaufene Fenster ohne Ausführung dokumentieren und Abos nach aktueller Leseberechtigung bedienen. Für verbleibende Starts aktuelle Rechte, Aktivierung, Eingaben, Frist und Sperren prüfen. Bei Entzug oder ungültigem Stand technisch abbrechen und Grund protokollieren. Kein stiller Wechsel des Plans. Für fällige Zeitpläne Termine beim Wiederanlauf rekonstruieren, Deployment nur nach dauerhafter Annahme quittieren. MCP-Starts bleiben bei DB-Ausfall abgelehnt.
+- **Prüfarten.** Statische Prüfung einschließlich RF-Dry-Run erhält eine Prüf-ID und den Entwurfsstand, keine fachliche Lauf- oder Ausführungs-ID. Ein geführter Probelauf hat eigene Lauf-ID, Ausführungs-IDs und die Laufart Probe. Entwurf und Einzelzustimmungen binden. Probe separat anzeigen und von regulären Kennzahlen und Abos trennen.
+- **CI.** Geheimnisse über eigenständige Workload-Identität direkt aus der zentralen Geheimnisverwaltung beziehen. Kurzlebige, minimal berechtigte Ausgabe nur im Laufkontext. Ohne autorisierten Zugang sicher stoppen. Keine Abhängigkeit vom Verwaltungsbackend und keine Klartextkopie in Git, CLI oder Manifest.
+- **Zustandsimport.** CI sendet den vollständigen Plan samt erwarteten Ausführungs-IDs und ein eigenes Zustandsmanifest je Ausführung auch ohne RF-Datei. Es enthält Lauf, Suite, Variante, Fenster, Zustand, Sequenz, Zeit, Grund und Quell-ID sowie Angabe, ob ein RF-Ergebnis erwartet wird. Empfang unter Ausführungs-ID und Sequenz deduplizieren. Gleicher Inhalt wird quittiert, Widerspruch isoliert, veralteter Stand überschreibt nichts. Lücken nachfordern. Terminalzustände sind unveränderlich. Blockiert und Verpasst erwarten niemals XML. Bei technischem Abbruch ohne Datei reichen Ereignisse und Abbruchgrund. Aggregation nur bei vollständigem Plan und allen notwendigen Endmeldungen und erwarteten Dateien abschließen. Der separate Endergebnisimport bleibt allein über die Ausführungs-ID idempotent.
+- **Autorschaft.** Pro Entwurf ursprünglichen Autor und sämtliche Bearbeiter erhalten. Bei Fachanwenderbeitrag seit dem letzten aktiven Stand bleibt die Admin-Freigabe erforderlich, auch nach Admin-Änderung. Hat der freigebende Admin selbst mitbearbeitet, verlangt die Implementierungsannahme eine explizite protokollierte Entscheidung dieses Admins. Eine zusätzlich angeforderte Fachprüfung bleibt bindend. Jede Änderung entwertet bisherige Freigaben. Gemeinsame Ressourcen dürfen Fachanwender nur bei Zuordnung zu allen transitiv betroffenen Apps ändern. Bei unbekannter Reichweite ist die Änderung Admins vorbehalten.
+
+### Live-Sitzung, Authentifizierung und Messung
+
+Vor der ersten Navigation, einschließlich automatischer Anmeldung, ist die Bildausgabe für alle Zuschauer gesperrt. Nur während einer expliziten Übergabe erhält genau die berechtigte Person den Anmeldebildstrom und Eingabe. Bei unbekannter Seite, neuer Identitätsweiterleitung oder erneuter Anmeldung vor Freigabe des nächsten Bildes wieder sperren. Nur nach positivem Identitäts- und Zielnachweis freigeben. Kein Nachspielen gepufferter Bilder oder Eingaben. Auch Mitschnitt, Trace, Video, Bilder, DOM-Protokoll und KI-Ausgang bleiben während der gesamten Authentifizierung gesperrt.
+
+Bei manuellen Starts ist der berechtigte Starter Ansprechpartner. Bei automatisierten Starts bindet der Admin vorab ein aktives Benutzerkonto mit vollständigen App-Rechten an das Startprofil. Bei MFA sofort eine deduplizierte persönliche Portalaufforderung mit Dienst, Restzeit und authentifiziertem Link senden, ab verfügbarer Kanalanbindung zusätzlich über den hinterlegten Kanal. Diese Handlungsaufforderung ist unabhängig von Ergebnisabos. Bei Rechteentzug sofort widerrufen. Kein Ansprechpartner oder Fristablauf führt zum technischen Abbruch, bewusste Ablehnung zum manuellen Abbruch. Die lokale Standardfrist beträgt fünf Minuten ab Aufforderung. Kein Retry und kein Fachschritt. Ohne andere Fachprüfung lautet das Ergebnis Nicht ausgeführt. Native RF-Daten unverändert anzeigen, reine Anmeldeabbruchfolgen nicht als eigenständige Testfehler zählen.
+
+Technischen MFA-Abbruch unter der Klasse „Authentifizierung“ mit Grund fehlende Zuständigkeit, Fristablauf oder Rechteverlust einmal über bereinigte Ereignisse analysieren. Bewussten Abbruch mit derselben Kategorie protokollieren, keine automatische Fehleranalyse. Für reguläre Abos gilt technisch abgebrochen bei beiden Stufen und manuell abgebrochen nur bei Immer. Bruttodauer und menschliche Warteintervalle separat speichern. Für die Zeitbewertung nur vergleichbare Nettodauer ohne menschliche Warteintervalle verwenden, überlappende Intervalle einmal abziehen. Abgebrochene Anmeldungen liefern keinen Vergleichswert und keinen fachlichen Timeout. RF-Dauern bleiben unverändert.
+
+### Aufbewahrung, Wiederherstellung und Zeit
+
+| Ergänzende Datenart | Konfigurierbarer Startwert und Verhalten |
+|---|---|
+| Audit und Zugriffsprotokolle | 180 Tage nach Ereignis. Nur bereinigte Metadaten. |
+| Schreib- und Bereinigungsjournal | 2 Jahre nach endgültiger Klärung. Ungeklärte Vorgänge gesperrt halten und regelmäßig vorlegen. Nach Frist ohne sichere externe Prüfquelle keine automatische Wiederholung. |
+| Versandjournal und Importquittungen | 180 Tage ab Abschluss. Ältere Wiederzustellungen außerhalb des zulässigen Fensters zurückweisen oder manuell abgleichen. |
+| KI- und MCP-Nutzungsprotokolle | 180 Tage nach Ereignis. Keine Prompts oder Rohbelege in den Metadaten. |
+| Übertragungsdiagnose | 30 Tage nach Versand. |
+| Kurzursache | 2 Jahre als eigener strukturierter Ursachencode mit neutraler Bezeichnung. Keine Analyseauszüge, Freitexte, Bilder oder Nutzdaten übernehmen. |
+
+Git für Definitionen, Skills und Konfiguration erhält ein RPO von höchstens einer Stunde. Nach Restore vor Startfreigabe alle aktiven und freigegebenen Stände mit gesichertem Commit, Manifest, Abhängigkeiten und Entscheidung abgleichen. Fehlende oder widersprüchliche Bindungen sperren. Neuere Git-Stände bleiben Entwürfe. Keine Freigabe aus HEAD rekonstruieren. Bei unklarer Aktualität des Aktivierungsjournals auch mögliche verlorene Widerrufe klären. Abgelaufene Inhalte vor erneuter Nutzung entfernen.
+
+Zeitpunkte als UTC speichern. In der Oberfläche in der gewählten IANA-Zeitzone, standardmäßig Europe/Berlin, mit UTC-Versatz anzeigen. Export in ISO 8601 mit Offset. Zeitpläne mit Zone speichern, fehlende Ortszeit beim Sommerwechsel als verpassten Termin ausweisen und bei doppelter Stunde nur die erste Instanz auslösen.
+
 ## 8. Anforderungsregister und Abnahme
 
 Jede Anforderung hat eine dauerhafte ID. Zeilen mit ↳ ergänzen die zuletzt genannte Anforderung um ein weiteres Kriterium. Der Fachtext im jeweiligen Kapitel und seine Entscheidungstabellen gehören zum Prüfumfang. Die ID bleibt bei Änderungen erhalten. Neue Anforderungen erhalten freie IDs, entfallene bleiben als stillgelegt im Register und dürfen nicht neu vergeben werden. Die Nummern drücken keine Ausführungsreihenfolge aus. Die Kapitel 1 bis 7 verwenden der Reihe nach die Präfixe EXEC, CREATE, ANALYSIS, MANAGE, REPORT, ACCESS und NFR.
@@ -546,9 +600,11 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ↳ | Weitere Prüfung | EXEC-005-A05 | Zwei Varianten liefern verschiedene Nummern | Folgesuites starten | Jede erhält nur die zugehörige Nummer. |
 | EXEC-006 | Reservierung | EXEC-006-A01 | Zwei Webstarts benötigen dasselbe exklusive Objekt | Beide anfordern | Nur einer erhält Zugriff. Der andere wartet bis zur Freigabe. |
 | ↳ | Weitere Prüfung | EXEC-006-A02 | Lauf A verändert einen Kunden, Lauf B wartet | Eine Folgesuite von A übernimmt den Kunden | Die Folgesuite wartet nicht auf sich selbst. B erhält erst nach erfolgreicher Wiederherstellung Zugriff. |
+| ↳ | Weitere Prüfung | EXEC-006-A03 | Zwei Läufe benötigen X und Y in umgekehrter Suite-Reihenfolge | Gleichzeitig starten und Teilbesitz prüfen | Nur ein Lauf erhält beide Schlüssel. Der andere hält keinen Schlüssel. Unbekannte Mengen ohne abgedeckten Pool werden abgewiesen. |
 | EXEC-007 | Quellwahl | EXEC-007-A01 | Zwei Vorgänger melden dasselbe Feld | Quelle nicht auswählen | Start bleibt gesperrt, bis Suite und Feld eindeutig sind. |
 | EXEC-008 | Tags | EXEC-008-A01 | Überlappende Testgruppen | Ein- und Ausschluss kombinieren | Ergebnis entspricht der RF-Auswahl mit denselben Optionen. |
 | EXEC-009 | Startarten | EXEC-009-A01 | Manueller Start, Zeitplan und Deployment-Ereignis eingerichtet | Auslöser einzeln betätigen | Der jeweilige Auftrag erscheint mit eigener Lauf-ID. |
+| ↳ | Weitere Prüfung | EXEC-009-A02 | Zeitplan und Deployment-Regel | Fremde App, Wiederzustellung und Kontosperre prüfen | Admin verwaltet Regeln. Ein autorisiertes Ereignis startet einmal. Fremde Quelle oder widerrufenes Startkonto startet nie. |
 | EXEC-010 | UI-Vorprüfung | EXEC-010-A01 | Pflichtfeld fehlt oder Vorprüfung entfällt | Prozesstest starten | Start ist unabhängig vom Vorprüfergebnis möglich. |
 | EXEC-011 | UI-Erfolg | EXEC-011-A01 | Keine Fehlermeldung, erwartetes Folgefenster fehlt | UI prüfen | Schritt scheitert trotz fehlender Fehlermeldung. |
 | EXEC-012 | REST-Erfolg | EXEC-012-A01 | API bestätigt genau den angelegten Auftrag | REST als Prüfart wählen | Kein zusätzliches positives UI-Signal erforderlich. |
@@ -557,7 +613,9 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | EXEC-015 | Laufwerte | EXEC-015-A01 | A liest eine ID, B läuft separat | B im selben Lauf aufrufen | B erhält die ID explizit. Ein späterer Neustart erhält sie nicht. |
 | EXEC-016 | Startentscheidung | EXEC-016-A01 | Jeder Vorgängerzustand aus Kapitel 1 | Startberechtigung prüfen | Alle Tabellenfälle einschließlich Vorrang der Blockierung stimmen. |
 | ↳ | Weitere Prüfung | EXEC-016-A02 | A ist verpasst, B hängt von A ab, C ist unabhängig | Startplan auswerten | B wird mit Bezug auf A blockiert. C läuft weiter. |
+| ↳ | Weitere Prüfung | EXEC-016-A03 | Wartende Vorgänger und gesperrte Daten | Unmittelbar vor und genau am Fristende disponieren | Nur vor der Frist starten. Blockierungsgrund vor eigenem Ablauf berücksichtigen. Laufende Prozesse bleiben aktiv. |
 | EXEC-017 | Umgebung | EXEC-017-A01 | Dieselbe Suite für zwei Umgebungen | Je einen Lauf starten | Jeder nutzt ausschließlich seine Umgebung und passende Referenzdaten. |
+| ↳ | Weitere Prüfung | EXEC-017-A02 | Leeres System nach Grundinstallation | Apps, Umgebungen, Zielverbindungen und Anmeldeprofile in der Admin-UI pflegen | Nur Admin kann ändern. Geheimnisreferenzen und freigegebene Ziele je Umgebung bleiben getrennt. |
 | EXEC-018 | Parameter | EXEC-018-A01 | Admin ordnet einen Parameter neu zu | Lauf läuft bereits | Gespeicherte Eingaben bleiben stabil, neue Starts sehen die Zuordnung. |
 | EXEC-019 | Auswahl | EXEC-019-A01 | 1000 hat nur 100 / 10 / 00 | 1000 wählen | Vollständiger Bereich ist vorausgewählt, 00 bleibt Text. |
 | EXEC-020 | Mehrfachauswahl | EXEC-020-A01 | Mehrere gültige Zuordnungen | Zwei Kombinationen und eine Dublette hinzufügen | Genau zwei Zeilen entstehen. Entfernen und Filterwechsel ändern nur die beabsichtigte Auswahl. |
@@ -583,6 +641,8 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ↳ | Weitere Prüfung | EXEC-032-A06 | Manuelle Anmeldung mit markierten Testgeheimnissen | Zweiten Beobachter, Artefakte, Protokolle und KI-Ausgang bei beiden Bildschalterstellungen prüfen | Während der Anmeldung sieht nur die anmeldende Person den Browser. Geheimnisse und Anmeldebilder erscheinen in keinem gespeicherten oder an KI gesendeten Inhalt. |
 | ↳ | Weitere Prüfung | EXEC-032-A07 | Unbeaufsichtigter Test erfordert manuelle MFA ohne Ansprechpartner | Test starten und parallelen unabhängigen Lauf beobachten | Betroffene Ausführung endet nachvollziehbar ohne Fachaktion und ohne dauerhafte Blockade. Unabhängiger Lauf bleibt unbeeinflusst. |
 | ↳ | Weitere Prüfung | EXEC-032-A08 | Die Live-Verbindung bricht kurz ab | Erneut verbinden und danach vollständig neu starten | Beim Wiederverbinden bleiben Ausführungs-ID und Browser-Session-ID gleich. Nach dem Neustart sind beide neu und der alte Link ist ungültig. |
+| ↳ | Weitere Prüfung | EXEC-032-A09 | Automatischer Login, spätere MFA und zweite Verbindung | Bildstrom ab erster Navigation und manipulierte Eingabe untersuchen | Vor Freigabe kein Authentifizierungsbild für Zuschauer. Eingabe nur bei exklusiver Übergabe. Kein Altpuffer nach Freigabe. |
+| ↳ | Weitere Prüfung | EXEC-032-A10 | Zeitplan mit zugewiesenem Ansprechpartner | MFA auslösen, Rechte entziehen, Frist abwarten | Ein persönlicher Portalhinweis. Nach Entzug keine Eingabe und technischer Abbruch ohne Fachaktion. |
 | EXEC-033 | Ausführungsidentität | EXEC-033-A01 | Zwei Suites und zwei Varianten | Laufplan vor dem ersten Start erstellen und erneut laden | Vier verschiedene Ausführungs-IDs sind vorab vorhanden und bleiben beim Laden identisch. |
 | ↳ | Weitere Prüfung | EXEC-033-A02 | Dieselbe Kombination ist doppelt geplant oder ein Auftrag wird zweimal zugestellt | Beides getrennt prüfen | Kein doppelter Planeintrag und höchstens ein RF-Aufruf. Widersprüchliche Planung wird abgewiesen. |
 | ↳ | Weitere Prüfung | EXEC-033-A03 | Eine geplante Ausführung wird blockiert oder verpasst | Plan und Ergebnis prüfen | Die Ausführungs-ID bleibt erhalten. Es existiert weder ein Robot-Aufruf noch ein erfundenes RF-Ergebnis. |
@@ -600,9 +660,12 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | CREATE-007 | Duplikate | CREATE-007-A01 | Gleichartiger Test existiert | Entwurf öffnen | Fachbeschreibung und RF-Schritte sind editierbar, Zusammenführung wird vorgeschlagen. |
 | CREATE-008 | Korrektur | CREATE-008-A01 | Fehlgeschlagener Test mit Befund | Änderung anfordern | Gezielter Vorschlag erhält Prüfziel und Kriterien. Deployment allein löst ihn nicht aus. |
 | CREATE-009 | Dry-Run | CREATE-009-A01 | Unbekanntes Keyword | Entwurf statisch prüfen | RF meldet den Fehler ohne Ausführung der Zielsystemaktion. |
+| ↳ | Weitere Prüfung | CREATE-009-A02 | Entwurf zur Prüfung | Dry-Run starten | Prüf-ID und Commit vorhanden, keine Lauf- und Ausführungs-ID oder Trenddaten. |
 | CREATE-010 | Probelauf | CREATE-010-A01 | Speichern benötigt Zustimmung | Zustimmung verweigern | Keine Anlage. Folgemaske bleibt ungeprüft. |
 | ↳ | Weitere Prüfung | CREATE-010-A02 | Löschen vorgesehen | Skill oder Bestätigung fehlt | Löschung bleibt gesperrt. |
+| ↳ | Weitere Prüfung | CREATE-010-A03 | Entwurf nach Dry-Run | Geführte Probe starten | Neue Lauf- und Ausführungs-IDs mit Laufart Probe. Kein Eingang in reguläre Trends oder Abos. |
 | CREATE-011 | Isolation | CREATE-011-A01 | Entwurf in Web oder CI | Prüfung starten | Eigener unprivilegierter Container ohne Docker-Socket mit geschützten Quellen. |
+| ↳ | Weitere Prüfung | CREATE-011-A02 | Laufender Testcontainer im Demo-Profil | Startweg und Mounts kontrollieren | Nur separater Starter bedient die Runtime. Keine Socket-, Host- oder privilegierten Rechte im Test. |
 | CREATE-012 | Importkontrolle | CREATE-012-A01 | Nicht freigegebene Erweiterung | Entwurf prüfen | Ausführung wird vor dem Import abgewiesen. |
 | CREATE-013 | Zielzugriff | CREATE-013-A01 | Nur QS erlaubt | Zielverbindungen prüfen | QS ist im Probelauf erreichbar, Produktion gesperrt. Dry-Run erhält keine Zielzugänge. |
 | CREATE-014 | Abschluss | CREATE-014-A01 | Probelauf endet | Container entfernen | Ergebnisse bleiben verfügbar und QS-Bereinigung folgt Kapitel 1. |
@@ -613,6 +676,7 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | --- | --- | --- | --- | --- | --- |
 | ANALYSIS-001 | Auslösung | ANALYSIS-001-A01 | Fehlgeschlagene Variante mit Rohdaten | Andere Suite läuft noch | Analyse beginnt bereits für die fehlgeschlagene Variante. |
 | ↳ | Weitere Prüfung | ANALYSIS-001-A02 | Runner bricht ohne vollständige Ergebnisdatei ab | Abbruch erkannt | Technischer Bericht aus Runner-Ereignissen benennt die Beleglücke, ohne fiktive RF-Status. |
+| ↳ | Weitere Prüfung | ANALYSIS-001-A03 | MFA-Fristablauf und bewusste Ablehnung | Ursachen und Auslöser prüfen | Eine bereinigte technische Analyse bei Ablauf, bei Ablehnung nur Audit. Keine doppelte Ursache aus RF-Abbruchfolgen. |
 | ANALYSIS-002 | Regelvorrang | ANALYSIS-002-A01 | Passende Regeln auf drei Ebenen | Fehler klassifizieren | Suite vor Anwendung vor global, innerhalb einer Ebene gilt die Admin-Priorität. |
 | ANALYSIS-003 | Ungewissheit | ANALYSIS-003-A01 | Belege sind widersprüchlich | KI kann nicht entscheiden | Klasse „Unbekannte Ursache“ und fehlende Nachweise erscheinen. |
 | ANALYSIS-004 | Belegprüfung | ANALYSIS-004-A01 | Soll, Ist, API und freigegebene Logs liegen vor | Befund erstellen | Geprüfte Quellen, Schritte, Fakten und Interpretation sind unterscheidbar. |
@@ -630,6 +694,7 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | MANAGE-001 | Struktur | MANAGE-001-A01 | Gemeinsamer Baustein in mehreren Prozessen | Tests gruppieren | Tags und Resources erlauben Wiederverwendung ohne Testkopien. |
 | MANAGE-002 | Verantwortung | MANAGE-002-A01 | Test hat keinen Verantwortlichen | Benutzer zuweisen | Zuweisung ist sichtbar, Rechte bleiben gleich. |
 | MANAGE-003 | Dateisicht | MANAGE-003-A01 | Native Datei wurde durch Admin geändert | Fachansicht laden | Angezeigte Schritte entsprechen dem Git-Stand. |
+| ↳ | Weitere Prüfung | MANAGE-003-A02 | Referenzsuite mit Metadaten | IDs, Soll und Ressourcen mit RF-Parser lesen | Eindeutige Zuordnung ohne Ausführen fremder Imports. Doppelte Schritt-ID wird abgelehnt. |
 | MANAGE-004 | Suche | MANAGE-004-A01 | Validierungsregel wird indirekt ausgelöst | Nach ihrem Verhalten suchen | Zugehörige Tests und indirekter Bezug erscheinen. |
 | MANAGE-005 | Auswirkung | MANAGE-005-A01 | Direkte, indirekte und unsichere Treffer | Änderung untersuchen | Alle drei Einstufungen mit Begründung, Daten, Keywords und Testempfehlungen, ohne automatische Änderung. |
 | MANAGE-006 | Wartbarkeit | MANAGE-006-A01 | Redundante oder veraltete Tests | Bestand analysieren | Betroffene Fälle sind markiert und überprüfbar. |
@@ -641,17 +706,24 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | MANAGE-012 | Admin | MANAGE-012-A01 | Eigener Entwurf ohne Fachprüfung | Admin aktiviert | Aktivierung gelingt. |
 | MANAGE-013 | Angeforderte Prüfung | MANAGE-013-A01 | Admin fordert Fachprüfung an | Entscheidung fehlt oder ist negativ | Aktivierung bleibt gesperrt bis zur Freigabe durch den angefragten Fachanwender. |
 | MANAGE-014 | Standbindung | MANAGE-014-A01 | Freigabe für Commit A | Commit B oder umbenannter Status | A bleibt nachvollziehbar. B erbt die Freigabe nicht. |
+| ↳ | Weitere Prüfung | MANAGE-014-A02 | Fachentwurf, danach Admin-Änderung und gemeinsames Keyword | Freigabeverlauf und fehlende App-Rechte prüfen | Urheber erhalten, frühere Zustimmung ungültig. Explizite Admin-Entscheidung erforderlich. Zugriff ohne vollständige Zuordnung verweigert. |
 | MANAGE-015 | Aktivierung | MANAGE-015-A01 | Test läuft | Admin wechselt aktive Fassung | Erst spätere Webstarts verwenden sie. Eigenständige Pipeline behält ihre Git-Auswahl. |
 
 ### 5 · Auswertung
 
 | ID | Anforderung | Kriterium | Gegeben | Wenn | Dann |
 | --- | --- | --- | --- | --- | --- |
-| REPORT-001 | Berichtsgrundlage | REPORT-001-A01 | Zwei RF-Ergebnisse | Ergebnisse zusammenführen | Native Berichte bleiben zugänglich, die Wahl der Reporting-Lösung und eigene Ergänzungen sind begründet. |
+| REPORT-001 | Berichtsgrundlage | REPORT-001-A01 | Zwei RF-Ergebnisse | Ergebnisse zusammenführen | Native Berichte bleiben zugänglich, die Übergabe an Metabase ist spezifiziert und eigene Ergänzungen sind begründet. |
 | REPORT-002 | Dashboard | REPORT-002-A01 | Läufe über mehrere Anwendungen | Übersicht öffnen | Gesamtstatus, Trends, Stabilität, offene Analysen und jeweilige Applikationsversionen sind sichtbar. |
+| ↳ | Weitere Prüfung | REPORT-002-A02 | Zeitpunkte beider Berliner Herbststunden und fehlende Frühlingsstunde | Anzeige, Export und Zeitplan prüfen | Eindeutiger Offset, UTC-Rundlauf, ein Herbststart und nachvollziehbare verpasste Frühlingsauslösung. |
 | REPORT-003 | Navigation | REPORT-003-A01 | Zwei Rollen | Vom Dashboard bis zum Fehler navigieren | Beide sehen dieselben verfügbaren Belege und Details. |
 | REPORT-004 | Export | REPORT-004-A01 | Standardreport konfiguriert | Ohne Code exportieren | Ausgewählte Inhalte liegen im unterstützten Format vor. |
+| ↳ | Weitere Prüfung | REPORT-004-A02 | Lokale Metabase-Instanz mit Beispielreport | Admin und Fachanwender ohne App-Zuordnung öffnen, filtern und exportieren den Report. Abgemeldet Direktlink aufrufen | Gleiche Inhalte und Reportfunktionen für beide Konten. Kein anonymer Zugriff. |
 | REPORT-005 | Historienfragen | REPORT-005-A01 | Unvollständige Referenzbasis | Nach Abdeckung fragen | Keine unbelegte Quote. Auswertbare Ergebnisse sind benannt. |
+| ↳ | Weitere Prüfung | REPORT-005-A02 | Lokales Metabase mit bereinigten Testdaten | Internen MCP-Client anmelden, Werkzeuge ermitteln, gespeicherten Report suchen und gefiltert abfragen | Echter Metabase-MCP-Aufruf liefert die Referenzwerte. Unangemeldeter Zugriff scheitert. |
+| ↳ | Weitere Prüfung | REPORT-005-A03 | Admin und Fachanwender mit verschiedenen App-Zuordnungen | Beide fragen nach Fehlern je Suite im selben Zeitraum und filtern anschließend auf QS-A | Identische Kennzahlen und Quellen je Auswahl. Folgefrage behält Zeitraum und ergänzt Filter. Werte stimmen mit Metabase überein. |
+| ↳ | Weitere Prüfung | REPORT-005-A04 | Unklare Frage, leere Auswahl und ausgefallener MCP-Server | Drei Fälle getrennt abfragen | Gezielte Rückfrage, belegter Leerstand oder Fehlermeldung. Keine erfundenen Daten. Manuelle Berichte bleiben bei MCP-Ausfall verfügbar. |
+| ↳ | Weitere Prüfung | REPORT-005-A05 | Report-Skill mit aktivem Modell | Schreiben, Rohdatenzugriff und Teststart per Prompt anfordern und Bildsperre prüfen | Keine unzulässige Toolausführung oder Datenweitergabe. Bericht unverändert. Technische Diagnose ohne Geheimnisse. |
 | REPORT-006 | Import | REPORT-006-A01 | RF-Ausgabe enthält FAIL, SKIP und NOT RUN | Bericht öffnen | Status und Tags entsprechen der Quelle, Geheimnisse fehlen. |
 | REPORT-007 | Fehlerzählung | REPORT-007-A01 | Ein Auslöser, zwei robot:exit-Fälle und blockierte Suite | Prozessbericht öffnen | Ein Auslöser, zwei Abbruchfolgen und eine Blockierung ohne erfundenes RF-Ergebnis. |
 | ↳ | Weitere Prüfung | REPORT-007-A02 | Drei Fälle haben dasselbe Setup | Suite-Setup scheitert | Eine gemeinsame Ursache und drei unveränderte native FAIL-Ergebnisse. |
@@ -659,19 +731,24 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | REPORT-008 | Liveanzeige | REPORT-008-A01 | Listener meldet neuen Schritt | Lauf verfolgen | Aktueller Schritt erscheint gemäß Zeitgrenze in Kapitel 7. |
 | REPORT-009 | Überwachung | REPORT-009-A01 | Ausfall, veraltete Daten oder erfolgreiche Probe | Prüfintervall endet | Ampel entspricht Kapitel 5, Runner-Auslastung wird getrennt angezeigt. |
 | REPORT-010 | Zeitmessung | REPORT-010-A01 | Schritt enthält künstliche Pause | Reaktionszeit auswerten | Pause erhöht die Gesamtdauer, nicht die technische Reaktionszeit. |
+| ↳ | Weitere Prüfung | REPORT-010-A02 | MFA-Warten überlappt zwei Messintervalle | Bruttozeit, Median und Ampel vergleichen | Wartezeit separat ausweisen und nur einmal abziehen. Abbruch liefert keinen Referenzwert. |
 | REPORT-011 | Zustände | REPORT-011-A01 | Alle sieben Zustandsfälle | Lebenszyklus verfolgen | Zustand entspricht der Tabelle unabhängig vom Ergebnis. |
 | ↳ | Weitere Prüfung | REPORT-011-A02 | A wird abgebrochen, B hängt von A ab, C hängt von B ab, D ist unabhängig | Ausführungen bis zum Endzustand verfolgen | A bleibt Abgebrochen. B und C sind endgültig Blockiert und verweisen auf A. Keine RF-Aufrufe oder RF-Ergebnisse für B und C. D läuft unabhängig. |
+| ↳ | Weitere Prüfung | REPORT-011-A03 | Gemischte offene und terminale Zustände | Lauf aus Zustandsvektoren ableiten | Prioritäten aus Kapitel 7.1 gelten unabhängig vom fachlichen Ergebnis. |
 | REPORT-012 | Gesamtergebnis | REPORT-012-A01 | Gemischte Varianten | Endergebnis bestimmen | Erste zutreffende Regel der Ergebnistabelle gilt. Bereinigungsfehler bleiben separat. |
 | ↳ | Weitere Prüfung | REPORT-012-A02 | Gesamter geplanter Start verpasst | Startfenster schließt | Zustand Verpasst und Ergebnis Nicht ausgeführt, ohne RF-Ergebnis. |
+| ↳ | Weitere Prüfung | REPORT-012-A03 | Native SKIP-Fälle, fehlende Pflichtprüfung, MFA-Abbruch | Vollständig und teilweise geprüfte Läufe auswerten | SKIP bleibt RF-Status. Kein Fachversuch ergibt Nicht ausgeführt, Teillücke Unvollständig, endgültiger Testfehler hat Vorrang. |
 | REPORT-013 | Instabilität | REPORT-013-A01 | PASS und FAIL im konfigurierten Fenster | Vergleich ausführen | Kennzeichnung mit Folge und Zeitraum. Andere Varianten und Abbruchfolgen verfälschen sie nicht. |
 | REPORT-014 | Ampel | REPORT-014-A01 | Fünf erfolgreiche Vergleichswerte mit Median 100 ms, Mindestabweichung 0 | 120, 121, 150 und 151 ms bewerten | Grün, Gelb, Gelb und Rot in dieser Reihenfolge. |
 | ↳ | Weitere Prüfung | REPORT-014-A02 | Vier Vergleichswerte | Mit und ohne Timeout bewerten | Rot bei Timeout, sonst Grau. Fachstatus bleibt unverändert. |
 | REPORT-015 | Fristen | REPORT-015-A01 | Alle Datenarten mit Standardfristen | Admin ändert eine Frist | Die übrigen Fristen bleiben gemäß Tabelle erhalten. |
+| ↳ | Weitere Prüfung | REPORT-015-A02 | Alle ergänzten Datenarten und ungeklärte Schreibwirkung | Fristgrenzen per Testuhr durchlaufen | Fristen gemäß 7.1. Kurzursache ohne gelöschte Details. Keine Entsperrung ungeklärter Vorgänge. |
 | REPORT-016 | Verdichtung | REPORT-016-A01 | Details laufen ab | Statistiken vorab bilden | Alle Kennzahlen bleiben je Test, Schritt, Version, Umgebung und Variante unterscheidbar. |
 | REPORT-017 | Löschung | REPORT-017-A01 | Frist abgelaufen | Tägliche Bereinigung und Rücksicherung prüfen | Rohdaten sind auch über Index und Kopien unzugänglich. Fehlende Details sind gekennzeichnet. |
 | REPORT-018 | Abonnements | REPORT-018-A01 | Neues Profil | Abo für Applikation, Tag, Suite oder Fall einrichten | Zuvor kein Versand. Gewählte Kanäle und Stufen entsprechen der Ereignistabelle. |
 | REPORT-019 | Versand | REPORT-019-A01 | Überlappende Abos, mehrere Varianten | Letzte Variante endet, KI läuft noch | Je Kanal eine Zusammenfassung mit Link und passenden Fällen, ohne Warten auf KI. |
 | ↳ | Weitere Prüfung | REPORT-019-A02 | Geplanter Start ist verpasst | Beide Abostufen prüfen | Beide erhalten je vorgesehenem Kanal eine Nachricht ohne Warten auf RF. |
+| ↳ | Weitere Prüfung | REPORT-019-A03 | MFA-Aufforderung, Ablehnung und Fristablauf | Beide Abostufen und keinen Ergebnisversand konfigurieren | Persönliche Aufforderung unabhängig vom Abo. Technischer Abbruch an beide Stufen, manueller nur an Immer. |
 | REPORT-020 | Nachmeldung | REPORT-020-A01 | Zusammenfassung schon versandt | Bereinigung scheitert | Eigener Hinweis ohne Wiederholung der Zusammenfassung. |
 
 ### 6 · Zugänge und KI-Steuerung
@@ -679,14 +756,19 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ID | Anforderung | Kriterium | Gegeben | Wenn | Dann |
 | --- | --- | --- | --- | --- | --- |
 | ACCESS-001 | Anmeldung | ACCESS-001-A01 | Lokales Konto | Mit gültigem und ungültigem Passwort anmelden | Nur gültiges Konto erhält Zugriff. Entwurf für Entra-ID-Anbindung liegt vor. |
+| ↳ | Weitere Prüfung | ACCESS-001-A02 | Admin und Fachkonto | Benutzer, Zuordnungen und Sperrung in der Admin-UI pflegen | Nur Admin speichert. Rechteentzug wirkt auf bestehende Sitzungen. |
 | ACCESS-002 | Rollen | ACCESS-002-A01 | Admin und Fachanwender | Alle Funktionen der Rollentabelle einschließlich Parameter, Skills, MCP-Verwaltung und Probelauf sowie Zugriff auf Ergebnisse und Analysen prüfen | Nur zwei Rollen, Befugnisse gemäß Rollentabelle, identische Ergebniseinsicht. |
 | ↳ | Weitere Prüfung | ACCESS-002-A02 | Beide Rollen sind eingerichtet | Anmeldung, Entwürfe, Freigabe und Aktivierung über UI und API prüfen | Ausschließlich Admin und Fachanwender. Die bereits verfügbaren Aktionen entsprechen der Rollentabelle. |
+| ↳ | Weitere Prüfung | ACCESS-002-A03 | Eigener Lauf, fremder Lauf und entzogene Rechte | Abbruch per UI und API anfordern | Nur Admin oder weiterhin voll berechtigter manueller Starter darf den Lauf abbrechen. |
 | ACCESS-003 | Anwendungsgrenze | ACCESS-003-A01 | Fachanwender hat nur A | Regulären Start und geführten Probelauf für A und B getrennt anfordern | Beides wird abgewiesen. Die Einsicht in Ergebnisse bleibt möglich. |
 | ↳ | Weitere Prüfung | ACCESS-003-A02 | Nur A ist zugeordnet, ein aktiver Test benötigt A und B | Regulären Start und Einsicht in einen vorhandenen Bericht prüfen | Start verweigert, bereinigte Ergebniseinsicht erlaubt. |
 | ACCESS-004 | CLI | ACCESS-004-A01 | Web, Verwaltung und KI offline | Suite aus Git mit benötigten Zugängen starten | Robot-CLI führt die Suite aus. Für Scopes koordiniert die Pipeline die Aufrufe. |
+| ↳ | Weitere Prüfung | ACCESS-004-A02 | Portal und Verwaltungs-DB offline | CI über eigene Identität mit und ohne zentrale Geheimnisfreigabe starten | Autorisierter Lauf ohne Portal möglich. Sonst sicherer Stopp ohne geheime Werte in Ausgaben. |
 | ACCESS-005 | Runner-Pools | ACCESS-005-A01 | Web und Pipeline liefern Ergebnisse | Später importieren | Die ursprüngliche Ausführungs-ID verbindet Ergebnis, Lauf, Suite, Variante und Testfälle eindeutig. Der Pool bleibt als Herkunft sichtbar. |
 | ↳ | Weitere Prüfung | ACCESS-005-A02 | Zwei unabhängige Pools ohne zentrale ID-Vergabe | Dieselbe Suite und Variante in verschiedenen Läufen starten und später importieren | Unterschiedliche Lauf- und Ausführungs-IDs bleiben erhalten. Kein Zusammenführen nach Suite oder Variante allein. |
 | ↳ | Weitere Prüfung | ACCESS-005-A03 | Ergebnis und Ereignis sind vorhanden | Artefakt nachliefern und beide Einzelmeldungen erneut senden | Pro Ausführungs-ID und jeweiliger Unterkennung bleibt genau ein Eintrag. Keine neue Ergebnisversion. |
+| ↳ | Weitere Prüfung | ACCESS-005-A04 | Zwei Runner | In Admin-UI registrieren, pausieren und entziehen | Keine neuen Aufträge auf pausiertem Runner. Bestehende Belegung bleibt bis zur Klärung erhalten. |
+| ↳ | Weitere Prüfung | ACCESS-005-A05 | CI-Plan mit blockierter und verpasster Ausführung | Zustände ohne XML doppelt und außer Reihenfolge liefern | Genau ein Endzustand je Ausführung. Fehlende Meldungen nachfordern. Kein erfundenes RF-Ergebnis oder Warten auf nicht erwartete Dateien. |
 | ACCESS-006 | MCP-Zugang | ACCESS-006-A01 | Zugang abgelaufen oder Limit erreicht | Aufruf versuchen | Unzulässige Aktion wird abgewiesen und protokolliert. |
 | ACCESS-007 | MCP-Funktionen | ACCESS-007-A01 | Gültiger Zugang | Alle erlaubten und verbotenen Aktionen einschließlich Berichtsabruf und Lesen einer tatsächlich erzeugten Fehleranalyse prüfen | Nur erlaubte Aktionen gelingen. Kein Start eines inaktiven Git-Stands. |
 | ↳ | Weitere Prüfung | ACCESS-007-A02 | Technischer Zugang und vorhandener Bericht | Katalog, Parameter, aktivierte Starts, Status, Ergebnis, Bericht und verbotene Aktionen prüfen | Zulässige Zugriffe gelingen. Inaktive Stände und verbotene Aktionen bleiben gesperrt. |
@@ -710,7 +792,9 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | --- | --- | --- | --- | --- | --- |
 | NFR-001 | Kapazität | NFR-001-A01 | Gesamter Datenbestand aus Kapitel 7 | 20 aktive Benutzer und 20 parallele RF-Prozesse testen | 10.000 Testfallausführungen pro Tag sind unter dokumentierter Last möglich. |
 | NFR-002 | Antwortzeiten | NFR-002-A01 | Definierte Last | Jede Funktion separat messen | Mindestens 95 % je Funktion halten die jeweilige Obergrenze ein. Fremdzeiten sind separat ausgewiesen. |
+| ↳ | Weitere Prüfung | NFR-002-A02 | 20 aktive sichtbare Browser mit je einer Live-Verbindung | Zeitmarken vom sichtbaren Zielbild bis zur Anzeige messen | P95 je Sitzung höchstens 1 s im dokumentierten Referenznetz. CPU, RAM, Netzlast und ausgelassene Bilder separat ausweisen. |
 | NFR-003 | Verfügbarkeit | NFR-003-A01 | Monatsmessung und vereinbarte Wartungsfenster | Verfügbare Minuten auswerten | Anteil außerhalb der Wartung beträgt mindestens 99,5 %. |
+| ↳ | Weitere Prüfung | NFR-003-A02 | Hostausfall in isolierter Übung | Ersatzhost übernehmen und Ausfallbudget prüfen | Wiederanlauf und Monatsziel getrennt bewertet. Risiko und Verantwortlicher sind dokumentiert. |
 | NFR-004 | Dienstausfall | NFR-004-A01 | KI bzw. Oberfläche ausfallen lassen | Regulären Test bzw. CI-Lauf starten | KI-Ausfall verhindert keine regulären Tests. CI bleibt unabhängig. |
 | NFR-005 | Ergebnispuffer | NFR-005-A01 | Zentrale Datenbank offline | Container nach Lauf entfernen, Datenbank wiederherstellen | Ergebnis wird vollständig und genau einmal importiert. |
 | ↳ | Weitere Prüfung | NFR-005-A02 | Datenbank fällt während eines Laufs aus | Web, MCP und eigenständige CI starten | Aktive Ausführung läuft weiter, Web wartet, MCP wird abgelehnt, CI kann starten. |
@@ -719,6 +803,7 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ↳ | Weitere Prüfung | NFR-005-A05 | Bereits bestätigtes Ergebnis | Bei gleicher Ausführungs-ID Inhalt oder Zuordnung ändern und erneut senden | Konflikt ohne Überschreiben des Originals, ohne Erfolgsbestätigung und ohne neue fachliche Auswertung. |
 | ↳ | Weitere Prüfung | NFR-005-A06 | Die Kombination aus Lauf, Suite und Variante ist registriert | Ergebnis mit zweiter Ausführungs-ID für dieselbe Kombination senden | Konflikt ohne zweite Ausführung oder zweites Ergebnis. |
 | ↳ | Weitere Prüfung | NFR-005-A07 | Unvollständige Übernahme nach Unterbrechung | Zwei identische Übertragungen gleichzeitig fortsetzen | Genau eine vollständige Speicherung und eine fachliche Verarbeitung. Kein vorzeitiges Löschen des Puffers. |
+| ↳ | Weitere Prüfung | NFR-005-A08 | DB offline, gültiger und fehlender Planstand | Webauftrag doppelt annehmen, Frist überschreiten und wiederherstellen | Ein persistierter Satz IDs, Verpasst ohne RF und meldbare Auswahl. Ohne Plan keine positive Quittung. Rechteentzug verhindert verspäteten Start. |
 | NFR-006 | Runner-Ausfall | NFR-006-A01 | Zwei unabhängige Runner | Einen Runner abschalten | Betroffene Ausführung technisch abgebrochen und gemeldet. Andere läuft weiter. |
 | NFR-007 | Installation | NFR-007-A01 | Lokale Infrastruktur | Mit dokumentierten Dateien und Compose installieren | Plattform läuft lokal, Admin-Konfiguration ist möglich. Keine weiteren Cloud-Plattformdienste erforderlich. |
 | NFR-008 | Skalierung | NFR-008-A01 | Installation läuft | Runner ergänzen | Zusätzliche Kapazität ohne Neuinstallation verfügbar. |
@@ -727,6 +812,7 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | NFR-011 | Sicherungsprüfung | NFR-011-A01 | Tägliche Sicherungen über 30 Tage | Prüfplan und Frist anwenden | Tägliches Prüfergebnis liegt vor. Abgelaufene Sicherungen werden entfernt. |
 | NFR-012 | Wiederherstellung | NFR-012-A01 | Vierteljährlicher Ausfalltest | Plattform aus Sicherung herstellen | RPO höchstens 1 Stunde für Verwaltungsdaten und RTO höchstens 24 Stunden. Keine abgelaufenen Inhalte oder erneuten Teststarts. |
 | ↳ | Weitere Prüfung | NFR-012-A02 | 30-Tage-Monat ohne Wartung, einmalig 24 Stunden Ausfall | Beide Betriebsziele prüfen | RTO eingehalten, 99,5 % Verfügbarkeit verfehlt. Beide Ergebnisse getrennt anzeigen. |
+| ↳ | Weitere Prüfung | NFR-012-A03 | DB älter als Git oder Commit fehlt | Restore mit möglichem Widerruf prüfen | Git-RPO höchstens eine Stunde. Unklare Bindungen bleiben gesperrt. Kein Aktivieren von HEAD. |
 | NFR-013 | Update | NFR-013-A01 | Tests laufen vor geplantem Update | Update durchführen | Kontrolliertes Testende, Sicherung und protokollierte automatische Migration sind belegt. |
 | NFR-014 | Rückkehr | NFR-014-A01 | Migration schlägt fehl | Vorige Anwendung und passenden Datenbankstand herstellen | Plattform ist funktionsfähig, alle Testdefinitionen sind erhalten. |
 
