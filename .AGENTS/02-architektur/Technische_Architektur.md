@@ -1,7 +1,7 @@
 # Technische Architektur für das Testframework
 
-**Architekturstand 2.2 · 20. Dezember 2026**  
-Grundlage ist [Anforderungen 2.2](../01-soll/Anforderungen.md) mit 124 Anforderungen und 160 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Agentenpakets 2.2. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
+**Architekturstand 2.4 · 20. Dezember 2026**  
+Grundlage ist [Anforderungen 2.4](../01-soll/Anforderungen.md) mit 124 Anforderungen und 164 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Agentenpakets 2.4. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
 
 ## 1. Empfehlung
 
@@ -300,6 +300,14 @@ In einem Monat mit 30 Tagen ohne ausgenommene Wartung bleiben **216 Minuten** un
 Sicherungen täglich überprüfen und 30 Tage aufbewahren. Vierteljährlich eine reale Wiederherstellung proben. Bei einer Aktualisierung vorher eine Sicherung erstellen, laufende Tests kontrolliert enden lassen und den Rückweg einschließlich Datenbankmigration testen.
 
 **Bezug** · REPORT-008, REPORT-015 bis REPORT-017, NFR-001 bis NFR-014.
+
+### Endzustand vor dem Start
+
+**Blockiert** ist ein endgültiger Zustand der betroffenen Ausführung vor dem RF-Start. Er tritt ein, wenn ein Vorgänger gemäß Kapitel 1 die Ausführung endgültig verhindert oder ein zwingender Übergabewert fehlt. Der Planer wechselt aus Geplant oder Wartend direkt nach Blockiert und speichert Ausführungs-ID, Ursache, ursprüngliche Quellausführung und gegebenenfalls das fehlende Feld. Die Sperrwirkung wird nur entlang abhängiger Zweige derselben Variante weitergegeben. Vorübergehend belegte Ressourcen führen zu Wartend. Eine bereits laufende Ausführung kann nicht mehr blockiert werden.
+
+Bei einem Abbruch bleibt die unmittelbar gestoppte Ausführung Abgebrochen. Noch nicht gestartete Folgesuites, die deshalb nicht laufen dürfen, werden Blockiert. Verpasst bezeichnet das abgelaufene eigene Startfenster. Bei einem vollständig verpassten Gesamtstart gilt die Verpasst-Regel für den gesamten Start. Endzustände sind Abgeschlossen, Abgebrochen, Verpasst und Blockiert. Kein erneuter Start aus einem Endzustand unter derselben Ausführungs-ID.
+
+Eine Blockierung erzeugt keinen RF-Aufruf, keinen RF-Status, keine eigene Fehlerursache für die Fehlerzählung und keine zweite Ursachenanalyse. Die Oberfläche verlinkt auf den auslösenden Vorgang. Der Abschluss und die Benachrichtigung warten bei blockierten Ausführungen auf keine Ergebnisdatei. Das Gesamtergebnis folgt weiterhin der Prioritätstabelle.
 
 ## 10. Empfohlene Umsetzung und Entscheidungsnachweise
 

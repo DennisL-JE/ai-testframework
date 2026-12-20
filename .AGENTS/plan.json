@@ -5,7 +5,11 @@
     "milestone": "M01",
     "requirements": [
       "NFR-007"
-    ]
+    ],
+    "first": [
+      "NFR-007-A01"
+    ],
+    "repeat": []
   },
   "T02": {
     "title": "Identität und Geheimnisse",
@@ -16,7 +20,12 @@
     "requirements": [
       "ACCESS-001",
       "ACCESS-009"
-    ]
+    ],
+    "first": [
+      "ACCESS-001-A01",
+      "ACCESS-009-A01"
+    ],
+    "repeat": []
   },
   "T03": {
     "title": "Native RF-Referenz und Schnittstellen",
@@ -31,7 +40,18 @@
       "EXEC-033",
       "MANAGE-007",
       "REPORT-001"
-    ]
+    ],
+    "first": [
+      "EXEC-001-A01",
+      "EXEC-002-A01",
+      "EXEC-008-A01",
+      "EXEC-033-A01",
+      "EXEC-033-A02",
+      "EXEC-033-A03",
+      "MANAGE-007-A01",
+      "REPORT-001-A01"
+    ],
+    "repeat": []
   },
   "T04": {
     "title": "Erster Weblauf mit Live-Browser und MFA",
@@ -45,7 +65,19 @@
       "REPORT-008",
       "REPORT-011",
       "EXEC-032"
-    ]
+    ],
+    "first": [
+      "EXEC-032-A01",
+      "EXEC-032-A02",
+      "EXEC-032-A03",
+      "EXEC-032-A04",
+      "EXEC-032-A05",
+      "EXEC-032-A08",
+      "REPORT-006-A01",
+      "REPORT-008-A01",
+      "REPORT-011-A01"
+    ],
+    "repeat": []
   },
   "T05": {
     "title": "Git-Katalog und Versionen",
@@ -59,7 +91,14 @@
       "MANAGE-002",
       "MANAGE-008",
       "MANAGE-009"
-    ]
+    ],
+    "first": [
+      "MANAGE-001-A01",
+      "MANAGE-002-A01",
+      "MANAGE-008-A01",
+      "MANAGE-009-A01"
+    ],
+    "repeat": []
   },
   "T06": {
     "title": "Sichere Entwurfsprüfung",
@@ -73,7 +112,14 @@
       "CREATE-011",
       "CREATE-012",
       "CREATE-013"
-    ]
+    ],
+    "first": [
+      "CREATE-009-A01",
+      "CREATE-011-A01",
+      "CREATE-012-A01",
+      "CREATE-013-A01"
+    ],
+    "repeat": []
   },
   "T07": {
     "title": "Fachansicht und Admin-Editor",
@@ -85,7 +131,12 @@
     "requirements": [
       "MANAGE-003",
       "MANAGE-010"
-    ]
+    ],
+    "first": [
+      "MANAGE-003-A01",
+      "MANAGE-010-A01"
+    ],
+    "repeat": []
   },
   "T08": {
     "title": "Freigabe und zentraler Start",
@@ -102,6 +153,19 @@
       "MANAGE-015",
       "ACCESS-002",
       "ACCESS-003"
+    ],
+    "first": [
+      "MANAGE-011-A01",
+      "MANAGE-012-A01",
+      "MANAGE-013-A01",
+      "MANAGE-014-A01",
+      "MANAGE-015-A01",
+      "ACCESS-002-A02",
+      "ACCESS-003-A02"
+    ],
+    "repeat": [
+      "EXEC-032-A02",
+      "EXEC-032-A05"
     ]
   },
   "T09": {
@@ -116,6 +180,16 @@
       "EXEC-019",
       "EXEC-020",
       "EXEC-022"
+    ],
+    "first": [
+      "EXEC-017-A01",
+      "EXEC-018-A01",
+      "EXEC-019-A01",
+      "EXEC-020-A01",
+      "EXEC-022-A01"
+    ],
+    "repeat": [
+      "ACCESS-002-A02"
     ]
   },
   "T10": {
@@ -130,7 +204,20 @@
       "EXEC-007",
       "EXEC-015",
       "EXEC-016"
-    ]
+    ],
+    "first": [
+      "EXEC-004-A01",
+      "EXEC-005-A01",
+      "EXEC-005-A02",
+      "EXEC-005-A03",
+      "EXEC-005-A04",
+      "EXEC-005-A05",
+      "EXEC-007-A01",
+      "EXEC-015-A01",
+      "EXEC-016-A01",
+      "EXEC-016-A02"
+    ],
+    "repeat": []
   },
   "T11": {
     "title": "Disposition und Prozessgrenzen",
@@ -145,6 +232,21 @@
       "EXEC-025",
       "EXEC-028",
       "EXEC-029"
+    ],
+    "first": [
+      "EXEC-003-A01",
+      "EXEC-021-A01",
+      "EXEC-023-A01",
+      "EXEC-025-A01",
+      "EXEC-028-A01",
+      "EXEC-029-A01",
+      "REPORT-011-A02"
+    ],
+    "repeat": [
+      "EXEC-032-A01",
+      "EXEC-032-A04",
+      "EXEC-032-A05",
+      "EXEC-032-A08"
     ]
   },
   "T12": {
@@ -157,6 +259,19 @@
       "EXEC-009",
       "ACCESS-004",
       "ACCESS-005"
+    ],
+    "first": [
+      "EXEC-009-A01",
+      "EXEC-032-A07",
+      "ACCESS-004-A01",
+      "ACCESS-005-A01",
+      "ACCESS-005-A02",
+      "ACCESS-005-A03"
+    ],
+    "repeat": [
+      "EXEC-032-A03",
+      "EXEC-032-A04",
+      "REPORT-011-A01"
     ]
   },
   "T13": {
@@ -172,7 +287,16 @@
       "EXEC-013",
       "EXEC-014",
       "REPORT-010"
-    ]
+    ],
+    "first": [
+      "EXEC-010-A01",
+      "EXEC-011-A01",
+      "EXEC-012-A01",
+      "EXEC-013-A01",
+      "EXEC-014-A01",
+      "REPORT-010-A01"
+    ],
+    "repeat": []
   },
   "T14": {
     "title": "Schreibjournal und Wiederholungen",
@@ -184,7 +308,14 @@
     "requirements": [
       "EXEC-026",
       "EXEC-027"
-    ]
+    ],
+    "first": [
+      "EXEC-026-A01",
+      "EXEC-026-A02",
+      "EXEC-027-A01",
+      "EXEC-027-A02"
+    ],
+    "repeat": []
   },
   "T15": {
     "title": "Bereinigung und Abschluss",
@@ -199,7 +330,17 @@
       "EXEC-030",
       "EXEC-031",
       "CREATE-014"
-    ]
+    ],
+    "first": [
+      "EXEC-006-A01",
+      "EXEC-006-A02",
+      "EXEC-024-A01",
+      "EXEC-024-A02",
+      "EXEC-030-A01",
+      "EXEC-031-A01",
+      "CREATE-014-A01"
+    ],
+    "repeat": []
   },
   "T16": {
     "title": "Ausfallfestigkeit und Wiederanlauf",
@@ -212,17 +353,45 @@
       "NFR-004",
       "NFR-005",
       "NFR-006"
+    ],
+    "first": [
+      "NFR-004-A01",
+      "NFR-005-A01",
+      "NFR-005-A02",
+      "NFR-005-A03",
+      "NFR-005-A04",
+      "NFR-005-A05",
+      "NFR-005-A06",
+      "NFR-005-A07",
+      "NFR-006-A01"
+    ],
+    "repeat": [
+      "EXEC-032-A04",
+      "EXEC-032-A08",
+      "REPORT-011-A01"
     ]
   },
   "T17": {
     "title": "Ursachen und Gesamtergebnis",
     "requires": [
-      "T11"
+      "T11",
+      "T12",
+      "T15"
     ],
     "milestone": "M05",
     "requirements": [
       "REPORT-007",
       "REPORT-012"
+    ],
+    "first": [
+      "REPORT-007-A01",
+      "REPORT-007-A02",
+      "REPORT-007-A03",
+      "REPORT-012-A01",
+      "REPORT-012-A02"
+    ],
+    "repeat": [
+      "REPORT-011-A02"
     ]
   },
   "T18": {
@@ -238,7 +407,16 @@
       "REPORT-004",
       "REPORT-013",
       "REPORT-014"
-    ]
+    ],
+    "first": [
+      "REPORT-002-A01",
+      "REPORT-003-A01",
+      "REPORT-004-A01",
+      "REPORT-013-A01",
+      "REPORT-014-A01",
+      "REPORT-014-A02"
+    ],
+    "repeat": []
   },
   "T19": {
     "title": "Fristen und Verdichtung",
@@ -250,7 +428,13 @@
       "REPORT-015",
       "REPORT-016",
       "REPORT-017"
-    ]
+    ],
+    "first": [
+      "REPORT-015-A01",
+      "REPORT-016-A01",
+      "REPORT-017-A01"
+    ],
+    "repeat": []
   },
   "T20": {
     "title": "Benachrichtigungen",
@@ -263,6 +447,15 @@
       "REPORT-018",
       "REPORT-019",
       "REPORT-020"
+    ],
+    "first": [
+      "REPORT-018-A01",
+      "REPORT-019-A01",
+      "REPORT-019-A02",
+      "REPORT-020-A01"
+    ],
+    "repeat": [
+      "REPORT-011-A02"
     ]
   },
   "T21": {
@@ -280,6 +473,21 @@
       "ACCESS-017",
       "ACCESS-018",
       "ACCESS-019"
+    ],
+    "first": [
+      "EXEC-032-A06",
+      "ACCESS-010-A01",
+      "ACCESS-011-A01",
+      "ACCESS-014-A01",
+      "ACCESS-015-A01",
+      "ACCESS-016-A01",
+      "ACCESS-017-A01",
+      "ACCESS-017-A02",
+      "ACCESS-018-A01",
+      "ACCESS-019-A01"
+    ],
+    "repeat": [
+      "EXEC-032-A03"
     ]
   },
   "T22": {
@@ -292,6 +500,14 @@
       "ACCESS-008",
       "ACCESS-012",
       "ACCESS-013"
+    ],
+    "first": [
+      "ACCESS-008-A01",
+      "ACCESS-012-A01",
+      "ACCESS-013-A01"
+    ],
+    "repeat": [
+      "ACCESS-002-A02"
     ]
   },
   "T23": {
@@ -304,7 +520,12 @@
     "requirements": [
       "CREATE-003",
       "CREATE-004"
-    ]
+    ],
+    "first": [
+      "CREATE-003-A01",
+      "CREATE-004-A01"
+    ],
+    "repeat": []
   },
   "T24": {
     "title": "Erstellungsdialog und geführte Probe",
@@ -321,6 +542,27 @@
       "CREATE-006",
       "CREATE-007",
       "CREATE-010"
+    ],
+    "first": [
+      "CREATE-001-A01",
+      "CREATE-002-A01",
+      "CREATE-005-A01",
+      "CREATE-006-A01",
+      "CREATE-007-A01",
+      "CREATE-010-A01",
+      "CREATE-010-A02",
+      "ACCESS-003-A01"
+    ],
+    "repeat": [
+      "EXEC-032-A01",
+      "EXEC-032-A02",
+      "EXEC-032-A03",
+      "EXEC-032-A04",
+      "EXEC-032-A05",
+      "EXEC-032-A06",
+      "EXEC-032-A08",
+      "ACCESS-002-A02",
+      "ACCESS-003-A02"
     ]
   },
   "T25": {
@@ -336,18 +578,35 @@
       "MANAGE-005",
       "MANAGE-006",
       "REPORT-005"
-    ]
+    ],
+    "first": [
+      "MANAGE-004-A01",
+      "MANAGE-005-A01",
+      "MANAGE-006-A01",
+      "REPORT-005-A01"
+    ],
+    "repeat": []
   },
   "T26": {
     "title": "Externer MCP-Zugang",
     "requires": [
       "T16",
+      "T18",
       "T22"
     ],
     "milestone": "M07",
     "requirements": [
       "ACCESS-006",
       "ACCESS-007"
+    ],
+    "first": [
+      "ACCESS-006-A01",
+      "ACCESS-007-A02"
+    ],
+    "repeat": [
+      "EXEC-032-A05",
+      "EXEC-032-A07",
+      "ACCESS-002-A02"
     ]
   },
   "T27": {
@@ -356,6 +615,7 @@
       "T19",
       "T20",
       "T22",
+      "T24",
       "T26"
     ],
     "milestone": "M07",
@@ -367,6 +627,23 @@
       "ANALYSIS-005",
       "ANALYSIS-006",
       "ANALYSIS-007"
+    ],
+    "first": [
+      "ANALYSIS-001-A01",
+      "ANALYSIS-001-A02",
+      "ANALYSIS-002-A01",
+      "ANALYSIS-003-A01",
+      "ANALYSIS-004-A01",
+      "ANALYSIS-005-A01",
+      "ANALYSIS-006-A01",
+      "ANALYSIS-007-A01",
+      "ACCESS-002-A01",
+      "ACCESS-007-A01"
+    ],
+    "repeat": [
+      "REPORT-011-A02",
+      "ACCESS-003-A01",
+      "ACCESS-007-A02"
     ]
   },
   "T28": {
@@ -380,7 +657,14 @@
       "ANALYSIS-008",
       "ANALYSIS-009",
       "CREATE-008"
-    ]
+    ],
+    "first": [
+      "CREATE-008-A01",
+      "ANALYSIS-008-A01",
+      "ANALYSIS-009-A01",
+      "ANALYSIS-009-A02"
+    ],
+    "repeat": []
   },
   "T29": {
     "title": "Sicherung und Wiederherstellung",
@@ -393,7 +677,14 @@
       "NFR-010",
       "NFR-011",
       "NFR-012"
-    ]
+    ],
+    "first": [
+      "NFR-010-A01",
+      "NFR-011-A01",
+      "NFR-012-A01",
+      "NFR-012-A02"
+    ],
+    "repeat": []
   },
   "T30": {
     "title": "Überwachung und Skalierung",
@@ -407,7 +698,14 @@
       "NFR-003",
       "NFR-008",
       "NFR-009"
-    ]
+    ],
+    "first": [
+      "REPORT-009-A01",
+      "NFR-003-A01",
+      "NFR-008-A01",
+      "NFR-009-A01"
+    ],
+    "repeat": []
   },
   "T31": {
     "title": "Last und Antwortzeiten",
@@ -419,6 +717,14 @@
     "requirements": [
       "NFR-001",
       "NFR-002"
+    ],
+    "first": [
+      "NFR-001-A01",
+      "NFR-002-A01"
+    ],
+    "repeat": [
+      "EXEC-032-A01",
+      "EXEC-032-A02"
     ]
   },
   "T32": {
@@ -431,6 +737,174 @@
     "requirements": [
       "NFR-013",
       "NFR-014"
+    ],
+    "first": [
+      "NFR-013-A01",
+      "NFR-014-A01"
+    ],
+    "repeat": [
+      "EXEC-001-A01",
+      "EXEC-002-A01",
+      "EXEC-003-A01",
+      "EXEC-004-A01",
+      "EXEC-005-A01",
+      "EXEC-005-A02",
+      "EXEC-005-A03",
+      "EXEC-005-A04",
+      "EXEC-005-A05",
+      "EXEC-006-A01",
+      "EXEC-006-A02",
+      "EXEC-007-A01",
+      "EXEC-008-A01",
+      "EXEC-009-A01",
+      "EXEC-010-A01",
+      "EXEC-011-A01",
+      "EXEC-012-A01",
+      "EXEC-013-A01",
+      "EXEC-014-A01",
+      "EXEC-015-A01",
+      "EXEC-016-A01",
+      "EXEC-016-A02",
+      "EXEC-017-A01",
+      "EXEC-018-A01",
+      "EXEC-019-A01",
+      "EXEC-020-A01",
+      "EXEC-021-A01",
+      "EXEC-022-A01",
+      "EXEC-023-A01",
+      "EXEC-024-A01",
+      "EXEC-024-A02",
+      "EXEC-025-A01",
+      "EXEC-026-A01",
+      "EXEC-026-A02",
+      "EXEC-027-A01",
+      "EXEC-027-A02",
+      "EXEC-028-A01",
+      "EXEC-029-A01",
+      "EXEC-030-A01",
+      "EXEC-031-A01",
+      "EXEC-032-A01",
+      "EXEC-032-A02",
+      "EXEC-032-A03",
+      "EXEC-032-A04",
+      "EXEC-032-A05",
+      "EXEC-032-A06",
+      "EXEC-032-A07",
+      "EXEC-032-A08",
+      "EXEC-033-A01",
+      "EXEC-033-A02",
+      "EXEC-033-A03",
+      "CREATE-001-A01",
+      "CREATE-002-A01",
+      "CREATE-003-A01",
+      "CREATE-004-A01",
+      "CREATE-005-A01",
+      "CREATE-006-A01",
+      "CREATE-007-A01",
+      "CREATE-008-A01",
+      "CREATE-009-A01",
+      "CREATE-010-A01",
+      "CREATE-010-A02",
+      "CREATE-011-A01",
+      "CREATE-012-A01",
+      "CREATE-013-A01",
+      "CREATE-014-A01",
+      "ANALYSIS-001-A01",
+      "ANALYSIS-001-A02",
+      "ANALYSIS-002-A01",
+      "ANALYSIS-003-A01",
+      "ANALYSIS-004-A01",
+      "ANALYSIS-005-A01",
+      "ANALYSIS-006-A01",
+      "ANALYSIS-007-A01",
+      "ANALYSIS-008-A01",
+      "ANALYSIS-009-A01",
+      "ANALYSIS-009-A02",
+      "MANAGE-001-A01",
+      "MANAGE-002-A01",
+      "MANAGE-003-A01",
+      "MANAGE-004-A01",
+      "MANAGE-005-A01",
+      "MANAGE-006-A01",
+      "MANAGE-007-A01",
+      "MANAGE-008-A01",
+      "MANAGE-009-A01",
+      "MANAGE-010-A01",
+      "MANAGE-011-A01",
+      "MANAGE-012-A01",
+      "MANAGE-013-A01",
+      "MANAGE-014-A01",
+      "MANAGE-015-A01",
+      "REPORT-001-A01",
+      "REPORT-002-A01",
+      "REPORT-003-A01",
+      "REPORT-004-A01",
+      "REPORT-005-A01",
+      "REPORT-006-A01",
+      "REPORT-007-A01",
+      "REPORT-007-A02",
+      "REPORT-007-A03",
+      "REPORT-008-A01",
+      "REPORT-009-A01",
+      "REPORT-010-A01",
+      "REPORT-011-A01",
+      "REPORT-011-A02",
+      "REPORT-012-A01",
+      "REPORT-012-A02",
+      "REPORT-013-A01",
+      "REPORT-014-A01",
+      "REPORT-014-A02",
+      "REPORT-015-A01",
+      "REPORT-016-A01",
+      "REPORT-017-A01",
+      "REPORT-018-A01",
+      "REPORT-019-A01",
+      "REPORT-019-A02",
+      "REPORT-020-A01",
+      "ACCESS-001-A01",
+      "ACCESS-002-A01",
+      "ACCESS-002-A02",
+      "ACCESS-003-A01",
+      "ACCESS-003-A02",
+      "ACCESS-004-A01",
+      "ACCESS-005-A01",
+      "ACCESS-005-A02",
+      "ACCESS-005-A03",
+      "ACCESS-006-A01",
+      "ACCESS-007-A01",
+      "ACCESS-007-A02",
+      "ACCESS-008-A01",
+      "ACCESS-009-A01",
+      "ACCESS-010-A01",
+      "ACCESS-011-A01",
+      "ACCESS-012-A01",
+      "ACCESS-013-A01",
+      "ACCESS-014-A01",
+      "ACCESS-015-A01",
+      "ACCESS-016-A01",
+      "ACCESS-017-A01",
+      "ACCESS-017-A02",
+      "ACCESS-018-A01",
+      "ACCESS-019-A01",
+      "NFR-001-A01",
+      "NFR-002-A01",
+      "NFR-003-A01",
+      "NFR-004-A01",
+      "NFR-005-A01",
+      "NFR-005-A02",
+      "NFR-005-A03",
+      "NFR-005-A04",
+      "NFR-005-A05",
+      "NFR-005-A06",
+      "NFR-005-A07",
+      "NFR-006-A01",
+      "NFR-007-A01",
+      "NFR-008-A01",
+      "NFR-009-A01",
+      "NFR-010-A01",
+      "NFR-011-A01",
+      "NFR-012-A01",
+      "NFR-012-A02"
     ]
   }
 }

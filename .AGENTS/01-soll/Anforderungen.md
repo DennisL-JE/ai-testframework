@@ -1,6 +1,6 @@
 # Testframework – Hauptziele und Funktionsanforderungen
 
-**Stand 2.2 · 20.12.2026** · EXEC-033 definiert die Ausführungs-ID. ACCESS-005 und NFR-005 regeln die Ergebnisübernahme und die getrennte Protokollierung der Übertragungsversuche.
+**Stand 2.4 · 20.12.2026** · Sieben Ausführungszustände und gestufte Prüfungen für Rollen, Anwendungsgrenzen und MCP. Die Ausführungs-ID aus EXEC-033 bleibt verbindlich.
 
 Das Unternehmen führt Robot Framework für automatisierte, anwendungsübergreifende Regressionstests ein. Eine Weboberfläche unterstützt die Teams bei Erstellung, Pflege, Ausführung und Auswertung. Dieselben Tests bleiben direkt aus Git in CI/CD-Pipelines ausführbar.
 
@@ -305,8 +305,15 @@ Für jede untersuchte Änderung zeigt die Auswirkungsanalyse direkt und indirekt
 | Wartend | Vorgänger oder Ressourcen fehlen noch. |
 | Laufend | Die Ausführung ist aktiv. |
 | Abgeschlossen | Die Ausführung ist regulär beendet, auch bei fehlgeschlagenen Tests. |
-| Abgebrochen | Der Lauf wurde manuell oder technisch beendet. Den Grund getrennt ausweisen. |
+| Abgebrochen | Ein manueller oder technischer Stopp hat die Ausführung selbst beendet. Grund getrennt ausweisen. |
+| Blockiert | Eine endgültig unerfüllte Abhängigkeit verhindert den Start dieser Ausführung. |
 | Verpasst | Der geplante Start konnte innerhalb des vorgesehenen Startfensters nicht erfolgen. Ein vollständig verpasster Lauf erhält das Gesamtergebnis „Nicht ausgeführt“. Bei einzeln verpassten Vorgängern werden abhängige Suites endgültig blockiert. Unabhängige Suites laufen weiter. |
+
+**Blockiert** ist ein endgültiger Zustand der betroffenen Ausführung vor dem RF-Start. Er tritt ein, wenn ein Vorgänger gemäß Kapitel 1 die Ausführung endgültig verhindert oder ein zwingender Übergabewert fehlt. Der Planer wechselt aus Geplant oder Wartend direkt nach Blockiert und speichert Ausführungs-ID, Ursache, ursprüngliche Quellausführung und gegebenenfalls das fehlende Feld. Die Sperrwirkung wird nur entlang abhängiger Zweige derselben Variante weitergegeben. Vorübergehend belegte Ressourcen führen zu Wartend. Eine bereits laufende Ausführung kann nicht mehr blockiert werden.
+
+Bei einem Abbruch bleibt die unmittelbar gestoppte Ausführung Abgebrochen. Noch nicht gestartete Folgesuites, die deshalb nicht laufen dürfen, werden Blockiert. Verpasst bezeichnet das abgelaufene eigene Startfenster. Bei einem vollständig verpassten Gesamtstart gilt die Verpasst-Regel für den gesamten Start. Endzustände sind Abgeschlossen, Abgebrochen, Verpasst und Blockiert. Kein erneuter Start aus einem Endzustand unter derselben Ausführungs-ID.
+
+Eine Blockierung erzeugt keinen RF-Aufruf, keinen RF-Status, keine eigene Fehlerursache für die Fehlerzählung und keine zweite Ursachenanalyse. Die Oberfläche verlinkt auf den auslösenden Vorgang. Der Abschluss und die Benachrichtigung warten bei blockierten Ausführungen auf keine Ergebnisdatei. Das Gesamtergebnis folgt weiterhin der Prioritätstabelle.
 
 Bei Laufende die folgende Tabelle von oben nach unten auswerten. Die erste zutreffende Zeile bestimmt das Gesamtergebnis. Blockierungen, Abbruchgründe und Bereinigungsfehler bleiben separat sichtbar.
 
@@ -363,7 +370,7 @@ Vor Fristablauf die erforderlichen Kennzahlen verdichten. Die tägliche automati
 
 Benachrichtigungen sind standardmäßig aus. Benutzer abonnieren in ihrem Profil Applikationen, Tags, Suites oder einzelne Testfälle. Sie wählen E-Mail oder Microsoft Teams und die Stufe **Nur bei Fehlern** oder **Immer**.
 
-Nach Abschluss, verpasstem Start oder endgültiger Blockierung aller ausgewählten Varianten einer Suite versendet die Plattform je Benutzer, Suite, Lauf und Kanal höchstens eine reguläre Zusammenfassung. Mehrere passende Abonnements zusammenführen. Bei Testfall-Abonnements nur abonnierte Fälle berücksichtigen. Die Nachricht enthält das Gesamtergebnis, die erfolgreichen und fehlgeschlagenen Schritte sowie einen direkten Ergebnislink. Sie wartet weder auf andere Suites noch auf die KI-Analyse. Es gibt keinen automatischen regelmäßigen Berichtsversand.
+Sobald alle ausgewählten Varianten einer Suite einen Endzustand erreicht haben, versendet die Plattform je Benutzer, Suite, Lauf und Kanal höchstens eine reguläre Zusammenfassung. Mehrere passende Abonnements zusammenführen. Bei Testfall-Abonnements nur abonnierte Fälle berücksichtigen. Die Nachricht enthält das Gesamtergebnis, die erfolgreichen und fehlgeschlagenen Schritte sowie einen direkten Ergebnislink. Sie wartet weder auf andere Suites noch auf die KI-Analyse. Es gibt keinen automatischen regelmäßigen Berichtsversand.
 
 | Ereignis | Nur bei Fehlern | Immer |
 | --- | --- | --- |
@@ -652,7 +659,8 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | REPORT-008 | Liveanzeige | REPORT-008-A01 | Listener meldet neuen Schritt | Lauf verfolgen | Aktueller Schritt erscheint gemäß Zeitgrenze in Kapitel 7. |
 | REPORT-009 | Überwachung | REPORT-009-A01 | Ausfall, veraltete Daten oder erfolgreiche Probe | Prüfintervall endet | Ampel entspricht Kapitel 5, Runner-Auslastung wird getrennt angezeigt. |
 | REPORT-010 | Zeitmessung | REPORT-010-A01 | Schritt enthält künstliche Pause | Reaktionszeit auswerten | Pause erhöht die Gesamtdauer, nicht die technische Reaktionszeit. |
-| REPORT-011 | Zustände | REPORT-011-A01 | Alle sechs Zustandsfälle | Lebenszyklus verfolgen | Zustand entspricht der Tabelle unabhängig vom Ergebnis. |
+| REPORT-011 | Zustände | REPORT-011-A01 | Alle sieben Zustandsfälle | Lebenszyklus verfolgen | Zustand entspricht der Tabelle unabhängig vom Ergebnis. |
+| ↳ | Weitere Prüfung | REPORT-011-A02 | A wird abgebrochen, B hängt von A ab, C hängt von B ab, D ist unabhängig | Ausführungen bis zum Endzustand verfolgen | A bleibt Abgebrochen. B und C sind endgültig Blockiert und verweisen auf A. Keine RF-Aufrufe oder RF-Ergebnisse für B und C. D läuft unabhängig. |
 | REPORT-012 | Gesamtergebnis | REPORT-012-A01 | Gemischte Varianten | Endergebnis bestimmen | Erste zutreffende Regel der Ergebnistabelle gilt. Bereinigungsfehler bleiben separat. |
 | ↳ | Weitere Prüfung | REPORT-012-A02 | Gesamter geplanter Start verpasst | Startfenster schließt | Zustand Verpasst und Ergebnis Nicht ausgeführt, ohne RF-Ergebnis. |
 | REPORT-013 | Instabilität | REPORT-013-A01 | PASS und FAIL im konfigurierten Fenster | Vergleich ausführen | Kennzeichnung mit Folge und Zeitraum. Andere Varianten und Abbruchfolgen verfälschen sie nicht. |
@@ -671,14 +679,17 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ID | Anforderung | Kriterium | Gegeben | Wenn | Dann |
 | --- | --- | --- | --- | --- | --- |
 | ACCESS-001 | Anmeldung | ACCESS-001-A01 | Lokales Konto | Mit gültigem und ungültigem Passwort anmelden | Nur gültiges Konto erhält Zugriff. Entwurf für Entra-ID-Anbindung liegt vor. |
-| ACCESS-002 | Rollen | ACCESS-002-A01 | Admin und Fachanwender | Funktionen beider Rollen prüfen | Nur zwei Rollen, Befugnisse gemäß Rollentabelle, identische Ergebniseinsicht. |
-| ACCESS-003 | Anwendungsgrenze | ACCESS-003-A01 | Fachanwender hat nur A | Prozess für A und B starten oder erproben | Beides wird abgewiesen. Die Einsicht in Ergebnisse bleibt möglich. |
+| ACCESS-002 | Rollen | ACCESS-002-A01 | Admin und Fachanwender | Alle Funktionen der Rollentabelle einschließlich Parameter, Skills, MCP-Verwaltung und Probelauf sowie Zugriff auf Ergebnisse und Analysen prüfen | Nur zwei Rollen, Befugnisse gemäß Rollentabelle, identische Ergebniseinsicht. |
+| ↳ | Weitere Prüfung | ACCESS-002-A02 | Beide Rollen sind eingerichtet | Anmeldung, Entwürfe, Freigabe und Aktivierung über UI und API prüfen | Ausschließlich Admin und Fachanwender. Die bereits verfügbaren Aktionen entsprechen der Rollentabelle. |
+| ACCESS-003 | Anwendungsgrenze | ACCESS-003-A01 | Fachanwender hat nur A | Regulären Start und geführten Probelauf für A und B getrennt anfordern | Beides wird abgewiesen. Die Einsicht in Ergebnisse bleibt möglich. |
+| ↳ | Weitere Prüfung | ACCESS-003-A02 | Nur A ist zugeordnet, ein aktiver Test benötigt A und B | Regulären Start und Einsicht in einen vorhandenen Bericht prüfen | Start verweigert, bereinigte Ergebniseinsicht erlaubt. |
 | ACCESS-004 | CLI | ACCESS-004-A01 | Web, Verwaltung und KI offline | Suite aus Git mit benötigten Zugängen starten | Robot-CLI führt die Suite aus. Für Scopes koordiniert die Pipeline die Aufrufe. |
 | ACCESS-005 | Runner-Pools | ACCESS-005-A01 | Web und Pipeline liefern Ergebnisse | Später importieren | Die ursprüngliche Ausführungs-ID verbindet Ergebnis, Lauf, Suite, Variante und Testfälle eindeutig. Der Pool bleibt als Herkunft sichtbar. |
 | ↳ | Weitere Prüfung | ACCESS-005-A02 | Zwei unabhängige Pools ohne zentrale ID-Vergabe | Dieselbe Suite und Variante in verschiedenen Läufen starten und später importieren | Unterschiedliche Lauf- und Ausführungs-IDs bleiben erhalten. Kein Zusammenführen nach Suite oder Variante allein. |
 | ↳ | Weitere Prüfung | ACCESS-005-A03 | Ergebnis und Ereignis sind vorhanden | Artefakt nachliefern und beide Einzelmeldungen erneut senden | Pro Ausführungs-ID und jeweiliger Unterkennung bleibt genau ein Eintrag. Keine neue Ergebnisversion. |
 | ACCESS-006 | MCP-Zugang | ACCESS-006-A01 | Zugang abgelaufen oder Limit erreicht | Aufruf versuchen | Unzulässige Aktion wird abgewiesen und protokolliert. |
-| ACCESS-007 | MCP-Funktionen | ACCESS-007-A01 | Gültiger Zugang | Alle erlaubten und verbotenen Aktionen der Tabelle prüfen | Nur erlaubte Aktionen gelingen. Kein Start eines inaktiven Git-Stands. |
+| ACCESS-007 | MCP-Funktionen | ACCESS-007-A01 | Gültiger Zugang | Alle erlaubten und verbotenen Aktionen einschließlich Berichtsabruf und Lesen einer tatsächlich erzeugten Fehleranalyse prüfen | Nur erlaubte Aktionen gelingen. Kein Start eines inaktiven Git-Stands. |
+| ↳ | Weitere Prüfung | ACCESS-007-A02 | Technischer Zugang und vorhandener Bericht | Katalog, Parameter, aktivierte Starts, Status, Ergebnis, Bericht und verbotene Aktionen prüfen | Zulässige Zugriffe gelingen. Inaktive Stände und verbotene Aktionen bleiben gesperrt. |
 | ACCESS-008 | Erweiterungen | ACCESS-008-A01 | Admin bindet weitere Datenquelle an | Agent nutzt freigegebene Lesefunktion | Nur vorgesehene Inhalte sind erreichbar. |
 | ACCESS-009 | Geheimnisse | ACCESS-009-A01 | Testkonto mit Prüfgeheimnis | Logs, Bilder und KI-Anfragen untersuchen | Kein Klartextgeheimnis. Unterstützte Keyword-Argumente verwenden Secret. |
 | ACCESS-010 | Geschäftsdaten | ACCESS-010-A01 | Erfasste strukturierte Daten und lokale Regeln | Übermittlung auslösen | Regeln werden lokal reproduzierbar angewendet, ohne zusätzliche fallweise Freigabe. |

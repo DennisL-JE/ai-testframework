@@ -2,7 +2,9 @@
 
 Implementiere das Testframework vollständig anhand dieses Pakets. Beginne mit dem ersten ausführbaren Teilziel und arbeite ohne routinemäßige Rückfragen bis zum letzten erreichbaren Ziel weiter. Liefere ausführbare, getestete Software samt Betriebsanleitung. Die Anwendung wird eigenständig auf Robot Framework aufgebaut. RoboScope, ein Fork davon und Abhängigkeiten von dessen APIs sind ausgeschlossen.
 
-**Stand 2.2 · EXEC-033** · Plane jede Ausführung vor dem Start mit unveränderlicher Ausführungs-ID. Nutze sie als alleinigen Importschlüssel für das abgeschlossene Ergebnis. Erzwinge zusätzlich Eindeutigkeit je Lauf, Suite und Variante. Protokolliere Übertragungsversuche rein technisch, RF-Retries am jeweiligen Schritt. Prüfe diese Regeln ab T03 und bei jeder späteren Integration gemäß [Vertrag](.AGENTS/02-architektur/Vertraege.md).
+**Agentenpaket 2.4 · Fachstand 2.4** · Vor jedem Teilziel die Listen first und repeat in plan.json lesen. Nur die dort fälligen Erstprüfungen und Wiederholungen sind für den lokalen Abschluss dieses Ziels maßgeblich. Alle fälligen Fälle tatsächlich ausführen. Die Federführung für eine Anforderung schließt spätere Prüfungen nicht vorzeitig ab. Prüfe [Prüfzuordnung und Nachweise](.AGENTS/05-nachweise/Stand_2.4.md).
+
+**Ausführungsmodell · EXEC-033** · Plane jede Ausführung vor dem Start mit unveränderlicher Ausführungs-ID. Nutze sie als alleinigen Importschlüssel für das abgeschlossene Ergebnis. Erzwinge zusätzlich Eindeutigkeit je Lauf, Suite und Variante. Protokolliere Übertragungsversuche rein technisch, RF-Retries am jeweiligen Schritt. Prüfe diese Regeln ab T03 und bei jeder späteren Integration gemäß [Vertrag](.AGENTS/02-architektur/Vertraege.md).
 
 **Live-Ansicht · EXEC-032** · Ab T04 den tatsächlichen Testbrowser live anzeigen und bei notwendiger MFA vor dem ersten Fachschritt eine zeitlich begrenzte Anmeldung in derselben Sitzung ermöglichen. Für die autonome Entwicklung ausschließlich den lokalen MFA-Simulator verwenden. Verifiziere die Funktion später mit Freigaben, parallelen Varianten, unbeaufsichtigten Starts und geführten Probeläufen erneut.
 
@@ -25,14 +27,14 @@ Implementiere das Testframework vollständig anhand dieses Pakets. Beginne mit d
 ## Abschluss, Wiederaufnahme und Vorführung
 
 1. Setze in [Status](.AGENTS/05-nachweise/status.json) ein Teilziel auf `aktiv`. Für `lokal_ok` müssen direkte Vorgänger lokal bestanden, alle lokalen Funktionen real implementiert, Prüfungen grün und die Nachweise unter [Verlauf](.AGENTS/05-nachweise/Verlauf.md) verlinkt sein. Nutze `blockiert` mit Grund für lokale Hindernisse. Nach Behebung wieder `offen` setzen. Bei Regression betroffene Ziele und ihre abhängigen Nachfolger vor der nächsten Planung neu bewerten und gegebenenfalls zurücksetzen.
-2. Nach jedem Teilziel Status, Kriterienregister und Verlauf aktualisieren. Nur tatsächlich ausgeführte Befehle und beobachtete Ergebnisse nennen. Vor Kontextwechsel auch unfertige Änderungen, nächsten konkreten Befehl und Restfehler sichern. Das Prüfskript erneut starten.
+2. Nach jedem Teilziel Status, Kriterienregister, Wiederholungsregister und Verlauf aktualisieren. Nur tatsächlich ausgeführte Befehle und beobachtete Ergebnisse nennen. Vor Kontextwechsel auch unfertige Änderungen, nächsten konkreten Befehl und Restfehler sichern. Das Prüfskript erneut starten.
 3. Sobald die Ziele eines Meilensteins und aller vorherigen lokal funktionieren, führe dessen vollständige Demo und Regression aus. Halte den Stand mit Commit-ID oder reproduzierbarem Snapshot und Lockdateien fest. Gib Startbefehl, URL, Testkontozugang über lokalen Geheimnisspeicher, erwartetes Ergebnis und bekannte Grenzen an. Eine fehlende menschliche Sichtprüfung blockiert die folgende Entwicklung nicht. Die Anwendung selbst erzwingt weiterhin sämtliche fachlichen Freigaben.
 4. Bei Abschluss alle acht Vorführungen am aktuellen Stand wiederholen. Liefere Installations-, Betriebs-, Update- und Rückkehranleitung, Testbilanz je Kriterium und offene Nachweise. Lokale Simulation, bestätigte QS-Abnahme und produktive Betriebsfreigabe getrennt ausweisen. Keine Produktivfreigabe aus lokalen Tests ableiten.
 
 ## Orientierung
 
-- [Technische Architektur 2.2](.AGENTS/02-architektur/Technische_Architektur.md)
-- [Änderungen und Prüfumfang](.AGENTS/05-nachweise/Stand_2.2.md)
+- [Technische Architektur 2.4](.AGENTS/02-architektur/Technische_Architektur.md)
+- [Historie 2.2](.AGENTS/05-nachweise/Stand_2.2.md)
 - [Alle 32 Teilziele und acht Vorführungen](.AGENTS/Plan.md)
 - [Register aller Abnahmekriterien](.AGENTS/05-nachweise/Kriterien.csv)
 - [Regeln und Vorlage für Belege](.AGENTS/05-nachweise/Verlauf.md)

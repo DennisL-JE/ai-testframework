@@ -4,7 +4,7 @@
 
 Pro Arbeitsabschnitt einen Eintrag ergänzen. In status.json unter tasks den Zustand und den Verweis im Feld evidence eintragen. Für blockiert den konkreten Grund im Feld reason angeben. Als evidence dient ein vorhandener relativer Dateipfad ab Projektstamm, z. B. .AGENTS/05-nachweise/T01.md. Keine personenbezogenen Daten oder Geheimnisse protokollieren.
 
-Im Register Kriterien.csv nur die Spalten ab Testpfad pflegen. Kommagetrenntes UTF-8-CSV beibehalten. Lokal und Extern getrennt mit offen, bestanden, fehlgeschlagen oder begründet nicht erforderlich bewerten. Lokale Tests für alle Kriterien vorsehen, auch Rechen- und Vertragsprüfungen für spätere Realmessungen. Die Bestätigung durch Menschen bleibt bis zur tatsächlichen Rückmeldung offen. Die automatische Vorführung wird im Feld demo des jeweiligen Meilensteins als bestanden oder fehlgeschlagen vermerkt, die menschliche Prüfung separat im Feld sicht.
+In Kriterien.csv und Wiederholungen.csv gemäß [Planrevision 2.4](Stand_2.4.md) nur die Spalten ab Testpfad pflegen. Kommagetrenntes UTF-8-CSV beibehalten. Lokal und Extern getrennt mit offen, bestanden, fehlgeschlagen oder begründet nicht erforderlich bewerten. Lokale Tests für alle Kriterien vorsehen, auch Rechen- und Vertragsprüfungen für spätere Realmessungen. Die Bestätigung durch Menschen bleibt bis zur tatsächlichen Rückmeldung offen. Die automatische Vorführung wird im Feld demo des jeweiligen Meilensteins als bestanden oder fehlgeschlagen vermerkt, die menschliche Prüfung separat im Feld sicht.
 
 ## Kopiervorlage
 
