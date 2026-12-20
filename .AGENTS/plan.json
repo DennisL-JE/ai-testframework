@@ -1,0 +1,435 @@
+{
+  "T01": {
+    "title": "Lokaler Start und Betriebsgerüst",
+    "requires": [],
+    "milestone": "M01",
+    "requirements": [
+      "NFR-007"
+    ]
+  },
+  "T02": {
+    "title": "Identität und Geheimnisse",
+    "requires": [
+      "T01"
+    ],
+    "milestone": "M01",
+    "requirements": [
+      "ACCESS-001",
+      "ACCESS-009"
+    ]
+  },
+  "T03": {
+    "title": "Native RF-Referenz und Schnittstellen",
+    "requires": [
+      "T01"
+    ],
+    "milestone": "M01",
+    "requirements": [
+      "EXEC-001",
+      "EXEC-002",
+      "EXEC-008",
+      "MANAGE-007",
+      "REPORT-001"
+    ]
+  },
+  "T04": {
+    "title": "Erster Weblauf mit Live-Browser und MFA",
+    "requires": [
+      "T02",
+      "T03"
+    ],
+    "milestone": "M01",
+    "requirements": [
+      "REPORT-006",
+      "REPORT-008",
+      "REPORT-011",
+      "EXEC-032"
+    ]
+  },
+  "T05": {
+    "title": "Git-Katalog und Versionen",
+    "requires": [
+      "T02",
+      "T03"
+    ],
+    "milestone": "M02",
+    "requirements": [
+      "MANAGE-001",
+      "MANAGE-002",
+      "MANAGE-008",
+      "MANAGE-009"
+    ]
+  },
+  "T06": {
+    "title": "Sichere Entwurfsprüfung",
+    "requires": [
+      "T02",
+      "T03"
+    ],
+    "milestone": "M02",
+    "requirements": [
+      "CREATE-009",
+      "CREATE-011",
+      "CREATE-012",
+      "CREATE-013"
+    ]
+  },
+  "T07": {
+    "title": "Fachansicht und Admin-Editor",
+    "requires": [
+      "T05",
+      "T06"
+    ],
+    "milestone": "M02",
+    "requirements": [
+      "MANAGE-003",
+      "MANAGE-010"
+    ]
+  },
+  "T08": {
+    "title": "Freigabe und zentraler Start",
+    "requires": [
+      "T04",
+      "T07"
+    ],
+    "milestone": "M02",
+    "requirements": [
+      "MANAGE-011",
+      "MANAGE-012",
+      "MANAGE-013",
+      "MANAGE-014",
+      "MANAGE-015",
+      "ACCESS-002",
+      "ACCESS-003"
+    ]
+  },
+  "T09": {
+    "title": "Umgebungen und Varianten",
+    "requires": [
+      "T08"
+    ],
+    "milestone": "M03",
+    "requirements": [
+      "EXEC-017",
+      "EXEC-018",
+      "EXEC-019",
+      "EXEC-020",
+      "EXEC-022"
+    ]
+  },
+  "T10": {
+    "title": "Scope-Graph und Übergaben",
+    "requires": [
+      "T09"
+    ],
+    "milestone": "M03",
+    "requirements": [
+      "EXEC-004",
+      "EXEC-005",
+      "EXEC-007",
+      "EXEC-015",
+      "EXEC-016"
+    ]
+  },
+  "T11": {
+    "title": "Disposition und Prozessgrenzen",
+    "requires": [
+      "T10"
+    ],
+    "milestone": "M03",
+    "requirements": [
+      "EXEC-003",
+      "EXEC-021",
+      "EXEC-023",
+      "EXEC-025",
+      "EXEC-028",
+      "EXEC-029"
+    ]
+  },
+  "T12": {
+    "title": "Unabhängige CI und Auslöser",
+    "requires": [
+      "T11"
+    ],
+    "milestone": "M03",
+    "requirements": [
+      "EXEC-009",
+      "ACCESS-004",
+      "ACCESS-005"
+    ]
+  },
+  "T13": {
+    "title": "Fachliche UI- und REST-Prüfungen",
+    "requires": [
+      "T08"
+    ],
+    "milestone": "M04",
+    "requirements": [
+      "EXEC-010",
+      "EXEC-011",
+      "EXEC-012",
+      "EXEC-013",
+      "EXEC-014",
+      "REPORT-010"
+    ]
+  },
+  "T14": {
+    "title": "Schreibjournal und Wiederholungen",
+    "requires": [
+      "T11",
+      "T13"
+    ],
+    "milestone": "M04",
+    "requirements": [
+      "EXEC-026",
+      "EXEC-027"
+    ]
+  },
+  "T15": {
+    "title": "Bereinigung und Abschluss",
+    "requires": [
+      "T12",
+      "T14"
+    ],
+    "milestone": "M04",
+    "requirements": [
+      "EXEC-006",
+      "EXEC-024",
+      "EXEC-030",
+      "EXEC-031",
+      "CREATE-014"
+    ]
+  },
+  "T16": {
+    "title": "Ausfallfestigkeit und Wiederanlauf",
+    "requires": [
+      "T12",
+      "T15"
+    ],
+    "milestone": "M04",
+    "requirements": [
+      "NFR-004",
+      "NFR-005",
+      "NFR-006"
+    ]
+  },
+  "T17": {
+    "title": "Ursachen und Gesamtergebnis",
+    "requires": [
+      "T11"
+    ],
+    "milestone": "M05",
+    "requirements": [
+      "REPORT-007",
+      "REPORT-012"
+    ]
+  },
+  "T18": {
+    "title": "Dashboard und Trends",
+    "requires": [
+      "T13",
+      "T17"
+    ],
+    "milestone": "M05",
+    "requirements": [
+      "REPORT-002",
+      "REPORT-003",
+      "REPORT-004",
+      "REPORT-013",
+      "REPORT-014"
+    ]
+  },
+  "T19": {
+    "title": "Fristen und Verdichtung",
+    "requires": [
+      "T18"
+    ],
+    "milestone": "M05",
+    "requirements": [
+      "REPORT-015",
+      "REPORT-016",
+      "REPORT-017"
+    ]
+  },
+  "T20": {
+    "title": "Benachrichtigungen",
+    "requires": [
+      "T16",
+      "T17"
+    ],
+    "milestone": "M05",
+    "requirements": [
+      "REPORT-018",
+      "REPORT-019",
+      "REPORT-020"
+    ]
+  },
+  "T21": {
+    "title": "Zentraler KI-Zugang",
+    "requires": [
+      "T08"
+    ],
+    "milestone": "M06",
+    "requirements": [
+      "ACCESS-010",
+      "ACCESS-011",
+      "ACCESS-014",
+      "ACCESS-015",
+      "ACCESS-016",
+      "ACCESS-017",
+      "ACCESS-018",
+      "ACCESS-019"
+    ]
+  },
+  "T22": {
+    "title": "Skills und kontrollierte Werkzeuge",
+    "requires": [
+      "T21"
+    ],
+    "milestone": "M06",
+    "requirements": [
+      "ACCESS-008",
+      "ACCESS-012",
+      "ACCESS-013"
+    ]
+  },
+  "T23": {
+    "title": "Browseraufzeichnung und Anmeldeübergabe",
+    "requires": [
+      "T07",
+      "T13"
+    ],
+    "milestone": "M06",
+    "requirements": [
+      "CREATE-003",
+      "CREATE-004"
+    ]
+  },
+  "T24": {
+    "title": "Erstellungsdialog und geführte Probe",
+    "requires": [
+      "T15",
+      "T22",
+      "T23"
+    ],
+    "milestone": "M06",
+    "requirements": [
+      "CREATE-001",
+      "CREATE-002",
+      "CREATE-005",
+      "CREATE-006",
+      "CREATE-007",
+      "CREATE-010"
+    ]
+  },
+  "T25": {
+    "title": "Suche, Änderungswirkung und Historienfragen",
+    "requires": [
+      "T18",
+      "T22",
+      "T24"
+    ],
+    "milestone": "M07",
+    "requirements": [
+      "MANAGE-004",
+      "MANAGE-005",
+      "MANAGE-006",
+      "REPORT-005"
+    ]
+  },
+  "T26": {
+    "title": "Externer MCP-Zugang",
+    "requires": [
+      "T16",
+      "T22"
+    ],
+    "milestone": "M07",
+    "requirements": [
+      "ACCESS-006",
+      "ACCESS-007"
+    ]
+  },
+  "T27": {
+    "title": "Fehleranalyse und Regeln",
+    "requires": [
+      "T19",
+      "T20",
+      "T22",
+      "T26"
+    ],
+    "milestone": "M07",
+    "requirements": [
+      "ANALYSIS-001",
+      "ANALYSIS-002",
+      "ANALYSIS-003",
+      "ANALYSIS-004",
+      "ANALYSIS-005",
+      "ANALYSIS-006",
+      "ANALYSIS-007"
+    ]
+  },
+  "T28": {
+    "title": "Korrektur, Übergabe und Jira",
+    "requires": [
+      "T25",
+      "T27"
+    ],
+    "milestone": "M07",
+    "requirements": [
+      "ANALYSIS-008",
+      "ANALYSIS-009",
+      "CREATE-008"
+    ]
+  },
+  "T29": {
+    "title": "Sicherung und Wiederherstellung",
+    "requires": [
+      "T19",
+      "T28"
+    ],
+    "milestone": "M08",
+    "requirements": [
+      "NFR-010",
+      "NFR-011",
+      "NFR-012"
+    ]
+  },
+  "T30": {
+    "title": "Überwachung und Skalierung",
+    "requires": [
+      "T16",
+      "T18"
+    ],
+    "milestone": "M08",
+    "requirements": [
+      "REPORT-009",
+      "NFR-003",
+      "NFR-008",
+      "NFR-009"
+    ]
+  },
+  "T31": {
+    "title": "Last und Antwortzeiten",
+    "requires": [
+      "T28",
+      "T30"
+    ],
+    "milestone": "M08",
+    "requirements": [
+      "NFR-001",
+      "NFR-002"
+    ]
+  },
+  "T32": {
+    "title": "Update, Rückkehr und Gesamtprüfung",
+    "requires": [
+      "T29",
+      "T31"
+    ],
+    "milestone": "M08",
+    "requirements": [
+      "NFR-013",
+      "NFR-014"
+    ]
+  }
+}

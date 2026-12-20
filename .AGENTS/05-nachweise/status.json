@@ -1,0 +1,206 @@
+{
+  "tasks": {
+    "T01": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T02": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T03": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T04": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T05": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T06": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T07": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T08": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T09": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T10": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T11": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T12": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T13": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T14": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T15": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T16": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T17": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T18": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T19": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T20": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T21": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T22": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T23": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T24": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T25": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T26": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T27": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T28": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T29": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T30": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T31": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    },
+    "T32": {
+      "status": "offen",
+      "evidence": "",
+      "reason": ""
+    }
+  },
+  "milestones": {
+    "M01": {
+      "demo": "offen",
+      "sicht": "offen",
+      "evidence": ""
+    },
+    "M02": {
+      "demo": "offen",
+      "sicht": "offen",
+      "evidence": ""
+    },
+    "M03": {
+      "demo": "offen",
+      "sicht": "offen",
+      "evidence": ""
+    },
+    "M04": {
+      "demo": "offen",
+      "sicht": "offen",
+      "evidence": ""
+    },
+    "M05": {
+      "demo": "offen",
+      "sicht": "offen",
+      "evidence": ""
+    },
+    "M06": {
+      "demo": "offen",
+      "sicht": "offen",
+      "evidence": ""
+    },
+    "M07": {
+      "demo": "offen",
+      "sicht": "offen",
+      "evidence": ""
+    },
+    "M08": {
+      "demo": "offen",
+      "sicht": "offen",
+      "evidence": ""
+    }
+  }
+}
