@@ -175,7 +175,8 @@
       "REPORT-004-A02",
       "ACCESS-002-A02",
       "ACCESS-002-A03",
-      "ACCESS-003-A02"
+      "ACCESS-003-A02",
+      "REPORT-004-A03"
     ],
     "repeat": [
       "EXEC-032-A02",
@@ -262,7 +263,9 @@
       "EXEC-028-A01",
       "EXEC-029-A01",
       "REPORT-011-A02",
-      "ACCESS-005-A04"
+      "ACCESS-005-A04",
+      "EXEC-016-A04",
+      "EXEC-032-A11"
     ],
     "repeat": [
       "EXEC-032-A01",
@@ -1045,7 +1048,10 @@
       "NFR-011-A01",
       "NFR-012-A01",
       "NFR-012-A02",
-      "NFR-012-A03"
+      "NFR-012-A03",
+      "EXEC-016-A04",
+      "EXEC-032-A11",
+      "REPORT-004-A03"
     ]
   }
 }
