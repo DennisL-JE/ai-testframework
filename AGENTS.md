@@ -2,7 +2,9 @@
 
 Implementiere das Testframework vollständig anhand dieses Pakets. Beginne mit dem ersten ausführbaren Teilziel und arbeite ohne routinemäßige Rückfragen bis zum letzten erreichbaren Ziel weiter. Liefere ausführbare, getestete Software samt Betriebsanleitung. Die Anwendung wird eigenständig auf Robot Framework aufgebaut. RoboScope, ein Fork davon und Abhängigkeiten von dessen APIs sind ausgeschlossen.
 
-**Ergänzung 2.1 · EXEC-032** · Ab T04 den tatsächlichen Testbrowser live anzeigen und bei notwendiger MFA vor dem ersten Fachschritt eine zeitlich begrenzte Anmeldung in derselben Sitzung ermöglichen. Für die autonome Entwicklung ausschließlich den lokalen MFA-Simulator verwenden. Verifiziere die Funktion später mit Freigaben, parallelen Varianten, unbeaufsichtigten Starts und geführten Probeläufen erneut.
+**Stand 2.2 · EXEC-033** · Plane jede Ausführung vor dem Start mit unveränderlicher Ausführungs-ID. Nutze sie als alleinigen Importschlüssel für das abgeschlossene Ergebnis. Erzwinge zusätzlich Eindeutigkeit je Lauf, Suite und Variante. Protokolliere Übertragungsversuche rein technisch, RF-Retries am jeweiligen Schritt. Prüfe diese Regeln ab T03 und bei jeder späteren Integration gemäß [Vertrag](.AGENTS/02-architektur/Vertraege.md).
+
+**Live-Ansicht · EXEC-032** · Ab T04 den tatsächlichen Testbrowser live anzeigen und bei notwendiger MFA vor dem ersten Fachschritt eine zeitlich begrenzte Anmeldung in derselben Sitzung ermöglichen. Für die autonome Entwicklung ausschließlich den lokalen MFA-Simulator verwenden. Verifiziere die Funktion später mit Freigaben, parallelen Varianten, unbeaufsichtigten Starts und geführten Probeläufen erneut.
 
 ## Einstieg bei jedem Arbeitsbeginn
 
@@ -29,6 +31,8 @@ Implementiere das Testframework vollständig anhand dieses Pakets. Beginne mit d
 
 ## Orientierung
 
+- [Technische Architektur 2.2](.AGENTS/02-architektur/Technische_Architektur.md)
+- [Änderungen und Prüfumfang](.AGENTS/05-nachweise/Stand_2.2.md)
 - [Alle 32 Teilziele und acht Vorführungen](.AGENTS/Plan.md)
 - [Register aller Abnahmekriterien](.AGENTS/05-nachweise/Kriterien.csv)
 - [Regeln und Vorlage für Belege](.AGENTS/05-nachweise/Verlauf.md)

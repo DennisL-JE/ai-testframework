@@ -1,6 +1,6 @@
 # Testframework – Hauptziele und Funktionsanforderungen
 
-**Stand 2.1 · 20.12.2026** · Ergänzung EXEC-032 zur Live-Ansicht und manuellen Anmeldung während der Testausführung.
+**Stand 2.2 · 20.12.2026** · EXEC-033 definiert die Ausführungs-ID. ACCESS-005 und NFR-005 regeln die Ergebnisübernahme und die getrennte Protokollierung der Übertragungsversuche.
 
 Das Unternehmen führt Robot Framework für automatisierte, anwendungsübergreifende Regressionstests ein. Eine Weboberfläche unterstützt die Teams bei Erstellung, Pflege, Ausführung und Auswertung. Dieselben Tests bleiben direkt aus Git in CI/CD-Pipelines ausführbar.
 
@@ -30,11 +30,15 @@ Das Unternehmen führt Robot Framework für automatisierte, anwendungsübergreif
 | Prüfschritt | Fachlich abgrenzbarer Teil eines Testfalls, der mehrere Keywords umfassen kann |
 | Keyword | Ausführbare Funktion in RF |
 | Resource | RF-Datei mit wiederverwendbaren Definitionen |
-| Testlauf oder Lauf | Alle durch einen Start ausgelösten Ausführungen unter einer Lauf-ID |
+| Testlauf oder Lauf | Gesamtheit der durch einen Start geplanten Ausführungen unter einer systemweit eindeutigen Lauf-ID |
 | Variante | Eindeutige Kombination ausgewählter fachlicher Parameter |
-| Ausführung | Konkreter Robot-Aufruf für eine Suite und Variante, gegebenenfalls eingeschränkt auf einzelne Tests |
-| Retry | Begrenzter technischer Wiederholungsversuch innerhalb einer Ausführung |
-| Neustart | Neue vollständige Ausführung mit neuer Lauf-ID |
+| Ausführung | Geplante Einheit eines Laufs für genau eine Suite und Variante. Sie führt zu höchstens einem Robot-Aufruf, gegebenenfalls eingeschränkt auf einzelne Tests |
+| Ausführungs-ID | Systemweit eindeutige, unveränderliche Kennung einer geplanten Ausführung und alleiniger Idempotenzschlüssel für deren abgeschlossenes Ergebnis |
+| Retry | Begrenzte technische Wiederholung eines Prüfschritts oder Keywords innerhalb derselben Ausführung |
+| Übertragungsversuch | Einzelner Sendevorgang für ein bestehendes Ergebnis. Dient ausschließlich der technischen Diagnose |
+| Browser-Session-ID | Kennung einer konkreten Browserinstanz innerhalb einer Ausführung. Ein Wiederverbinden erzeugt keine neue Sitzung |
+| Geschäftsschlüssel | Fachliche Identität einer beabsichtigten Schreibaktion über Laufgrenzen hinweg |
+| Neustart | Erneuter vollständiger Start mit neuer Lauf-ID und neuen Ausführungs-IDs |
 | Runner | Ausführungsinstanz für automatisierte Tests |
 | Runner-Pool | Gruppe verfügbarer Runner |
 | Agent | KI-Komponente mit einer festgelegten Aufgabe |
@@ -43,6 +47,12 @@ Das Unternehmen führt Robot Framework für automatisierte, anwendungsübergreif
 | Artefakt | Erzeugte Ergebnisdatei oder Beleg einer Ausführung |
 
 ## 1. Zuverlässige automatisierte Regressionstests
+
+### Identität einer Ausführung (EXEC-033)
+
+Beim Erstellen des Laufplans erhält jede Kombination aus Lauf, Suite und Variante einmalig eine Ausführungs-ID. Dieselbe Kombination darf im Plan nur einmal vorkommen und höchstens einen RF-Aufruf auslösen. Eine Ausführung ohne fachliche Parameter verwendet die eindeutige Standardvariante. Die Auswahl einzelner Tests gehört zum Plan. Widersprüchliche Mehrfachplanungen derselben Kombination werden vor dem Start abgewiesen.
+
+Auch eine später blockierte oder verpasste Ausführung behält ihre ID. Ohne tatsächlichen RF-Aufruf gibt es kein natives RF-Ergebnis. Wiederholte Zustellung eines Auftrags, erneutes Verbinden, technische Retries, Ergebnisübertragung und Dienstneustarts erzeugen weder eine weitere Ausführung noch eine neue Kennung. Nach einem Runner-Ausfall findet keine automatische Neuzuteilung statt. Ein erneuter vollständiger Start erhält neue Kennungen. Für die Prüfung auf Doppelbuchungen bleibt der fachliche Geschäftsschlüssel derselben beabsichtigten Aktion erhalten.
 
 ### Testumfang und Start
 
@@ -58,7 +68,7 @@ Das Unternehmen führt Robot Framework für automatisierte, anwendungsübergreif
 
 **Eingabe und Vertraulichkeit.** Die Live-Ansicht ist im Normalbetrieb schreibgeschützt. Für die Anmeldephase erhält nur die für diese Ausführung berechtigte Person vorübergehend Eingaberechte. Andere Zuschauer sehen während der Authentifizierung einen Platzhalter. Bei Erfolg, Abbruch, Rechteverlust oder Zeitablauf endet die Eingabemöglichkeit sofort. Zugangsdaten, MFA-Codes, Anmeldebilder und Sitzungsgeheimnisse dürfen weder aufgezeichnet noch in Logs, Berichte, Screenshots oder KI-Anfragen übernommen werden. Der globale Schalter für die externe Bildübermittlung bleibt unverändert. Eine Live-Verbindung ist keine KI-Übermittlung.
 
-**Betriebsregeln für die Umsetzung.** Für verwaltete Test- und Probeläufe gilt als Ausgangsentscheidung die Bindung der interaktiven Anmeldung an den gestarteten Lauf und dessen berechtigten Starter. Bei unbeaufsichtigten Starts kann ein vorab berechtigter Ansprechpartner vorgesehen werden. Die reine Ergebniseinsicht vermittelt keinen Zugriff auf eine laufende Sitzung. Jeder Zugriff ist auf Lauf, Suite, Variante, Versuch und konkrete Browsersitzung begrenzt. Ein kopierter Link verleiht keine Rechte. Vor der Anmeldung bleibt der RF-Aufruf aktiv. „Anmeldung erforderlich“ ist ein Hinweis innerhalb der laufenden Ausführung, kein neuer RF-Status.
+**Betriebsregeln für die Umsetzung.** Für verwaltete Test- und Probeläufe gilt als Ausgangsentscheidung die Bindung der interaktiven Anmeldung an den gestarteten Lauf und dessen berechtigten Starter. Bei unbeaufsichtigten Starts kann ein vorab berechtigter Ansprechpartner vorgesehen werden. Die reine Ergebniseinsicht vermittelt keinen Zugriff auf eine laufende Sitzung. Jeder Zugriff ist auf die Ausführungs-ID und die zugehörige Browser-Session-ID begrenzt. Ein kopierter Link verleiht keine Rechte. Vor der Anmeldung bleibt der RF-Aufruf aktiv. „Anmeldung erforderlich“ ist ein Hinweis innerhalb der laufenden Ausführung, kein neuer RF-Status.
 
 **Ausnahmen.** Bei Verbindungsverlust kann sich der Berechtigte innerhalb der laufenden Frist erneut verbinden. Ohne verfügbaren Ansprechpartner bei notwendiger MFA, bei Abbruch oder nach Ablauf der konfigurierten Anmeldefrist endet die betroffene Ausführung kontrolliert mit verständlichem Grund. Keine fachliche Aktion vor erfolgreicher Anmeldung, kein automatisches Wiederholen der MFA. Unabhängige Ausführungen laufen weiter. Native RF-Ergebnisse bleiben erhalten. Die unabhängige Git-Pipeline bleibt ohne Portal ausführbar. Bei reinen nachträglichen Ergebnisimporten gibt es keine aktive Sitzung.
 
@@ -122,7 +132,7 @@ Die Zuordnung **1000 → 100 / 10 / 00** dient als Beispiel. Die verfügbaren Zu
 
 - Der Admin pflegt die gültigen Zuordnungen zentral je Umgebung und versioniert sie mit den Parametern in Git. Alle Kennungen sind Textwerte. Die Eingabe `00` bleibt erhalten. Die Oberfläche leitet keine Kennung rechnerisch aus einer anderen ab.
 - Die Vorschau zählt jede gültige Kombination nur einmal. Es werden keine weiteren Kombinationen automatisch gebildet. Bei fehlender Zuordnung zeigt die Oberfläche einen Hinweis. Für Tests mit erforderlichem Vertriebsbereich ist ein Start ohne gültige Auswahl ausgeschlossen.
-- Pro ausgewählter Kombination und beteiligter Suite entsteht eine Ausführung mit eigenen Daten, eigenem Status und eigenem Ergebnis. Kunde und Produkt können je Kombination abweichen. RF erhält die vier Kennungen als getrennte Variablen. Folgesuites erhalten nur Vorgängerwerte derselben Kombination im selben Lauf.
+- Pro ausgewählter Kombination und beteiligter Suite entsteht eine Ausführung mit eigenen Daten, eigenem Ausführungszustand und, soweit von RF geliefert, eigenem Ergebnis. Kunde und Produkt können je Kombination abweichen. RF erhält die vier Kennungen als getrennte Variablen. Folgesuites erhalten nur Vorgängerwerte derselben Kombination im selben Lauf.
 - Web und Pipeline validieren die Kombinationen vor dem Start gegen denselben versionierten Stand. Eine ungültige Zuordnung wird mit Angabe der betroffenen Kombination gemeldet.
 
 ### Parallelität und Fehlerverhalten
@@ -131,12 +141,12 @@ Die Zuordnung **1000 → 100 / 10 / 00** dient als Beispiel. Die verfügbaren Zu
 - **Exklusive Testdaten.** Testersteller kennzeichnen exklusiv benötigte Datenfelder. Die KI kann Felder vorschlagen. Bei zentral gesteuerten Starts reserviert die Plattform die betreffenden Datensätze der gewählten Umgebung vor der Ausführung automatisch. Konkurrierende Ausführungen warten im Zustand „Wartend“, bis alle benötigten Daten frei sind.
 - **Freigabe der Reservierung.** Bei erforderlicher Wiederherstellung gehört die Reservierung dem gesamten Lauf. Abhängige Suites desselben Laufs können sie kontrolliert übernehmen. Gleichzeitige konkurrierende Schreibzugriffe bleiben ausgeschlossen. Die Plattform gibt die Reservierung erst nach abgeschlossener Bereinigung frei, auch bei Abbruch. Scheitert die Wiederherstellung, bleibt der Datensatz bis zur erfolgreichen Bereinigung oder dokumentierten Klärung durch den Admin gesperrt. Ohne ausstehende Bereinigung erfolgt die Freigabe automatisch nach Abschluss oder Abbruch. Nach einem Runner-Absturz prüft die Plattform vor der Freigabe den Runner-Zustand. Admins können Reservierungen manuell aufheben. Eigenständige CI/CD-Pipelines sind von der zentralen Reservierung ausgenommen. Admins koordinieren deren Datennutzung organisatorisch. Bei unbekannter Belegung verbleibt ein Überschneidungsrisiko.
 - **Zeitgrenzen und Abbruch.** Für Testfälle und Benutzerkeywords die [nativen Timeouts][timeouts] verwenden. Für einen geordneten Abbruch gelten die [RF-Abbruchmechanismen][stop]. Die Laufverwaltung überwacht zusätzlich die Gesamtdauer und erkennt blockierte Prozesse. Fehlt bei einem Prozessausfall ein vollständiges Ergebnis, den technischen Abbruch ausweisen und keine fehlenden RF-Status erfinden.
-- **Wiederholungen.** Für vorübergehende technische Fehler begrenzte automatische Wiederholungen zulassen. Anzahl und Pause global konfigurieren, bei Bedarf je Applikation überschreiben. Jeden Versuch protokollieren. Für gefahrlos wiederholbare Prüfungen [`Wait Until Keyword Succeeds`][wait] einsetzen, sofern alle dabei erneut versuchten Fehler zulässig sind. Für differenzierte Fehlerbehandlung [`TRY/EXCEPT`][try] oder passende Bibliothekskeywords verwenden. RF-Test- und Keyword-Timeouts werden durch das Wartekeyword nicht erneut versucht.
+- **Wiederholungen.** Für vorübergehende technische Fehler begrenzte automatische Wiederholungen zulassen. Anzahl und Pause global konfigurieren, bei Bedarf je Applikation überschreiben. Erstaufruf und jeden Retry mit Reihenfolge am zugehörigen Schritt oder Keyword unter derselben Ausführungs-ID protokollieren. Für gefahrlos wiederholbare Prüfungen [`Wait Until Keyword Succeeds`][wait] einsetzen, sofern alle dabei erneut versuchten Fehler zulässig sind. Für differenzierte Fehlerbehandlung [`TRY/EXCEPT`][try] oder passende Bibliothekskeywords verwenden. RF-Test- und Keyword-Timeouts werden durch das Wartekeyword nicht erneut versucht.
 - Die Ausführung entscheidet vor dem Retry anhand der Fehlerart, unabhängig von der späteren KI-Analyse. Beispiele für mögliche Retry-Gründe sind vorübergehende Antwortzeitüberschreitungen des Zielsystems, Verbindungsabbrüche und vorübergehende Überlastung. Bei Zertifikats-, Anmelde-, Rechte-, Konfigurations- und Fachfehlern sowie unbekannter Ursache erfolgt kein automatischer Retry.
 - **Geschäftsschlüssel.** Für jede schreibende Aktion vor dem Absenden einen eindeutigen, auch nach einem Prozessausfall auffindbaren Geschäftsschlüssel hinterlegen. Er muss die fachlich beabsichtigte Operation unabhängig von der technischen Lauf-ID identifizieren. Für jede Aktion die verlässliche Prüfquelle und das Vorgehen bei fehlender Bestätigung festlegen.
 - **Unklarer Schreibvorgang.** Ist etwa nach einem Timeout unklar, ob das Zielsystem einen Auftrag angelegt hat, über die REST-API prüfen, ob der Vorgang stattgefunden hat und erfolgreich war. Diese Prüfung vor einer möglichen Wiederholung gilt unabhängig von der gewählten fachlichen Prüfart. Bei bestätigtem Erfolg fortfahren. Bei verzögerter Verarbeitung genügt ein vorläufig fehlender Treffer nicht als Nachweis der Nichtausführung. Nur bei nachweislich ausgebliebener Ausführung und zulässiger Fehlerart erneut schreiben. Bei bestätigtem Misserfolg eines ausgeführten Vorgangs oder unklarem Ergebnis den Schritt als fehlgeschlagen werten und die betroffene Suite stoppen.
 - **Erster endgültiger Fehler.** In jedem unabhängig zu stoppenden Robot-Aufruf [`--exitonfailure`][stop] verwenden. Beim ersten fehlgeschlagenen Test endet der gesamte betreffende Aufruf. Unabhängige Aufrufe laufen weiter. RF führt die vorgesehenen Teardowns standardmäßig aus. Aus dem Abbruch resultierende Folgekennzeichnungen lösen keine zusätzlichen Ursachenanalysen aus. Für die Zählung gilt Ziel 5.
-- **Vollständiger Neustart.** Nach einem endgültigen Fehler oder Abbruch wird die betroffene Suite für die gewählte Variante bei einem erneuten Start vollständig von Beginn an ausgeführt. Der Start erhält eine neue Lauf-ID. RF wählt die gesamte Suite über [`--suite`][selection] aus und durchläuft Suite-Setup und sämtliche Testfälle nach den regulären Fehlerregeln. Bereits erfolgreiche Tests werden nicht ausgelassen. Der alte Lauf bleibt als eigenes Ergebnis erhalten. Eine Einzelauswahl von Tests bleibt als unabhängige Diagnose möglich.
+- **Vollständiger Neustart.** Nach einem endgültigen Fehler oder Abbruch wird die betroffene Suite für die gewählte Variante bei einem erneuten Start vollständig von Beginn an ausgeführt. Der Start erhält eine neue Lauf-ID und für alle neu geplanten Ausführungen neue Ausführungs-IDs. RF wählt die gesamte Suite über [`--suite`][selection] aus und durchläuft Suite-Setup und sämtliche Testfälle nach den regulären Fehlerregeln. Bereits erfolgreiche Tests werden nicht ausgelassen. Der alte Lauf bleibt als eigenes Ergebnis erhalten. Eine Einzelauswahl von Tests bleibt als unabhängige Diagnose möglich.
 - **Eingaben beim Neustart.** Ein Einzelstart verwendet die eigenen Testdaten der Suite. Sind zwingend Vorgängerdaten im Scope erforderlich, wird der Scope neu gestartet. Frühere Laufzeitwerte und Ergebnisse dienen nicht als Eingabe. Der Geschäftsschlüssel dient beim Neustart ausschließlich der Duplikatprüfung. Eine bereits bestätigte Buchung darf nicht erneut ausgeführt werden. Solange sich ein früherer Schreibvorgang nicht eindeutig klären lässt, bleibt das Schreiben gesperrt. Der vollständige Neustart gilt auch dann. Die begrenzten technischen Retries innerhalb eines laufenden Tests bleiben unverändert.
 
 ### Datenbereinigung
@@ -388,9 +398,22 @@ Die Anwendung hat genau zwei Rollen. Jeder Benutzer ist entweder **Admin** oder 
 ### Automatisierung und Integration
 
 - **Native CI/CD-Ausführung.** Jede Suite mit den dokumentierten Abhängigkeiten, Testdaten und autorisierten Geheimnissen unmittelbar aus einem ausgecheckten Git-Stand über die [Robot-Kommandozeile][cli] ausführen können. Weder Weboberfläche noch Verwaltungsdienste, KI oder eine eigene REST-API dürfen dafür erforderlich sein. Bei vollständigen Scopes koordiniert die Pipeline die einzelnen Robot-Aufrufe anhand der versionierten Scope-Definition. Für Auswahl, Abbruch und Ergebnisse gelten dieselben RF-Funktionen wie bei Webstarts.
-- **Getrennte Runner-Pools.** Pipeline und Weboberfläche verwenden unabhängige Ausführungsressourcen. Beide liefern native Ergebnisdateien mit eindeutiger Zuordnung zu Lauf, Suite, Variante und Versuch. Die zentrale Übernahme darf nachträglich erfolgen. Die Verwaltung sammelt sie zentral und ordnet sie der jeweiligen Suite, dem Testfall und dem konkreten Lauf zu.
+- **Getrennte Runner-Pools.** Pipeline und Weboberfläche verwenden unabhängige Ausführungsressourcen. Beide erzeugen ihre Lauf- und Ausführungs-IDs unabhängig vor der Ausführung und liefern zu den nativen Dateien ein Manifest mit den unveränderten Kennungen und der Zuordnung zu Suite und Variante. Der Quellpool ist Herkunftsinformation. Die zentrale Übernahme darf nachträglich erfolgen. Die Verwaltung sammelt sie zentral und ordnet sie der jeweiligen Suite, dem Testfall und dem konkreten Lauf zu.
 - **MCP für externe Werkzeuge.** Für die von außen nutzbare Schnittstelle gelten die folgenden Zugriffsregeln.
 - **Erweiterungen für Agenten.** Admins können zusätzliche MCP-Server, Anwendungen und Datenquellen anbinden, etwa Git-Repositories mit Systemkonfigurationen in Markdown.
+
+### Ergebnisübernahme aus Web und CI (ACCESS-005, NFR-005)
+
+Der Empfänger prüft die Berechtigung und die Zuordnung zum Laufplan vor der Übernahme. Unabhängige CI liefert ihren lokal erzeugten Planbezug mit. Ein neuer Datensatz aus CI benötigt keinen vorab registrierten Webauftrag. Für jedes abgeschlossene Ausführungsergebnis gilt die Ausführungs-ID allein als Importschlüssel. Die Inhaltsprüfsumme vergleicht unveränderlichen Inhalt unabhängig von Versandzeit, Übertragungsnummer und Verpackung.
+
+| Eingang | Verhalten |
+| --- | --- |
+| Gültiges, noch nicht vollständig importiertes Ergebnis | Vollständig übernehmen oder begonnene Übernahme fortsetzen. Erst nach dauerhafter Speicherung bestätigen. |
+| Dieselbe Ausführungs-ID, Zuordnung und Inhaltsprüfsumme | Erfolg erneut bestätigen. Keine weiteren Ergebnisse, Zählungen, Analysen oder Benachrichtigungen erzeugen. |
+| Abweichende Prüfsumme oder geänderte Zuordnung bei derselben ID | Konflikt ausweisen und bisherige Daten unverändert erhalten. Keine Erfolgsbestätigung. |
+| Zweite Ausführungs-ID für dieselbe Kombination aus Lauf, Suite und Variante | Konflikt ausweisen. Weder weitere Ausführung noch weiteres Ergebnis anlegen. |
+
+Jeden Übertragungsversuch einschließlich Erstversand am Sender mit Ausführungs-ID, Folge, Zeit und technischem Ausgang protokollieren. Diese Angaben gehören ausschließlich in die Diagnose. Sie verändern weder die Prüfsumme noch fachliche Kennzahlen, Retry-Zähler oder den Teststatus. Ein erneuter Versand verwendet dasselbe abgeschlossene Ergebnis. Nachgereichte Artefakte und Listener-Ereignisse erhalten separate, der Ausführungs-ID untergeordnete Kennungen. Sie verändern das abgeschlossene Ergebnis nicht.
 
 ### Technische MCP-Zugänge
 
@@ -468,7 +491,7 @@ Monatliche Verfügbarkeit der Plattform mindestens 99,5 % außerhalb vereinbarte
 Die Verfügbarkeit und die maximal zulässige Wiederherstellungsdauer werden getrennt bewertet. Ungeplante Ausfallzeiten zählen auch bei einer Wiederherstellung innerhalb des RTO gegen das monatliche Verfügbarkeitsziel.
 
 - Bei KI-Ausfall bleiben reguläre RF-Tests ausführbar. Bei Ausfall der Weboberfläche bleibt die eigenständige CI/CD-Ausführung möglich.
-- Bei Ausfall der zentralen Datenbank laufen bereits gestartete Robot-Aufrufe weiter. Ergebnisse geschützt lokal puffern und nach Wiederherstellung einmalig je Lauf, Suite, Variante und Versuch importieren. Der Puffer muss das Entfernen eines kurzlebigen Containers überstehen.
+- Bei Ausfall der zentralen Datenbank laufen bereits gestartete Robot-Aufrufe weiter. Ergebnisse geschützt lokal puffern und nach Wiederherstellung idempotent je Ausführungs-ID importieren. Erst nach bestätigter Übernahme den Puffer für dieses Ergebnis freigeben. Bei verlorener Bestätigung mit unveränderter Ausführungs-ID erneut senden. Der Puffer muss das Entfernen eines kurzlebigen Containers überstehen.
 - Neue Webstarts während des Ausfalls dauerhaft als wartend vormerken. Vor der Ausführung nach Rückkehr der Datenbank Berechtigungen, Aktivierung, Eingaben, Startfenster und Reservierungen erneut prüfen. Ein abgelaufenes Startfenster führt zum Zustand „Verpasst“. Neue MCP-Starts während des Ausfalls ausdrücklich ablehnen und nicht nachträglich ausführen. Eigenständige CI/CD-Pipelines bleiben startfähig. Ausstehende zentral gesteuerte Folgeaufrufe warten auf die erforderlichen Prüfungen.
 - Beim Ausfall eines Runners die betroffene Ausführung technisch abbrechen und melden. Unabhängige Ausführungen auf funktionsfähigen Runnern bleiben aktiv. Für Reservierungen gilt Ziel 1.
 
@@ -495,7 +518,7 @@ Versionierte Docker-Images verwenden. Vor geplanten Updates laufende Tests kontr
 
 ## 8. Anforderungsregister und Abnahme
 
-Jede Anforderung hat eine dauerhafte ID. Zeilen mit ↳ ergänzen die zuletzt genannte Anforderung um ein weiteres Kriterium. Der Fachtext im jeweiligen Kapitel und seine Entscheidungstabellen gehören zum Prüfumfang. Die ID bleibt bei Änderungen erhalten. Neue Anforderungen erhalten freie IDs, entfallene bleiben als stillgelegt im Register und dürfen nicht neu vergeben werden. Die Nummern drücken keine Ausführungsreihenfolge aus. Die Kapitel 1 bis 7 verwenden der Reihe nach die Präfixe EXEC, CREATE, ANALYSIS, MANAGE, REPORT, ACCESS und NFR. Die Kapitel 1 bis 7 verwenden der Reihe nach die Präfixe EXEC, CREATE, ANALYSIS, MANAGE, REPORT, ACCESS und NFR. Die Kapitel 1 bis 7 verwenden der Reihe nach die Präfixe EXEC, CREATE, ANALYSIS, MANAGE, REPORT, ACCESS und NFR.
+Jede Anforderung hat eine dauerhafte ID. Zeilen mit ↳ ergänzen die zuletzt genannte Anforderung um ein weiteres Kriterium. Der Fachtext im jeweiligen Kapitel und seine Entscheidungstabellen gehören zum Prüfumfang. Die ID bleibt bei Änderungen erhalten. Neue Anforderungen erhalten freie IDs, entfallene bleiben als stillgelegt im Register und dürfen nicht neu vergeben werden. Die Nummern drücken keine Ausführungsreihenfolge aus. Die Kapitel 1 bis 7 verwenden der Reihe nach die Präfixe EXEC, CREATE, ANALYSIS, MANAGE, REPORT, ACCESS und NFR.
 
 Entwicklungsaufgaben und Abnahmetests referenzieren die zugehörigen Anforderungs-IDs. Ein Abnahmekriterium ergänzt die ID um einen fortlaufenden Zusatz wie `-A01`. Bei mehreren Kriterien bleibt die Anforderungs-ID gleich. Jede Tabellenzeile ist als „Gegeben – Wenn – Dann“ zu lesen. Für Entscheidungstabellen und Grenzwerte ist jede zutreffende Zeile bzw. Grenze separat zu prüfen.
 
@@ -537,12 +560,12 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | EXEC-024 | Sperrfreigabe | EXEC-024-A01 | Runner fällt bei belegtem Objekt aus | Zustand ermitteln | Keine blinde Freigabe. Admin kann entsperren. Eigenständige CI benötigt keine zentrale Sperre. |
 | ↳ | Weitere Prüfung | EXEC-024-A02 | Rücksetzen des Datensatzes scheitert | Ein zweiter Lauf verlangt Zugriff | Datensatz bleibt bis zur Bereinigung oder dokumentierten Admin-Klärung gesperrt. |
 | EXEC-025 | Zeitgrenze | EXEC-025-A01 | Keyword hängt oder Prozess blockiert | Jeweilige Grenze erreichen | RF-Timeout bzw. technischer Abbruch wird protokolliert. Fehlende RF-Ergebnisse werden nicht erfunden. |
-| EXEC-026 | Retry | EXEC-026-A01 | Erlaubter Verbindungsfehler | Anwendung überschreibt globale Wiederholungszahl | Anzahl und Pausen entsprechen der Anwendung. Jeder Versuch ist sichtbar. |
+| EXEC-026 | Retry | EXEC-026-A01 | Erlaubter Verbindungsfehler | Anwendung überschreibt globale Wiederholungszahl | Anzahl und Pausen entsprechen der Anwendung. Erstaufruf und Retries sind am Schritt sichtbar. Lauf-ID und Ausführungs-ID bleiben gleich. |
 | ↳ | Weitere Prüfung | EXEC-026-A02 | Fachfehler, unbekannte Ursache oder unzulässiger Fehler | Fehler tritt auf | Kein automatischer Retry. |
 | EXEC-027 | Schreibschutz | EXEC-027-A01 | Timeout nach Auftragserfassung | API meldet Erfolg, endgültige Nichtausführung oder Unklarheit | Nur im zweiten Fall und bei erlaubter Fehlerart erneut schreiben. Vorläufige Nichtauffindbarkeit genügt nicht. |
 | ↳ | Weitere Prüfung | EXEC-027-A02 | Schreibzugriff wurde gesendet, Antwort fehlt | Vollständiger Neustart mit neuer Lauf-ID | Prüfung über denselben Geschäftsschlüssel. Bei unklarem oder bestätigtem früherem Erfolg keine zweite Buchung. |
 | EXEC-028 | Lokaler Stopp | EXEC-028-A01 | A mit drei Tests, C unabhängig | Erster Test von A scheitert | A endet mit zwei Folgefällen mit robot:exit. C läuft weiter. |
-| EXEC-029 | Neustart | EXEC-029-A01 | Zweiter Test scheitert | Suite neu starten | Neue Lauf-ID, Setup und erster Test laufen erneut. Bei erforderlichen Scope-Daten startet der Scope neu. |
+| EXEC-029 | Neustart | EXEC-029-A01 | Zweiter Test scheitert | Suite neu starten | Neue Lauf-ID und neue Ausführungs-IDs. Setup und erster Test laufen erneut. Bei erforderlichen Scope-Daten startet der Scope neu. |
 | EXEC-030 | Bereinigung | EXEC-030-A01 | Gemischte Test- und Bestandsdaten | Lauf endet oder wird abgebrochen | Aktion je Datenart entspricht Kapitel 1. Keine Löschung fremder Daten. |
 | EXEC-031 | Bereinigungsfehler | EXEC-031-A01 | Eine von zwei Gegenbuchungen scheitert | Bereinigung erneut starten | Nur die fehlende Aktion wird ausgeführt. Testergebnis bleibt erhalten. |
 | EXEC-032 | Browser live und MFA | EXEC-032-A01 | Ein verwalteter Browsertest startet | Laufdetails öffnen und Browser live öffnen wählen | Die Aktion erscheint an der Ausführung und zeigt die tatsächlich laufende Seite mit ihren Aktionen und Tabwechseln in Echtzeit. Reine API-Aufrufe haben keinen Browserbutton. |
@@ -552,6 +575,10 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ↳ | Weitere Prüfung | EXEC-032-A05 | Zwei Sitzungen, verschiedene Benutzer und ein alter Link | Links tauschen, Parallelzugriff und Wiederverwendung nach Ende prüfen | Zuordnung bleibt eindeutig. Kein unberechtigter Zugriff, keine gleichzeitige Eingabe durch zwei Verbindungen. Alte Links funktionieren nicht mehr. |
 | ↳ | Weitere Prüfung | EXEC-032-A06 | Manuelle Anmeldung mit markierten Testgeheimnissen | Zweiten Beobachter, Artefakte, Protokolle und KI-Ausgang bei beiden Bildschalterstellungen prüfen | Während der Anmeldung sieht nur die anmeldende Person den Browser. Geheimnisse und Anmeldebilder erscheinen in keinem gespeicherten oder an KI gesendeten Inhalt. |
 | ↳ | Weitere Prüfung | EXEC-032-A07 | Unbeaufsichtigter Test erfordert manuelle MFA ohne Ansprechpartner | Test starten und parallelen unabhängigen Lauf beobachten | Betroffene Ausführung endet nachvollziehbar ohne Fachaktion und ohne dauerhafte Blockade. Unabhängiger Lauf bleibt unbeeinflusst. |
+| ↳ | Weitere Prüfung | EXEC-032-A08 | Die Live-Verbindung bricht kurz ab | Erneut verbinden und danach vollständig neu starten | Beim Wiederverbinden bleiben Ausführungs-ID und Browser-Session-ID gleich. Nach dem Neustart sind beide neu und der alte Link ist ungültig. |
+| EXEC-033 | Ausführungsidentität | EXEC-033-A01 | Zwei Suites und zwei Varianten | Laufplan vor dem ersten Start erstellen und erneut laden | Vier verschiedene Ausführungs-IDs sind vorab vorhanden und bleiben beim Laden identisch. |
+| ↳ | Weitere Prüfung | EXEC-033-A02 | Dieselbe Kombination ist doppelt geplant oder ein Auftrag wird zweimal zugestellt | Beides getrennt prüfen | Kein doppelter Planeintrag und höchstens ein RF-Aufruf. Widersprüchliche Planung wird abgewiesen. |
+| ↳ | Weitere Prüfung | EXEC-033-A03 | Eine geplante Ausführung wird blockiert oder verpasst | Plan und Ergebnis prüfen | Die Ausführungs-ID bleibt erhalten. Es existiert weder ein Robot-Aufruf noch ein erfundenes RF-Ergebnis. |
 
 ### 2 · Testerstellung
 
@@ -647,7 +674,9 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ACCESS-002 | Rollen | ACCESS-002-A01 | Admin und Fachanwender | Funktionen beider Rollen prüfen | Nur zwei Rollen, Befugnisse gemäß Rollentabelle, identische Ergebniseinsicht. |
 | ACCESS-003 | Anwendungsgrenze | ACCESS-003-A01 | Fachanwender hat nur A | Prozess für A und B starten oder erproben | Beides wird abgewiesen. Die Einsicht in Ergebnisse bleibt möglich. |
 | ACCESS-004 | CLI | ACCESS-004-A01 | Web, Verwaltung und KI offline | Suite aus Git mit benötigten Zugängen starten | Robot-CLI führt die Suite aus. Für Scopes koordiniert die Pipeline die Aufrufe. |
-| ACCESS-005 | Runner-Pools | ACCESS-005-A01 | Web und Pipeline liefern Ergebnisse | Später importieren | Lauf, Suite, Fall, Variante und Versuch bleiben trotz getrennter Pools zuordenbar. |
+| ACCESS-005 | Runner-Pools | ACCESS-005-A01 | Web und Pipeline liefern Ergebnisse | Später importieren | Die ursprüngliche Ausführungs-ID verbindet Ergebnis, Lauf, Suite, Variante und Testfälle eindeutig. Der Pool bleibt als Herkunft sichtbar. |
+| ↳ | Weitere Prüfung | ACCESS-005-A02 | Zwei unabhängige Pools ohne zentrale ID-Vergabe | Dieselbe Suite und Variante in verschiedenen Läufen starten und später importieren | Unterschiedliche Lauf- und Ausführungs-IDs bleiben erhalten. Kein Zusammenführen nach Suite oder Variante allein. |
+| ↳ | Weitere Prüfung | ACCESS-005-A03 | Ergebnis und Ereignis sind vorhanden | Artefakt nachliefern und beide Einzelmeldungen erneut senden | Pro Ausführungs-ID und jeweiliger Unterkennung bleibt genau ein Eintrag. Keine neue Ergebnisversion. |
 | ACCESS-006 | MCP-Zugang | ACCESS-006-A01 | Zugang abgelaufen oder Limit erreicht | Aufruf versuchen | Unzulässige Aktion wird abgewiesen und protokolliert. |
 | ACCESS-007 | MCP-Funktionen | ACCESS-007-A01 | Gültiger Zugang | Alle erlaubten und verbotenen Aktionen der Tabelle prüfen | Nur erlaubte Aktionen gelingen. Kein Start eines inaktiven Git-Stands. |
 | ACCESS-008 | Erweiterungen | ACCESS-008-A01 | Admin bindet weitere Datenquelle an | Agent nutzt freigegebene Lesefunktion | Nur vorgesehene Inhalte sind erreichbar. |
@@ -675,6 +704,10 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | NFR-005 | Ergebnispuffer | NFR-005-A01 | Zentrale Datenbank offline | Container nach Lauf entfernen, Datenbank wiederherstellen | Ergebnis wird vollständig und genau einmal importiert. |
 | ↳ | Weitere Prüfung | NFR-005-A02 | Datenbank fällt während eines Laufs aus | Web, MCP und eigenständige CI starten | Aktive Ausführung läuft weiter, Web wartet, MCP wird abgelehnt, CI kann starten. |
 | ↳ | Weitere Prüfung | NFR-005-A03 | Webauftrag wartet und MCP-Auftrag wurde abgelehnt | Datenbank kehrt zurück | Webauftrag nur nach erneuter erfolgreicher Prüfung einmal starten. Kein automatischer MCP-Start. |
+| ↳ | Weitere Prüfung | NFR-005-A04 | Import abgeschlossen, Bestätigung verloren | Dasselbe Ergebnis unter derselben Ausführungs-ID erneut senden | Erneute Bestätigung, genau ein Ergebnis und keine doppelten Folgewirkungen. Beide Übertragungsversuche sind in der Diagnose sichtbar, RF-Retries unverändert. |
+| ↳ | Weitere Prüfung | NFR-005-A05 | Bereits bestätigtes Ergebnis | Bei gleicher Ausführungs-ID Inhalt oder Zuordnung ändern und erneut senden | Konflikt ohne Überschreiben des Originals, ohne Erfolgsbestätigung und ohne neue fachliche Auswertung. |
+| ↳ | Weitere Prüfung | NFR-005-A06 | Die Kombination aus Lauf, Suite und Variante ist registriert | Ergebnis mit zweiter Ausführungs-ID für dieselbe Kombination senden | Konflikt ohne zweite Ausführung oder zweites Ergebnis. |
+| ↳ | Weitere Prüfung | NFR-005-A07 | Unvollständige Übernahme nach Unterbrechung | Zwei identische Übertragungen gleichzeitig fortsetzen | Genau eine vollständige Speicherung und eine fachliche Verarbeitung. Kein vorzeitiges Löschen des Puffers. |
 | NFR-006 | Runner-Ausfall | NFR-006-A01 | Zwei unabhängige Runner | Einen Runner abschalten | Betroffene Ausführung technisch abgebrochen und gemeldet. Andere läuft weiter. |
 | NFR-007 | Installation | NFR-007-A01 | Lokale Infrastruktur | Mit dokumentierten Dateien und Compose installieren | Plattform läuft lokal, Admin-Konfiguration ist möglich. Keine weiteren Cloud-Plattformdienste erforderlich. |
 | NFR-008 | Skalierung | NFR-008-A01 | Installation läuft | Runner ergänzen | Zusätzliche Kapazität ohne Neuinstallation verfügbar. |

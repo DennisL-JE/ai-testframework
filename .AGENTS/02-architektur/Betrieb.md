@@ -32,6 +32,10 @@ M01 und T01 sind Beispiele. Unterstütze die weiteren Kennungen beim Ausbau. Sta
 4. Übernimm die Kriteriums-ID in Testnamen oder Testmetadaten und das Register. Prüfe bei späteren Änderungen alle betroffenen Vorgänger erneut. Zeichne einen fehlenden realen Nachweis zusätzlich auf, auch wenn der Simulator bestanden hat.
 5. Lege bereinigte Belege unter einem projektbezogenen Nachweispfad ab. Halte lange Last- und Betriebsprüfungen getrennt. Belege nur Ausgeführtes. Liefere ausführbare Kampagnen und vermerke, ob Messdauer, Infrastruktur, Genehmigung oder Zielzugang fehlt. Prüfe vor Produktionsfreigabe alle offenen Punkte ausdrücklich.
 
+## Wiederholungs- und Ausfallprobe
+
+Bewahre zu jeder importierten Ausführung die Zuordnung vom Plan bis zum Endergebnis im bereinigten Testbeleg auf. Ab M01 getrennte Zähler für RF-Aufrufe, Keyword-Retries, Übertragungsversuche und gespeicherte Ergebnisse prüfen. Ab M03 zusätzlich CI ohne Portal, zwei Varianten und blockierte Einträge prüfen. Ab M04 den Empfänger nach Speicherung vor der Antwort unterbrechen und dann erneut zustellen. Prüfe identische und abweichende Pakete sowie zwei gleichzeitige Zustellungen. Nach Anschluss von Analyse, Versand, Fristen und Restore diese Probe jeweils wiederholen. In M08 ausstehende Bestätigung nach Rücksicherung und Schutz vor Wiederherstellung gelöschter Belege nachweisen.
+
 ## Prüfstufen
 
 | Stufe | Aussage |
