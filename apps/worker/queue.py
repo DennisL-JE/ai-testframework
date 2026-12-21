@@ -9,7 +9,9 @@ import sys
 import time
 from datetime import UTC, datetime
 
+from leitstand_rf.measurements import step_record
 from leitstand_rf.plan import Plan, manifest
+from leitstand_rf.source import read_source
 from leitstand_rf.state import State
 from psycopg.types.json import Jsonb
 from robot.api import ExecutionResult
@@ -156,28 +158,44 @@ def monitor(db, key, folder):
                 event(db, key, "step", step)
 
 
-def native(path):
-    suite = ExecutionResult(path).suite
-    return [
-        {
-            "name": test.name,
-            "status": test.status,
-            "tags": list(test.tags),
-            "steps": [
-                {
-                    "name": item.name,
-                    "status": item.status,
-                    "id": item.args[0]
-                    if item.args and re.fullmatch(r"S\d{1,5}", item.args[0])
-                    else None,
-                    "duration_ms": round(item.elapsed_time.total_seconds() * 1000, 3),
-                }
-                for item in test.body
-                if item.type == "KEYWORD"
-            ],
-        }
-        for test in suite.all_tests
-    ]
+def native(path, metadata=None):
+    records = []
+    cases = {case.testId: case for case in metadata.tests} if metadata else {}
+    for test in ExecutionResult(path).suite.all_tests:
+        key = next((tag[3:] for tag in test.tags if tag.startswith("id:")), None)
+        case = cases.get(key)
+        if metadata and not case:
+            raise ValueError("Unbekannte Test-ID")
+        calls = [item for item in test.body if item.type == "KEYWORD"]
+        steps = []
+        for index, call in enumerate(calls):
+            if case and index >= len(case.steps):
+                raise ValueError("Schritt fehlt in der Definition")
+            steps.append(step_record(call, case.steps[index] if case else None))
+        records.append(
+            {
+                "name": test.name,
+                "test_id": key,
+                "status": test.status,
+                "tags": list(test.tags),
+                "steps": steps,
+            }
+        )
+    return records
+
+
+def definition(folder, entry):
+    source = folder / "source"
+    if source.is_dir():
+        path = source / (source / "suite").read_text()
+        if not path.resolve().is_relative_to(source.resolve()):
+            raise ValueError("Quelle außerhalb der Freigabe")
+        if path.with_suffix(".json").is_file():
+            data, _ = read_source(path)
+            if data.suiteId != entry.suite_id:
+                raise ValueError("Falsche Suite")
+            return data
+    return None
 
 
 def receive(db, plan, folder):
@@ -192,22 +210,31 @@ def receive(db, plan, folder):
         if existing["checksum"] != package.checksum():
             raise ValueError("Widersprüchliches Ergebnis")
     else:
-        tests = native(folder / "output.xml")
+        tests = native(folder / "output.xml", definition(folder, entry))
         output = folder / "outputs.json"
         if (
             entry.suite_id in MANAGED
             and output.is_file()
             and not output.is_symlink()
             and output.stat().st_size <= 1024
-            and all(t["status"] == "PASS" for t in tests)
         ):
             for name, value in json.loads(output.read_bytes()).items():
                 if name in ("NUMBER", "CUSTOMER") and re.fullmatch(
                     "[0-9]{1,8}" if name == "NUMBER" else "K-[0-9]{1,8}", value
                 ):
-                    db.execute(
-                        "insert into published values(%s,%s,%s)", (key, name, value)
-                    )
+                    if name == "NUMBER":
+                        for test in tests:
+                            for step in test["steps"]:
+                                if step["name"] == "Nummer prüfen":
+                                    step.update(source="id=number", observed=value)
+                                if step["name"] == "Auskunft prüfen":
+                                    step.update(
+                                        source="S01.Auftragsnummer", observed=value
+                                    )
+                    if tests and all(t["status"] == "PASS" for t in tests):
+                        db.execute(
+                            "insert into published values(%s,%s,%s)", (key, name, value)
+                        )
         db.execute(
             "insert into outcome values(%s,%s,%s,%s)",
             (

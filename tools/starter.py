@@ -83,7 +83,16 @@ def command(project, image, job):
         "profile": "demo",
         "scenario": job["scenario"],
         "image": image,
-    } or job["scenario"] not in ("normal", "mfa", "missing", "customer-missing"):
+    } or job["scenario"] not in (
+        "normal",
+        "mfa",
+        "missing",
+        "customer-missing",
+        "no-detail",
+        "empty",
+        "warning",
+        "wrong-object",
+    ):
         raise ValueError("Auftrag abgewiesen")
     return sandbox(project, image, key) + [
         "--mount",

@@ -37,6 +37,15 @@ if git --git-dir=/remote/orders.git cat-file -e main:managed/read.robot 2>/dev/n
   git -C "$delta" push -q origin main
   rm -rf "$delta"
 fi
+if [ "$(git --git-dir=/remote/orders.git show main:managed/demo.robot | sha256sum | cut -d' ' -f1)" = "b80791860ac66705b96ca6f8bd3b140050330e33eb4e3c5fd362dbd57efd8f85" ] && [ "$(git --git-dir=/remote/orders.git show main:managed/demo.json | sha256sum | cut -d' ' -f1)" = "df9b2d0fd531540cf186bb7caaac8318a7d84fb77231f4bd9e0042e1025be272" ] && ! git --git-dir=/remote/orders.git cat-file -e main:managed/read.json 2>/dev/null; then
+  extra=$(mktemp -d)
+  git clone -q --branch main /remote/orders.git "$extra"
+  cp /src/examples/managed/demo.robot /src/examples/managed/demo.json /src/examples/managed/read.json "$extra/managed/"
+  git -C "$extra" add managed
+  git -C "$extra" -c user.name=Demo -c user.email=demo@localhost commit -qm Fachprüfungen
+  git -C "$extra" push -q origin main
+  rm -rf "$extra"
+fi
 managed_hash=$(git --git-dir=/remote/orders.git show main:managed/demo.robot | sha256sum | cut -d' ' -f1)
 if [ "$managed_hash" = "4c0af344d22908e18627fb959cca17586e80c7eb5263bfe11d1e5bf115291e8c" ] && [ "$(git --git-dir=/remote/orders.git show main:managed/handoff.py | sha256sum | cut -d' ' -f1)" = "bbb93363acb20a529b06ba1a639b4761868e2ef5346a8646ff6f1de05e5ea84b" ]; then
   upgrade=$(mktemp -d)

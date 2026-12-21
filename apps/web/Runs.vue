@@ -4,7 +4,8 @@ import Profiles from "./Profiles.vue"
 import Scopes from "./Scopes.vue"
 import {request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
-type Test={status:string,name:string,tags:string[],steps:{name:string,status:string}[]}
+type Measured={name:string,status:string,id?:string,expected?:string,reaction_ms?:number,duration_ms:number,source?:string,observed?:string}
+type Test={status:string,name:string,tags:string[],steps:Measured[]}
 type Choice={environment:string,company:string,organization:string,channel:string,division:string}
 type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:string,customer:string,product:string}
 type Run={
@@ -16,7 +17,7 @@ type Run={
  events:{sequence:number,detail:string,kind:string}[],result?:{tests:Test[]},
  influence:{actor:string,started:string,ended:string}[]
 }
-const options:Record<string,string>={normal:'Ohne MFA',missing:'Fehlendes Feld',mfa:'MFA erforderlich','customer-missing':'Kunde fehlt'}
+const options:Record<string,string>={normal:'Ohne MFA','no-detail':'Folgefenster fehlt',empty:'Nummer ist leer',warning:'Sichtbare Fehlermeldung','wrong-object':'REST meldet anderen Auftrag',missing:'Fehlendes Feld',mfa:'MFA erforderlich','customer-missing':'Kunde fehlt'}
 const runs=ref<Run[]>([])
 const selected=ref<Run>()
 const scenario=ref('normal')
@@ -184,7 +185,7 @@ function type(e:KeyboardEvent){
   <div class="row"><h1>Auftrag prüfen</h1>
     <div v-if="allowed.length" class="row">
       <label>Aktive Suite<select v-model="suite" aria-label="Aktive Suite"><option v-for="v in allowed" :key="v.suite" :value="v.suite">{{v.suite}} · {{v.revision.slice(0,10)}}</option></select></label>
-      <select v-if="suite==='order-demo'" v-model="scenario" aria-label="Szenario"><option v-for="value in ['normal','missing','mfa']" :key="value" :value="value">{{options[value]}}</option></select>
+      <select v-if="suite==='order-demo'" v-model="scenario" aria-label="Szenario"><option v-for="value in ['normal','missing','mfa','no-detail','empty','warning','wrong-object']" :key="value" :value="value">{{options[value]}}</option></select>
       <button :disabled="busy||!variant" @click="start">{{busy?'Startet …':'Test starten'}}</button>
     </div>
     <span v-else>Keine aktive Suite mit passender Zuordnung.</span>
@@ -253,7 +254,12 @@ function type(e:KeyboardEvent){
           <summary><b>{{test.status}} · {{test.name}}</b></summary>
           <p v-if="test.tags.includes('robot:exit')">Abbruchbedingt nicht ausgeführt</p>
           <p>{{test.tags.join(' · ')}}</p>
-          <p v-for="step in test.steps" :key="step.name">{{step.status}} · {{step.name}}</p>
+          <div v-for="step in test.steps" :key="step.id||step.name" class="measurement">
+            <b>{{step.status}} · {{step.name}}</b>
+            <div v-if="step.expected">{{step.id}} · {{step.expected}}</div>
+            <div v-if="step.source">Quelle {{step.source}} · Wert {{step.observed}}</div>
+            <small>Gesamt {{step.duration_ms.toLocaleString('de-DE')}} ms · Reaktion {{step.reaction_ms==null?'nicht ermittelt':step.reaction_ms.toLocaleString('de-DE')+' ms'}}</small>
+          </div>
         </details>
         <div class="row"><a v-for="file in ['report.html','log.html','output.xml']" :key="file" :href="'/api/v1/runs/'+selected.execution_id+'/files/'+file">{{file}}</a></div>
       </template>
@@ -266,6 +272,7 @@ function type(e:KeyboardEvent){
 </section>
 </template>
 <style scoped>
+.measurement{margin:10px 0;padding:10px 16px;border-left:3px solid #26716e;background:#f1f6f8}
 .row select{width:auto;margin:0}
 .summary{padding:20px;background:#f1f6fa;border-radius:12px;margin:20px 0;overflow-wrap:anywhere}
 .summary .row{margin:12px 0}

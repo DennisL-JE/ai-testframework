@@ -163,3 +163,13 @@ Die CLI liest standardmäßig HEAD. Nur eingecheckte Änderungen sind sichtbar. 
 Pro Aufruf entsteht unter .local/robot-cli ein eigener Ordner mit plan.json, manifest.json, output.xml, log.html und report.html. Der Befehl zeigt den Pfad an. Rückgabewert 0 bedeutet erfolgreich, 1 bedeutet ein natives Ergebnis ohne PASS und 2 steht für einen technischen Abbruch. Der CLI-Bestand liegt außerhalb der Portalverwaltung. Nur synthetische Daten verwenden, Belegordner zugriffsgeschützt aufbewahren und spätestens zum Ablaufdatum im Manifest löschen. Bei einer Rückkehr auf den vorherigen Stand dieselbe Image- und Git-Fassung wie vor dem Update verwenden. T12 ändert das Datenbankschema nicht.
 
 Automatische Auslöser, Übernahme von CI-Ergebnissen und die Koordination eines ganzen Scopes über unabhängige Pipelines gehören zum Vollausbau. Für den MVP startet das Portal Scopes manuell. Die CLI führt jeweils eine vollständige Suite aus.
+
+## Fachliche Prüfschritte
+
+In der Auftragsprüfung testet S01 die sichtbare Nummer in der Detailansicht. „Folgefenster fehlt“ belässt den Browser ohne Fehlertext auf der Ausgangsseite. „Nummer ist leer“ liefert das Feld ohne Inhalt und „Sichtbare Fehlermeldung“ zeigt trotz richtiger Nummer eine Fehlermeldung. In allen drei Fällen muss S01 scheitern, S02 darf keine Abfrage absenden.
+
+S02 übergibt die gelesene Nummer aus S01 an die lokale CPI-Simulation. Der Schritt vergleicht die Antwort mit Nummer, Buchungskreis und Kunde und prüft den Kundenbezug über die lokale Salesforce-Auskunft. „REST meldet anderen Auftrag“ liefert HTTP 200 mit einer abweichenden Auftragsnummer und muss scheitern. Ein reiner REST-Schritt wie die Bestandsprüfung kommt ohne zusätzliches Browserfenster aus.
+
+Unter dem nativen Teststatus zeigt die Laufansicht die Schritt-ID und die Erwartung aus der Git-Fassung. Bei übernommenen Auftragsnummern werden Quelle und Wert angezeigt. „Gesamt“ entspricht der Dauer des Robot-Keywords einschließlich Pausen. „Reaktion“ zeigt bei Erfolg die Zeit von der Browseraktion bis zum Lesen des Feldes, bei reinen Leseprüfungen die Lesedauer. Bei REST ist es die Summe der beteiligten Anfragezeiten einschließlich der Antworten. Künstliche Sleep-Pausen zählen nicht mit. Fehlt der positive Nachweis, bleibt die Reaktionszeit leer. Alte Ergebnisse werden nicht nachträglich um Messungen ergänzt.
+
+Die Felder werden im bestehenden Ergebnissatz gespeichert. Beim Update wird nur eine bekannte unveränderte Beispielversion in Git ergänzt. Alte Freigaben bleiben bestehen. Vor Rückkehr auf den vorherigen Stand die zugehörige Sicherung wiederherstellen. Die lokalen Ziele verwenden synthetische Daten und haben keine Verbindung zum Firmennetz.

@@ -1,0 +1,8 @@
+{
+  "suiteId": "order-read",
+  "tests": [
+    {"testId":"order-read","steps":[{"id":"S01","keyword":"Nummer prüfen","expect":"UI.Auftragsnummer gleich NUMBER","exclusive":[]}]},
+    {"testId":"read-customer","steps":[{"id":"S02","keyword":"Kunde im Auftrag prüfen","expect":"UI.Kunde gleich CUSTOMER","exclusive":[]}]},
+    {"testId":"read-company","steps":[{"id":"S03","keyword":"Kreis im Auftrag prüfen","expect":"UI.Buchungskreis gleich COMPANY","exclusive":[]}]}
+  ]
+}

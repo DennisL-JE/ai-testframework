@@ -36,7 +36,9 @@ class Order(BaseModel):
     suite_id: str = DEMO
     selection: Choice | None = None
     settings_revision: SHA | None = None
-    scenario: Literal["normal", "mfa", "missing"]
+    scenario: Literal[
+        "normal", "mfa", "missing", "no-detail", "empty", "warning", "wrong-object"
+    ]
 
 
 def event(db, key, kind, detail):
