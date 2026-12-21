@@ -2,6 +2,7 @@
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import Profiles from "./Profiles.vue"
 import Thresholds from "./Thresholds.vue"
+import Recorder from "./Recorder.vue"
 import Skills from "./Skills.vue"
 import Models from "./Models.vue"
 import Retention from "./Retention.vue"
@@ -212,6 +213,7 @@ function type(e:KeyboardEvent){
   </fieldset>
   <Profiles v-if="isAdmin"/>
   <Thresholds v-if="isAdmin"/>
+  <Recorder v-if="isAdmin||props.user.apps.includes('SAP')"/>
   <Skills v-if="isAdmin" @saved="skillKey++"/>
   <Models :key="skillKey" v-if="isAdmin"/>
   <Retention v-if="isAdmin"/>

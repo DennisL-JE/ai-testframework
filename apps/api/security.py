@@ -18,7 +18,15 @@ class LocalVault:
         self.values: set[str] = set()
 
     def resolve(self, key: str) -> Secret:
-        if key not in {"db", "admin", "sap", "team", "model_key", "source_reader"}:
+        if key not in {
+            "db",
+            "admin",
+            "sap",
+            "team",
+            "model_key",
+            "source_reader",
+            "recorder_key",
+        }:
             raise KeyError("Unbekannte Referenz")
         value = (self.root / key).read_text().strip()
         if not value:

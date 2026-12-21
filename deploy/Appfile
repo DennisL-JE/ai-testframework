@@ -21,4 +21,5 @@ RUN uv pip install --system --offline --no-build-isolation --no-deps ./packages/
 ENV HOME=/tmp RUFF_CACHE_DIR=/tmp/ruff
 RUN git config --system --add safe.directory /remote/orders.git
 RUN install -d -o 1000 -g 1000 /sim-store /report-secrets
+RUN python -c "import os; from playwright.sync_api import sync_playwright; p=sync_playwright().start(); os.symlink(p.chromium.executable_path,'/usr/local/bin/aitf-chromium'); p.stop()"
 USER 1000

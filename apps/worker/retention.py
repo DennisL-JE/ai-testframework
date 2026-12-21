@@ -89,6 +89,10 @@ def sweep(db, root, now=None, force=False):
         "delete from receipt_history where verified+keep_for('receipts')<=%s", (now,)
     )
     db.execute("delete from ai_job where created+keep_for('usage')<=%s", (now,))
+    db.execute(
+        "delete from recording where created+keep_for('details')<=%s or (not saved and created+interval '20 minutes'<=%s)",
+        (now, now),
+    )
     db.execute("delete from portal_session where expires<=%s", (now,))
     db.execute(
         """delete from audit where at+keep_for(case when action='Gespeicherten Bericht angefordert'

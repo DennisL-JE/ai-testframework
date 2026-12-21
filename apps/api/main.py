@@ -17,6 +17,7 @@ from .models import router as models_router
 from .parameters import router as parameters_router
 from .probes import router as probes_router
 from .profiles import router as profiles_router
+from .recordings import router as recordings_router
 from .records import router as records_router
 from .releases import router as releases_router
 from .releases import seed_release
@@ -86,6 +87,7 @@ app.include_router(models_router)
 app.include_router(skills_router)
 app.include_router(probes_router)
 app.include_router(records_router)
+app.include_router(recordings_router)
 app.include_router(drafts_router)
 app.include_router(reporting_router)
 app.include_router(releases_router)

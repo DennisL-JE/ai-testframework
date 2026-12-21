@@ -36,6 +36,7 @@ TASKS = [
     "T19",
     "T21",
     "T22",
+    "T23",
 ]
 DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05"]
 
@@ -141,6 +142,7 @@ class Project:
             "mb",
             "model_key",
             "source_reader",
+            "recorder_key",
             "mb_admin",
             "mb_reader",
             "reporting",
@@ -357,6 +359,18 @@ def check(task):
             "-ec",
             "ruff format --check apps tests tools demo packages && ruff check apps tests tools demo packages && mypy --cache-dir=/tmp/types --ignore-missing-imports --explicit-package-bases apps demo packages tools && uv pip check --system",
         )
+        if task >= "T23":
+            run(
+                "docker",
+                "run",
+                "--rm",
+                "--init",
+                "--network",
+                "none",
+                project.name + ":runner",
+                "python",
+                "tests/codegen_probe.py",
+            )
         if task >= "T18":
             project.compose(
                 "run",
