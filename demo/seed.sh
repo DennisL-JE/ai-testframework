@@ -48,8 +48,10 @@ if ! git --git-dir=/remote/orders.git show-ref --verify --quiet refs/heads/catal
 fi
 # Nur bekannte, unveränderte Beispiel-Ressourcen auf parametrierbare Sollwerte heben.
 # Bestehende Commits und aktive Stände bleiben unverändert.
-git clone -q --branch catalog /remote/orders.git /tmp/params
-cd /tmp/params
+params=$(mktemp -d)
+trap 'rm -rf "$params"' EXIT
+git clone -q --branch catalog /remote/orders.git "$params"
+cd "$params"
 if [ -f resources/auftrag.resource ] && [ "$(sha256sum resources/auftrag.resource | cut -d' ' -f1)" = "f33e8d4d0ca529f0c775fced07a0fe64c848e193196b6bcce0f56c7fd6e8c0aa" ]; then
   cp /src/examples/resources/auftrag.resource resources/auftrag.resource
 fi
