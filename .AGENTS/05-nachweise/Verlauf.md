@@ -206,3 +206,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - [T14](T14.md) · `python3 tools/dev.py check T14` im Archiv b8df84a mit Exit 0. 77 Tests in 465,26 Sekunden. Drei Erstprüfungen belegt.
 - Isolierter T18-Entwurf c7b4ba6. Nach Korrektur der Leserechte am öffentlichen CA-Zertifikat und der Parameter für get_content fünf Prüfungen in 18,61 s bestanden. Die gefilterte MCP-Frage über internes TLS enthielt die neue Ausführung für Abgeschlossen und schloss sie für Verpasst aus. Rechte und CSV mit zwei Metabase-Konten geprüft. Migration 012 mit Rücksicherung aus T17 erfolgreich.
 - T19-Entwurf 8f0ea22. Zwei Prüfungen in 6,83 s. Der erzwungene Durchlauf mit python -m apps.worker.retention --restore bereinigte einen abgelaufenen Belegsatz im separaten Projekt. Migration 013 mit Rücksicherung aus T18 erfolgreich. Beide temporären Prüfprojekte wieder entfernt. Für T18 und T19 bleiben kumulative Abnahmen offen. Vorarbeit für T21 in .local/t21-draft, SDK nur im Docker-Image aitf-tools:t21.
+
+### 21.12.2026 · T15 aktiv
+
+- Entwurf e045866 übernommen. EXEC-030-A02 und CREATE-014-A01 im MVP-Umfang fällig, keine Wiederholungen. Für die Wiederaufnahme `tail -5 /tmp/aitf-T15.log` und den laufenden Prozess prüfen. Gesamtbefehl `python3 tools/dev.py check T15` aus dem Archiv des Aktivierungscommits.
