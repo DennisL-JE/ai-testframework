@@ -82,7 +82,7 @@ EXEC-032-A09,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A10,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
 EXEC-033-A01,T04,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T04.py,bestanden,.AGENTS/05-nachweise/T04.md
 EXEC-033-A01,T09,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T09.py,bestanden,.AGENTS/05-nachweise/T09.md
-EXEC-033-A01,T10,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
+EXEC-033-A01,T10,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T10.py,bestanden,.AGENTS/05-nachweise/T10.md
 EXEC-033-A01,T11,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
 EXEC-033-A01,T12,ID-Bindung im integrierten Plan und bei erneuter Zustellung,später,,offen,
 EXEC-033-A01,T16,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
@@ -95,7 +95,7 @@ EXEC-033-A02,T16,"Doppelzustellung und terminale Einträge. T11 mit Scheduler un
 EXEC-033-A02,T17,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,,offen,
 EXEC-033-A02,T29,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",später,,offen,
 EXEC-033-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-EXEC-033-A03,T10,"Blockierung am Graphen, Fristfall als Vertragstest",MVP,,offen,
+EXEC-033-A03,T10,"Blockierung am Graphen, Fristfall als Vertragstest",MVP,tests/test_T10.py,bestanden,.AGENTS/05-nachweise/T10.md
 EXEC-033-A03,T11,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,,offen,
 EXEC-033-A03,T12,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",später,,offen,
 EXEC-033-A03,T16,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,,offen,
