@@ -1,8 +1,8 @@
 {
   "tasks": {
     "T01": {
-      "status": "offen",
-      "evidence": "",
+      "status": "mvp_ok",
+      "evidence": ".AGENTS/05-nachweise/T01.md",
       "reason": ""
     },
     "T02": {

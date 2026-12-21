@@ -1,0 +1,112 @@
+x-pg: &pg
+  image: postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER"]
+    interval: 2s
+    timeout: 3s
+    retries: 25
+x-target: &target
+  image: aitf-app:1
+  restart: unless-stopped
+  command: uvicorn demo.target:app --host 0.0.0.0 --no-access-log
+  networks: [simulation]
+  healthcheck:
+    test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000')"]
+    interval: 3s
+    timeout: 3s
+    retries: 10
+services:
+  db:
+    <<: *pg
+    environment: {POSTGRES_USER: portal, POSTGRES_PASSWORD_FILE: /run/secrets/db}
+    volumes: [data:/var/lib/postgresql]
+    secrets: [db]
+  mbdb:
+    <<: *pg
+    environment: {POSTGRES_USER: metabase, POSTGRES_PASSWORD_FILE: /run/secrets/mb}
+    volumes: [metadata:/var/lib/postgresql]
+    secrets: [mb]
+    networks: [reports]
+  metabase:
+    image: metabase/metabase@sha256:1bbd05c2b96eb3010a9334dbc203e7ca073c32f8e6a2562449cc5d0316f0989c
+    restart: unless-stopped
+    depends_on:
+      mbdb: {condition: service_healthy}
+    environment:
+      MB_DB_TYPE: postgres
+      MB_DB_DBNAME: metabase
+      MB_DB_HOST: mbdb
+      MB_DB_USER: metabase
+      MB_DB_PASS_FILE: /run/secrets/mb
+      MB_ANON_TRACKING_ENABLED: "false"
+      MB_ENABLE_PUBLIC_SHARING: "false"
+      JAVA_TOOL_OPTIONS: -Xmx900m
+    secrets: [mb, encryption, session]
+    entrypoint: ["/bin/sh","/start.sh"]
+    volumes: ["./mb.sh:/start.sh:ro"]
+    networks: [reports]
+    healthcheck:
+      test: ["CMD-SHELL","curl -fsS http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 35
+  seed:
+    image: aitf-app:1
+    user: "0"
+    command: sh demo/seed.sh
+    volumes: [git:/remote]
+    network_mode: none
+  proxy:
+    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    command: caddy reverse-proxy --from :8000 --to api:8000
+    ports: ["127.0.0.1:${PORT:-8080}:8000"]
+    networks: [default, ingress]
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:8000/api/v1/health"]
+      interval: 3s
+      retries: 10
+  api:
+    image: aitf-app:1
+    command: uvicorn apps.api.main:app --host 0.0.0.0 --no-access-log
+    restart: unless-stopped
+    depends_on:
+      db: {condition: service_healthy}
+      seed: {condition: service_completed_successfully}
+    volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote:ro"]
+    secrets: [db]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 3s
+      timeout: 3s
+      retries: 12
+  qs-a:
+    <<: *target
+    environment: {SITE: QS-A}
+  qs-b:
+    <<: *target
+    environment: {SITE: QS-B}
+  tests:
+    profiles: [check]
+    image: aitf-app:1
+    networks: [default, simulation, reports]
+    secrets: [db]
+    volumes: ["git:/remote:ro"]
+    shm_size: 1gb
+secrets:
+  db: {file: "${VAULT}/db"}
+  encryption: {file: "${VAULT}/encryption"}
+  session: {file: "${VAULT}/session"}
+  mb: {file: "${VAULT}/mb"}
+volumes:
+  data:
+  metadata:
+  git:
+networks:
+  default: {internal: true}
+  simulation: {internal: true}
+  reports: {internal: true}
+  ingress: {}

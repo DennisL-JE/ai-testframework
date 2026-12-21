@@ -28,3 +28,13 @@ Das Kriterienregister enthält die Spalte Stufe mit den Werten MVP, teilweise un
 ## Belegprüfung
 
 Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall benötigt Lokal = bestanden sowie vorhandene relative Dateipfade für Testpfad und Beleg. Im UTF-8-Beleg pro Prüfung eine Zeile mit Ziel und Kriterium als getrennten Wörtern, etwa „T25 REPORT-005-A03 bestanden“ mit konkreter Beobachtung. Bei Wiederaufnahme Nachweise anhand von Teilziel und Kriterium zuordnen und geänderte Szenarien erneut prüfen. Ein früherer Beleg für eine andere Aufgabe ersetzt den aktuellen Nachweis nicht.
+
+## 2026-12-21 · M01 / T01 in Arbeit
+
+- Ausgangsstand ohne Anwendung. Plan konsistent mit 29 MVP-Zielen und 351 Prüfungen. T01 first NFR-007-A01, repeat leer.
+- Python 3.9.6, Docker Desktop arm64, Compose 5.8.1. Keine Hostinstallation. Werkzeugimages mit uv, pnpm und Chromium erstellt. Playwright auf 1.66.0 passend zum Browser korrigiert. Internes Docker-Netz veröffentlichte keinen Port, deshalb Caddy ausschließlich an Loopback. Lokale Health-Antwort auf Port 8080 geprüft.
+- Zwischenstand in apps, deploy, tests, demo, tools und README. Wiederaufnahme mit `python3 tools/dev.py check T01`. Metabase-Schlüssel und Neustart mit gleichzeitig laufendem Demoprojekt prüfen. Keine realen Systeme kontaktiert.
+
+### [T01 bestanden](T01.md)
+
+- Installation und zwei Prüfungen lokal grün, keine Wiederholungszeile fällig. M01 noch offen. Nächster Schritt T02 gemäß Plan, ACCESS-001-A01, ACCESS-001-A02 und ACCESS-009-A01, repeat leer. Kommando nach Umsetzung `python3 tools/dev.py check T02`.

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+psycopg[binary]
+argon2-cffi
+robotframework
+robotframework-browser[bb]
+robotframework-requests
+playwright==1.66.0
+httpx
+ruff
+mypy
+pytest
+jsonschema

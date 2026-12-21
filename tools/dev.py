@@ -1,0 +1,237 @@
+"""Lokale Entwicklung und Prüfung ohne Python-Pakete auf dem Host."""
+
+import argparse
+import json
+import os
+import secrets
+import shutil
+import socket
+import subprocess
+import sys
+from pathlib import Path
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+VAULT = Path.home() / ".aitf"
+IMAGES = {"tools": "Dockerfile", "web": "Webfile", "app": "Appfile"}
+TASKS = ["T01"]
+DEMOS: list[str] = []
+
+
+def run(*args, capture=False, **kwargs):
+    result = subprocess.run(
+        args,
+        check=True,
+        text=True,
+        cwd=ROOT,
+        stdout=subprocess.PIPE if capture else None,
+        **kwargs,
+    )
+    return (result.stdout or "").strip()
+
+
+def free_port(preferred=8080):
+    with socket.socket() as sock:
+        try:
+            sock.bind(("127.0.0.1", preferred))
+        except OSError:
+            sock.bind(("127.0.0.1", 0))
+        return sock.getsockname()[1]
+
+
+def doctor():
+    print(
+        sys.version,
+        "Freier Speicher (GiB)",
+        shutil.disk_usage(ROOT).free // 2**30,
+        "Port",
+        free_port(),
+    )
+    if sys.version_info < (3, 9):  # noqa: UP036
+        sys.exit("Python ab 3.9 erforderlich")
+    run("git", "--version")
+    run("docker", "compose", "version")
+    print(
+        "Docker-RAM (GiB)",
+        int(run("docker", "info", "--format", "{{.MemTotal}}", capture=True)) / 2**30,
+    )
+    for image in [f"aitf-{k}:1" for k in IMAGES] + [
+        line.split()[1]
+        for line in (ROOT / "deploy/compose.yaml").read_text().splitlines()
+        if "image:" in line and "sha256:" in line
+    ]:
+        try:
+            run(
+                "docker",
+                "image",
+                "inspect",
+                image,
+                "--format",
+                "{{.Id}}",
+                capture=True,
+                stderr=subprocess.DEVNULL,
+            )
+            print(image, "vorhanden")
+        except subprocess.CalledProcessError:
+            print(image, "fehlt, mit setup bereitstellen")
+
+
+def build():
+    for name, file in IMAGES.items():
+        run(
+            "docker", "build", "-q", "-t", f"aitf-{name}:1", "-f", f"deploy/{file}", "."
+        )
+
+
+class Project:
+    def __init__(self, name):
+        self.name = "aitf-" + name.lower()
+        self.vault = VAULT / self.name
+        self.vault.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self.port = 8080
+
+    def compose(self, *args, **kwargs):
+        return run(
+            "docker",
+            "compose",
+            "--env-file",
+            os.devnull,
+            "-f",
+            "deploy/compose.yaml",
+            "-p",
+            self.name,
+            *args,
+            env=dict(os.environ, PORT=str(self.port), VAULT=str(self.vault)),
+            **kwargs,
+        )
+
+    def start(self):
+        for key in ["db", "mb", "encryption", "session"]:
+            path = self.vault / key
+            if not path.exists():
+                with os.fdopen(
+                    os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w"
+                ) as f:
+                    f.write(secrets.token_urlsafe(32))
+        current = self.compose("ps", "-q", "proxy", capture=True)
+        if current:
+            self.port = int(
+                self.compose("port", "proxy", "8000", capture=True).split(":")[-1]
+            )
+        else:
+            self.port = free_port()
+        self.compose("up", "-d", "--wait", "--wait-timeout", "240")
+        url = f"http://127.0.0.1:{self.port}"
+        with urlopen(url + "/api/v1/health", timeout=5) as r:
+            assert json.load(r)["ready"]
+        print(
+            url,
+            "Zugang",
+            self.vault,
+            "Protokoll über Docker Desktop /",
+            self.name,
+            flush=True,
+        )
+
+
+def check(task):
+    project = Project("check-" + secrets.token_hex(4))
+    try:
+        project.start()
+
+        def identity():
+            return project.compose(
+                "exec",
+                "-T",
+                "db",
+                "psql",
+                "-U",
+                "portal",
+                "-Atc",
+                "SELECT id FROM installation",
+                capture=True,
+            )
+
+        before = identity()
+        project.compose("stop", "api", "db")
+        project.start()
+        if not before or before != identity():
+            raise RuntimeError("Installationskennung verändert")
+        project.compose(
+            "run",
+            "--rm",
+            "--no-deps",
+            "tests",
+            "sh",
+            "-ec",
+            "ruff format --check apps tests tools demo packages && ruff check apps tests tools demo packages && mypy --cache-dir=/tmp/types --ignore-missing-imports --explicit-package-bases apps demo packages tools && uv pip check --system",
+        )
+        project.compose(
+            "run",
+            "--rm",
+            "--no-deps",
+            "tests",
+            "python",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-s",
+            "-q",
+            *[f"tests/test_{t}.py" for t in TASKS[: TASKS.index(task) + 1]],
+        )
+    finally:
+        project.compose("down", "-v")
+        shutil.rmtree(project.vault)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("doctor")
+    commands.add_parser("setup")
+    for name in ["demo", "stop", "verify", "check"]:
+        commands.add_parser(name).add_argument(
+            "target",
+            choices=(
+                [f"T{i:02}" for i in range(1, 33)]
+                if name == "check"
+                else [f"M{i:02}" for i in range(1, 9)]
+                + (["all"] if name == "verify" else [])
+            ),
+        )
+    args = parser.parse_args()
+    action = args.command
+    target = getattr(args, "target", "M01")
+    if action == "doctor":
+        return doctor()
+    if action == "stop":
+        return Project(target).compose("stop")
+    if action == "verify":
+        missing = [f"M{i:02}" for i in range(1, 9) if f"M{i:02}" not in DEMOS]
+        print("Offen", *missing)
+        if not DEMOS or target in missing:
+            sys.exit("Vorführung noch nicht verfügbar")
+    if action == "check" and target not in TASKS:
+        sys.exit("Prüfung noch nicht verfügbar")
+    if action == "demo" and target not in DEMOS:
+        sys.exit("Vorführung noch nicht verfügbar")
+    build()
+    if action == "check":
+        check(target)
+    elif action == "verify":
+        for demo in DEMOS:
+            check(f"T{4 * int(demo[1:]):02}")
+            if demo == target:
+                break
+    else:
+        Project(target).start()
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (subprocess.CalledProcessError, OSError, RuntimeError) as exc:
+        sys.exit(
+            f"Fehler – {exc}. Docker Desktop, Compose, Git, Speicher und Dienstprotokolle prüfen."
+        )

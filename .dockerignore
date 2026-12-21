@@ -1,0 +1,6 @@
+.git
+.AGENTS
+.local
+**/node_modules
+**/__pycache__
+**/dist
