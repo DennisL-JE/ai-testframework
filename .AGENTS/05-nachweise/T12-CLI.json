@@ -1,0 +1,98 @@
+{
+  "snapshot": "6a3d694",
+  "executions": [
+    {
+      "commit": "5bf162781442975cb61deb97c7e540871e6e8e35",
+      "pool": "cli",
+      "run_id": "9c6f21ad-da72-4634-ae7f-c387641a9bb6",
+      "execution_id": "884be0c6-7144-4b70-ba03-a3a0baf7db99",
+      "suite_id": "customers",
+      "variant_id": "QS-B/1000/2000/02/00",
+      "rf_version": "7.5.1",
+      "schema_version": 1,
+      "files": {
+        "log.html": "17f88503bf4ec58e0425bfdef23a301d61afa9ed73f20c4020d4c4193731d748",
+        "output.xml": "e9e09a7eff0b4d93e4eb7b7cba03404987d4b34d340938182cedf73a405a9824",
+        "report.html": "262154cd57caa48b28efd543575dee5dfb0ee37930f08422cad7562a97e95883"
+      },
+      "cases": [
+        "PASS"
+      ]
+    },
+    {
+      "commit": "5bf162781442975cb61deb97c7e540871e6e8e35",
+      "pool": "cli",
+      "run_id": "7ac6484d-2672-4041-ab94-4ecf159f3e12",
+      "execution_id": "2007170d-7f12-4383-9153-2ff0b967da26",
+      "suite_id": "order-demo",
+      "variant_id": "QS-A/1000/1100/01/00",
+      "rf_version": "7.5.1",
+      "schema_version": 1,
+      "files": {
+        "log.html": "783316465a06c2974722e0a73f1898af5c0d75a31bdb2c6def827e0ea8310885",
+        "output.xml": "842cdd3ed81dea521ed357b7a073573b712eaef8c7df61abde547244c1f3a67e",
+        "report.html": "e40d8a94c5a4d2d4fbdcc3cb88f76f1077077144907f6ee84cfd01de737b3397"
+      },
+      "cases": [
+        "PASS"
+      ]
+    },
+    {
+      "commit": "5bf162781442975cb61deb97c7e540871e6e8e35",
+      "pool": "cli",
+      "run_id": "0e70bac9-a46e-4346-b69d-21ad060b761a",
+      "execution_id": "0761153f-3570-4373-ace0-fd10a5a449ed",
+      "suite_id": "order-read",
+      "variant_id": "QS-A/1000/1100/01/00",
+      "rf_version": "7.5.1",
+      "schema_version": 1,
+      "files": {
+        "log.html": "b65d082d2f8b2f4d3a3fff8b429240768e5d97ad59dc3bda091353aac1264472",
+        "output.xml": "912f40d7c57683005126b5a125e5182de2c0f8638ab3a4d2faaa29eea2e0d920",
+        "report.html": "7bf4fb989d2895138f64a687308e076fa78f77645e760e88160c6b9cfd2c82c5"
+      },
+      "cases": [
+        "PASS",
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "commit": "5bf162781442975cb61deb97c7e540871e6e8e35",
+      "pool": "cli",
+      "run_id": "48ced635-d94d-4f6b-953a-3be3e88d9bb1",
+      "execution_id": "40240888-c070-43d9-96ba-bdc53b87e8ed",
+      "suite_id": "sales-orders",
+      "variant_id": "QS-A/1000/1100/01/00",
+      "rf_version": "7.5.1",
+      "schema_version": 1,
+      "files": {
+        "log.html": "2f8980fad866360a191478b479ad6cd993eee0a970cc97c3ffe2646385075e99",
+        "output.xml": "60631899495f34aa2f1224caf22d59fb56f11d2e0c89136305c06eaa13bfa1f9",
+        "report.html": "bc72528e5bd6aa8056d71a99fcedf3060ab64ace3e76092436a84f6da64f97ed"
+      },
+      "cases": [
+        "PASS",
+        "PASS"
+      ]
+    },
+    {
+      "commit": "5bf162781442975cb61deb97c7e540871e6e8e35",
+      "pool": "cli",
+      "run_id": "ec977238-d3cf-4cb4-9bc6-36bb4444d2a0",
+      "execution_id": "c6b5c96f-fa49-4e43-b901-9cd8b71d6e8a",
+      "suite_id": "stock",
+      "variant_id": "QS-A/1000/1100/01/00",
+      "rf_version": "7.5.1",
+      "schema_version": 1,
+      "files": {
+        "log.html": "82dbdbd74e76b0054a6f7ec343322193441e692b56ecd18e7d48b7ddad7f9127",
+        "output.xml": "83cede78f5da70e663897e8243e0579619420f0d05529c8199bbec9a2842f075",
+        "report.html": "b95b11452d4540d6062e0502aa2b663eeefee6228208e524e96820259d69f6dd"
+      },
+      "cases": [
+        "PASS"
+      ]
+    }
+  ]
+}
