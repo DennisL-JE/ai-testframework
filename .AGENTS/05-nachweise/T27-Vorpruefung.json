@@ -1,0 +1,40 @@
+{
+  "snapshot": "3065594",
+  "tests": [
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_002_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A01_REPORT_011_A02",
+      "result": "passed",
+      "seconds": 13.754
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A02",
+      "result": "passed",
+      "seconds": 0.019
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A03",
+      "result": "passed",
+      "seconds": 26.52
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_003_A01_ANALYSIS_005_A01_ANALYSIS_007_A01_ACCESS_002_A01_ACCESS_003_A01",
+      "result": "passed",
+      "seconds": 10.454
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_004_A01_ANALYSIS_006_A01",
+      "result": "passed",
+      "seconds": 20.281
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_003_A01_slow_provider_and_source_error",
+      "result": "passed",
+      "seconds": 11.255
+    }
+  ]
+}
