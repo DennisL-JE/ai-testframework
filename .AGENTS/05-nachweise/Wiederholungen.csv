@@ -137,7 +137,7 @@ MANAGE-002-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-003-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-003-A02,T07,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,tests/test_T07.py,bestanden,.AGENTS/05-nachweise/T07.md
 MANAGE-003-A02,T13,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,tests/test_T13.py,bestanden,.AGENTS/05-nachweise/T13.md
-MANAGE-003-A02,T18,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,,offen,
+MANAGE-003-A02,T18,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,tests/test_T18.py,bestanden,.AGENTS/05-nachweise/T18.md
 MANAGE-003-A02,T24,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,,offen,
 MANAGE-003-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-004-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
@@ -158,7 +158,7 @@ REPORT-002-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-002-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-003-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-004-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-REPORT-004-A02,T18,Einheitlicher Metabase-Zugriff über beide Portalrollen,MVP,,offen,
+REPORT-004-A02,T18,Einheitlicher Metabase-Zugriff über beide Portalrollen,MVP,tests/test_T18.py,bestanden,.AGENTS/05-nachweise/T18.md
 REPORT-004-A02,T25,Einheitlicher Metabase-Zugriff über beide Portalrollen,MVP,,offen,
 REPORT-004-A02,T29,Einheitlicher Metabase-Zugriff über beide Portalrollen,später,,offen,
 REPORT-004-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,

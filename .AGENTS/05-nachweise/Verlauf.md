@@ -348,3 +348,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Im ersten Versuch f1cda89 scheiterte die isolierte CLI-Prüfung vor der ersten Testgruppe. Die Diagnose im selben Containerprofil meldete fehlenden Import von apps.runner.offline. Die Datei war vorhanden. Das Verzeichnis /src/apps/runner war für UID 1000 nicht lesbar. Ursache war umask 077 im neuen lokalen Prüfhelfer, das auch für die Zip-Extraktion galt. Der Helfer schützt nun den Archivstamm und das Rohprotokoll getrennt. Quellverzeichnisse und Build-Kontext erhalten die regulären Leserechte. Keine Änderung am Runner oder Test.
 - Erstes Protokoll unter /tmp/aitf-T18-f1cda89.log. Wiederholung im neuen Archiv mit `python3 tools/dev.py check T18` und `tail -5 /tmp/aitf-T18.log`. Im Erfolgsfall weiter mit T19 und M05, Steuerprotokoll /tmp/aitf-kette05b.log.
+
+### 21.12.2026 22:45 · T18 · [Lokaler MVP-Nachweis](T18.md)
+
+- `python3 tools/dev.py check T18` im Archiv b6a9481, Exit 0. [90 Tests](T18.json) in 493,89 Sekunden. 9 Erstprüfungen und 2 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T19.
