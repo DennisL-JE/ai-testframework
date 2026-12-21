@@ -46,6 +46,7 @@ def migrate(db):
             if applied.pop(path.name) != digest:
                 raise RuntimeError("Migration verändert")
             continue
+        print("Migration starten", path.name, digest, flush=True)
         db.execute(sql.decode())
         db.execute("INSERT INTO migration VALUES (%s,%s)", (path.name, digest))
     if applied:

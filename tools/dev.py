@@ -48,8 +48,9 @@ TASKS = [
     "T28",
     "T29",
     "T30",
+    "T32",
 ]
-DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05", "M06", "M07"]
+DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08"]
 
 
 def run(*args, capture=False, **kwargs):

@@ -200,11 +200,12 @@ function type(e:KeyboardEvent){
 }
 </script>
 <template>
-<section>
-  <div class="row"><h1>Auftrag prüfen</h1>
-    <div v-if="allowed.length" class="row">
+<div class="workbench">
+<section class="launch">
+  <div class="row launch-head"><h1>Auftrag prüfen</h1>
+    <div v-if="allowed.length" class="row launch-controls">
       <label>Aktive Suite<select v-model="suite" aria-label="Aktive Suite"><option v-for="v in allowed" :key="v.suite" :value="v.suite">{{v.suite}} · {{v.revision.slice(0,10)}}</option></select></label>
-      <select v-if="suite==='order-demo'" v-model="scenario" aria-label="Szenario"><option v-for="value in ['normal','missing','mfa','no-detail','empty','warning','wrong-object']" :key="value" :value="value">{{options[value]}}</option></select>
+      <label v-if="suite==='order-demo'">Szenario<select v-model="scenario" aria-label="Szenario"><option v-for="value in ['normal','missing','mfa','no-detail','empty','warning','wrong-object']" :key="value" :value="value">{{options[value]}}</option></select></label>
       <label v-if="suite==='order-create'">Buchungssimulation
         <select v-model="booking" aria-label="Buchungssimulation"><option v-for="value in ['normal','lost','delayed','uncertain','not-sent','rejected','fail-after']" :key="value" :value="value">{{value==='normal'?'Bestätigte Buchung':options[value]}}</option></select>
         <small>Legt ausschließlich lokale Testdaten an.</small>
@@ -213,7 +214,7 @@ function type(e:KeyboardEvent){
     </div>
     <span v-else>Keine aktive Suite mit passender Zuordnung.</span>
   </div>
-  <fieldset v-if="allowed.length">
+  <fieldset class="selection" v-if="allowed.length">
     <legend>Testdaten</legend>
     <div class="row">
       <label>Umgebung<select v-model="environment" @change="reset"><option v-for="env in environments" :key="env.key" :value="env.key">{{env.key}} · {{env.title}}</option></select></label>
@@ -224,20 +225,10 @@ function type(e:KeyboardEvent){
     <p v-if="variant">1 Ausführung · {{variant.customer}} · {{variant.product}} · Parameterstand {{revision.slice(0,10)}}</p>
     <p v-else>{{areas.length?'Vertriebsbereich auswählen.':'Keine passende Zuordnung.'}}</p>
   </fieldset>
-  <Profiles v-if="isAdmin"/>
-  <Thresholds v-if="isAdmin"/>
-  <Authoring v-if="isAdmin||props.user.apps.includes('SAP')" :allowed="isAdmin||props.user.apps.includes('Salesforce')" :settings="revision" :selection="variant?selection(variant):undefined" @opened="show"/>
-  <Recorder v-if="isAdmin||props.user.apps.includes('SAP')"/>
-  <Skills v-if="isAdmin" @saved="skillKey++"/>
-  <Models :key="skillKey" v-if="isAdmin"/>
-  <Retention v-if="isAdmin"/>
-  <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
-  <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
-  <div v-if="report" class="row"><a v-for="board in report.boards" :key="board.url" :href="board.url" target="_blank" rel="noopener">{{board.title}}</a></div>
-  <HistoryQuestion v-if="report"/>
   <p v-if="message" role="alert">{{message}}</p>
-  <p v-if="!runs.length">Es liegen noch keine Testläufe vor.</p>
-  <template v-if="selected">
+</section>
+  <section class="latest" v-if="selected">
+
     <div class="summary">
       <div class="row"><b>{{options[selected.scenario]}} · {{selected.state}}</b><span>{{format(selected.ready||selected.accepted)}}</span></div>
       <p><b v-if="selected.channel==='probe'">Probe · </b>{{selected.suite_id}} · Git {{selected.revision}}</p>
@@ -321,8 +312,34 @@ function type(e:KeyboardEvent){
     <button class="history row" v-for="run in runs" :key="run.execution_id" @click="show(run.execution_id)">
       <span>{{format(run.ready||run.accepted)}} · {{run.actor}}</span><span>{{run.channel==='probe'?'Probe · '+run.suite_id:options[run.scenario]}}</span><b>{{run.state}}</b>
     </button>
-  </template>
-</section>
+  </section>
+  <div class="work-groups">
+    <section class="work-group">
+      <h2>Tests vorbereiten</h2>
+      <Authoring v-if="isAdmin||props.user.apps.includes('SAP')" :allowed="isAdmin||props.user.apps.includes('Salesforce')" :settings="revision" :selection="variant?selection(variant):undefined" @opened="show"/>
+      <Recorder v-if="isAdmin||props.user.apps.includes('SAP')"/>
+      <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
+    </section>
+    <section class="work-group" v-if="isAdmin">
+      <h2>Administration</h2>
+      <Profiles v-if="isAdmin"/>
+      <Thresholds v-if="isAdmin"/>
+      <Skills v-if="isAdmin" @saved="skillKey++"/>
+      <Models :key="skillKey" v-if="isAdmin"/>
+      <Retention v-if="isAdmin"/>
+    </section>
+    <section class="work-group reports" v-if="report">
+      <h2>Berichte</h2>
+      <a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a>
+      <small>{{report.email}}</small>
+      <div class="board-links">
+        <a v-for="board in report.boards" :key="board.url" :href="board.url" target="_blank" rel="noopener">{{board.title}}</a>
+      </div>
+      <HistoryQuestion/>
+    </section>
+  </div>
+  <p v-if="!runs.length" class="no-runs">Es liegen noch keine Testläufe vor.</p>
+</div>
 </template>
 <style scoped>
 .measurement{margin:10px 0;padding:10px 16px;border-left:3px solid #26716e;background:#f1f6f8}

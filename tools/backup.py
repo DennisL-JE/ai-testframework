@@ -185,14 +185,14 @@ def verify(directory):
     return manifest
 
 
-def save(name, directory):
+def save(name, directory, source=ROOT):
     stopped(name)
     image = docker("image", "inspect", name + ":runner", "--format", "{{.Id}}")
     directory.mkdir(mode=0o700)
     for key in KEYS:
         copy(VAULT / name / key, directory / "keys" / key)
     for file in CONFIG:
-        copy(ROOT / file, directory / "config" / file)
+        copy(source / file, directory / "config" / file)
     for volume in VOLUMES:
         transfer(image, name, volume, directory)
     stopped(name)

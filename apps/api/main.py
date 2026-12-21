@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
+import psycopg
 from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
@@ -158,6 +159,17 @@ async def protect(request: Request, call_next):
         f"default-src 'self'; style-src 'self' 'nonce-{nonce}'; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'"
     )
     return response
+
+
+@app.exception_handler(psycopg.Error)
+async def database_failure(request: Request, exc: psycopg.Error):
+    if exc.sqlstate == "PT503":
+        return JSONResponse(
+            {"detail": "Wartung aktiv. Neue Starts sind vorübergehend gesperrt."}, 503
+        )
+    return JSONResponse(
+        {"detail": "Datenbankfehler. Vorgang in der Übersicht prüfen."}, 503
+    )
 
 
 @app.exception_handler(RequestValidationError)

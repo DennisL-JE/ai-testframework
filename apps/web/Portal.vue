@@ -55,14 +55,14 @@ async function logout(){
   </form>
 </section>
 <template v-else>
-  <nav class="row">
-    <b>{{user.name}} · {{user.role}}</b>
+  <nav class="row primary" aria-label="Hauptmenü">
+    <b class="identity"><span aria-hidden="true">{{user.name.slice(0,1).toUpperCase()}}</span>{{user.name}} · {{user.role}}</b>
     <button class="secondary" @click="records=false;settings=false;catalog=!catalog;admin=false;drafts=false">{{catalog?'Testläufe':'Testkatalog'}}</button>
     <button class="secondary" @click="records=false;settings=false;drafts=!drafts;admin=false;catalog=false">{{drafts?'Zur Laufansicht':'Entwürfe'}}</button>
-    <button v-if="user.role==='Admin'" @click="records=false;settings=false;admin=!admin;catalog=false;drafts=false">{{admin?'Zur Übersicht':'Benutzer verwalten'}}</button>
+    <button class="secondary" v-if="user.role==='Admin'" @click="records=false;settings=false;admin=!admin;catalog=false;drafts=false">{{admin?'Zur Übersicht':'Benutzer verwalten'}}</button>
     <button class="secondary" v-if="user.role==='Admin'" @click="records=false;settings=!settings;admin=catalog=drafts=false">{{settings?'Zu Testläufen':'Parameter verwalten'}}</button>
-    <button v-if="user.role==='Admin'" class="secondary" @click="records=!records;settings=admin=catalog=drafts=false">{{records?'Zur Laufübersicht':'Erzeugte Daten'}}</button>
-    <button class="secondary" @click="logout">Abmelden</button>
+    <button class="secondary" v-if="user.role==='Admin'" @click="records=!records;settings=admin=catalog=drafts=false">{{records?'Zur Laufübersicht':'Erzeugte Daten'}}</button>
+    <button class="secondary exit" @click="logout">Abmelden</button>
   </nav>
   <ServiceHealth v-if="user.role==='Admin'"/>
   <Records v-if="records" :timezone="timezone"/>
