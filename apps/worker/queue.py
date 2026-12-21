@@ -1,3 +1,5 @@
+import re
+
 """Ein serieller Dispatcher. Die private Standardausgabe gehört dem Starter."""
 
 import json
@@ -100,7 +102,14 @@ def native(path):
             "status": test.status,
             "tags": list(test.tags),
             "steps": [
-                {"name": item.name, "status": item.status}
+                {
+                    "name": item.name,
+                    "status": item.status,
+                    "id": item.args[0]
+                    if item.args and re.fullmatch(r"S\d{1,5}", item.args[0])
+                    else None,
+                    "duration_ms": round(item.elapsed_time.total_seconds() * 1000, 3),
+                }
                 for item in test.body
                 if item.type == "KEYWORD"
             ],

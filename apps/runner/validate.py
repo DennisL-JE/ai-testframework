@@ -86,7 +86,17 @@ def static(root: Path):
                         type(part).__name__ != "KeywordCall"
                         or part.assign
                         or not re.fullmatch(r"[\wÄÖÜäöüß ]+", part.keyword)
-                        or len(part.args) != 1
+                        or len(part.args) not in (1, 2)
+                        or (
+                            len(part.args) == 2
+                            and not re.fullmatch(
+                                {
+                                    "Bestand prüfen": r"[0-9]{4}",
+                                    "Kundenreferenz prüfen": r"K-[0-9]{4}",
+                                }.get(part.keyword, r"(?!)"),
+                                part.args[1],
+                            )
+                        )
                         or not re.fullmatch(r"S\d{1,5}", part.args[0])
                     ):
                         raise ValueError("Aufruf nicht zugelassen")

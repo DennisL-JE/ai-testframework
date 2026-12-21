@@ -85,3 +85,5 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ## 2026-12-21 · M02 / T07 aktiv
 
 - Erstprüfungen MANAGE-003-A01 und MANAGE-010-A01, Wiederholung MANAGE-003-A02. T05 und T06 bestanden. Geplant sind unabhängige Git-Entwürfe mit atomarer Versionsprüfung in PostgreSQL, strukturierter Fachansicht und CodeMirror für Admins. Nach Implementierung und Browsertests mit `python3 tools/dev.py check T07` fortsetzen.
+
+- T07 Teilprobe im separaten Docker-Projekt. Admin-Editor, erneutes Öffnen, Syntaxfehler, Schritt-ID und Messwert im nativen RF-Ergebnis bestanden. Fachanwenderprüfung traf zunächst auch den Text „Bestand prüfen“. Eindeutige Schaltflächenrolle gewählt und Einreichung sowie Schreibkonflikt erfolgreich wiederholt. Vor dem Abschluss vollständigen Lauf mit `python3 tools/dev.py check T07` auswerten. Änderungen an apps, packages/rf, demo, deploy, examples, tools/dev.py, tests und README.
