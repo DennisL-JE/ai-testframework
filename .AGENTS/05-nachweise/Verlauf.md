@@ -396,3 +396,9 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 21.12.2026 23:39 · M05 · Ressourcen für weitere Prüfungen freigegeben
 
 - Vorführung ohne Sitzung, Ausführung oder Validierung mit `python3 tools/dev.py stop M05` und Compose down ohne Entfernen der Volumes beendet. Die Daten und lokalen Schlüssel bleiben erhalten. Wiederstart im Archiv 49e43cf mit `python3 tools/dev.py demo M05`. Für die weitere Prüfung `tail -5 /tmp/aitf-fortsetzung.log` lesen.
+
+### 21.12.2026 · T21 – Wiederholung nach Befund im Entwurf
+
+- Bei b4732bf 99 von 100 Prüfungen grün. Der Browserfall CREATE-014-A01 erlaubte die Umgebungsauswahl nach erfolgreicher Validierung noch während des Nachladens. Die Aktualisierung setzte diese Auswahl zurück, „Probe starten“ blieb deaktiviert. Quellprobe und Freigaberegeln waren unverändert. Keine unbeabsichtigte Ausführung. Die historischen Belege bis M05 gelten für die dort genannten Durchläufe. Für die korrigierte T15-Bedienung ist eine vollständige neue Regression erforderlich. Das aktive Ziel bleibt offen.
+- Korrektur c940d44 setzt die Auswahl vor dem Laden und beim Dokumentwechsel zurück und sperrt das Auswahlfeld während der Aktualisierung. Der Test kontrolliert jetzt unmittelbar bei Abruf der Parameter die Sperre, danach den gewählten Wert und die freigeschaltete Startaktion. Keine Frist oder bisherige Assertion entfernt. Lokaler Gesamtentwurf fdd6f43.
+- Erstes Protokoll /tmp/aitf-T21-b4732bf.log, erneute vollständige Prüfung über `caffeinate -i python3 -u .local/fortsetzen.py T21`. Zuerst `tail -5 /tmp/aitf-fortsetzung.log` und `tail -5 /tmp/aitf-T21.log` prüfen. Der Helfer übernimmt die nächste Aufgabe nur bei Exit 0 und vollständig abgeglichenen Testnamen. Er endet spätestens mit M08 und beginnt keinen Vollausbau.
