@@ -238,3 +238,49 @@ def test_EXEC_016_A02_EXEC_033_A03_deadline():
             "select 1 from outcome join execution using(execution_id) where run_id=%s",
             (run,),
         ).fetchone()
+
+
+def test_EXEC_005_A03_scope_browser(page):
+    b = page.context.browser
+    for user in ("sap", "admin", "team"):
+        p = b.new_page(locale="de-DE")
+        page_login(p, user)
+        p.get_by_text("Scopes und Datenübergabe").click()
+        p.get_by_label("Umgebung").select_option("QS-A")
+        go = p.get_by_role("button", name="Scope starten")
+        expect(go).to_be_visible()
+        if user == "sap":
+            expect(go).to_be_disabled()
+            expect(p.get_by_text("Scope in Git speichern")).not_to_be_visible()
+        if user == "admin":
+            p.get_by_role("button", name="Neuer Scope").click()
+            expect(go).to_be_disabled()
+            expect(p.locator(".scope article")).to_have_count(0)
+            pending = []
+            p.route("**/api/v1/scopes", pending.append)
+            with p.expect_request("**/api/v1/scopes"):
+                p.get_by_text("Scopes neu laden").click()
+            expect(p.locator(".scope")).to_contain_text("Bitte warten")
+            expect(p.get_by_text("Scopes neu laden")).to_be_disabled()
+            pending[0].fulfill(status=409, json={"detail": "Scope geändert"})
+            expect(p.locator(".scope [role=alert]")).to_contain_text("Scope geändert")
+        if user == "team":
+            expect(go).to_be_enabled()
+            p.get_by_label("Scope-Simulation").select_option("omit")
+            with p.expect_response("**/api/v1/scopes/auftrag/start") as accepted:
+                go.click()
+            run = accepted.value.json()["run_id"]
+            expect(p.get_by_text("Scope angenommen · " + run)).to_be_visible()
+            expect(p.locator(".summary")).to_contain_text(run)
+            expect(p.locator(".summary")).to_contain_text(
+                "order-demo · Blockiert", timeout=40000
+            )
+            expect(p.locator(".summary")).to_contain_text(
+                "stock · Abgeschlossen", timeout=40000
+            )
+            p.locator(".summary").get_by_text(
+                "order-demo · Blockiert", exact=False
+            ).click()
+            expect(p.locator(".summary")).to_contain_text("Pflichtfeld NUMBER fehlt")
+        print(user, "OK", flush=True)
+        p.close()

@@ -100,19 +100,29 @@ async function close(){
   if(control.value)await command('release')
   control.value=false
 }
+let navigation=0
+let loadingSelection=false
 async function show(id:string){
+  const token=++navigation
+  loadingSelection=true
+  try{await selectRun(id,token)}
+  finally{if(navigation===token)loadingSelection=false}
+}
+async function selectRun(id:string,token:number){
   if(selected.value?.execution_id!==id)await close()
   const run=await request<Run>('runs/'+id)
+  if(token!==navigation)return
   if(selected.value?.phase!==run.phase){control.value=false;clearFrame()}
   selected.value=run
   if(run.state!=='Laufend') live.value=false
   location.hash=id
 }
 async function refresh(){
+  const token=navigation
   timer.value=Date.now()
   runs.value=await request<Run[]>('runs')
   const id=location.hash.slice(1)||runs.value[0]?.execution_id
-  if(id && runs.value.some(r=>r.execution_id===id))await show(id)
+  if(!loadingSelection&&token===navigation&&id&&runs.value.some(r=>r.execution_id===id))await selectRun(id,token)
 }
 let refreshTimer:number,frameTimer:number,disposed=false
 async function poll(){

@@ -132,7 +132,7 @@ onMounted(load)
     </article>
     <div class="row">
       <button v-if="admin" :disabled="busy||!dirty" @click="save">Scope in Git speichern</button>
-      <label>Lokale Simulation<select v-model="scenario" aria-label="Scope-Szenario">
+      <label>Lokale Simulation<select v-model="scenario" aria-label="Scope-Simulation">
         <option value="normal">Regulärer Ablauf</option><option value="omit">Pflichtwert fehlt</option><option value="missing">Auftragsnummer fehlt im Browser</option>
       </select></label>
       <button :disabled="busy||dirty||!ready" @click="start">Scope starten</button>
