@@ -1,0 +1,10 @@
+{
+  "snapshot": "2a07235",
+  "tests": [
+    {
+      "test": "tests/test_T32.py::test_NFR_013_A01_unlock_only_after_reconciliation",
+      "result": "passed",
+      "seconds": 0.005
+    }
+  ]
+}
