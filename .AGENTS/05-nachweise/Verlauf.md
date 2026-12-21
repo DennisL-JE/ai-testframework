@@ -353,3 +353,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T18` im Archiv b6a9481, Exit 0. [90 Tests](T18.json) in 493,89 Sekunden. 9 Erstprüfungen und 2 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T19.
+
+### 21.12.2026 22:45 · T19 aktiv · Fristen und Verdichtung
+
+- Entwurf 8f0ea22 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 3 Erstprüfungen und 0 Wiederholungen.
+- Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T19` ausführen. Fortschritt über `tail -5 /tmp/aitf-T19.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
