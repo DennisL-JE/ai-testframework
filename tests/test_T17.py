@@ -107,6 +107,8 @@ def test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03(page):
         assert after["summary"] == report and after["rf_calls"] == 1
         page_login(page, "team")
         page.get_by_text("Auftrag prüfen", exact=True).first.wait_for()
+        expect(page.locator(".summary")).to_be_visible()
+        assert "#" not in page.url
         page.goto("http://api:8000/#" + key)
         page.reload()
         view = page.get_by_role("region", name="Prozessbericht")

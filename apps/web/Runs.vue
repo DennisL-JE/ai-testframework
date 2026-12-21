@@ -113,10 +113,10 @@ let loadingSelection=false
 async function show(id:string){
   const token=++navigation
   loadingSelection=true
-  try{await selectRun(id,token)}
+  try{await selectRun(id,token,true)}
   finally{if(navigation===token)loadingSelection=false}
 }
-async function selectRun(id:string,token:number){
+async function selectRun(id:string,token:number,navigate=false){
   const origin=location.hash
   if(selected.value?.execution_id!==id)await close()
   if(disposed||token!==navigation||origin!==location.hash)return
@@ -126,7 +126,7 @@ async function selectRun(id:string,token:number){
   if(selected.value?.phase!==run.phase){control.value=false;clearFrame()}
   selected.value=run
   if(run.state!=='Laufend') live.value=false
-  location.hash=id
+  if(navigate&&location.hash.slice(1)!==id) location.hash=id
 }
 const runId=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
 function followLink(){
@@ -139,7 +139,7 @@ async function refresh(){
   const token=navigation
   timer.value=Date.now()
   runs.value=await request<Run[]>('runs')
-  const id=location.hash.slice(1)||runs.value[0]?.execution_id
+  const id=location.hash.slice(1)||selected.value?.execution_id||runs.value[0]?.execution_id
   if(!disposed&&!loadingSelection&&token===navigation&&id&&runId.test(id))await selectRun(id,token)
 }
 let refreshTimer:number,frameTimer:number,disposed=false
