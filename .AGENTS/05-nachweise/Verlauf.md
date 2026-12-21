@@ -388,3 +388,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf ea9e153 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 10 Erstprüfungen und 2 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T21` ausführen. Fortschritt über `tail -5 /tmp/aitf-T21.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 21.12.2026 23:38 · T21 · Prüfung unterbrochen
+
+- Stand b4732bf, `python3 tools/dev.py check T21` Exit 1. [Bisherige Testereignisse](T21-Fehllauf-b4732bf.json). Kein grüner Abschluss. Nächster Schritt `tail -30 /tmp/aitf-T21.log`. Fehler prüfen, Originalprotokoll aufbewahren und nach der Korrektur den vollständigen Befehl im neuen Archiv wiederholen.
