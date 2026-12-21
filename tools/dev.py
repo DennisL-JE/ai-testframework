@@ -14,8 +14,21 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = Path.home() / ".aitf"
 IMAGES = {"tools": "Dockerfile", "web": "Webfile", "app": "Appfile"}
-TASKS = ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08", "T09", "T10", "T11"]
-DEMOS: list[str] = ["M01", "M02"]
+TASKS = [
+    "T01",
+    "T02",
+    "T03",
+    "T04",
+    "T05",
+    "T06",
+    "T07",
+    "T08",
+    "T09",
+    "T10",
+    "T11",
+    "T12",
+]
+DEMOS: list[str] = ["M01", "M02", "M03"]
 
 
 def run(*args, capture=False, **kwargs):
@@ -237,9 +250,53 @@ print('CREATE-013-A01 QS-A erreichbar, keine Portal- oder Produktivverbindung')
     )
 
 
+def check_offline(root):
+    """Eigenes Git-Repository ohne Portal, Compose-Netz oder Zugangsdaten."""
+    from robot_cli import execute
+
+    repo = root / "repo"
+    results = root / "results"
+    shutil.copytree(ROOT / "examples", repo)
+    command = ["git", "-C", str(repo), "-c", "core.hooksPath=/dev/null"]
+    run(*command, "init", "-q", "-b", "main")
+    run(*command, "add", ".")
+    run(
+        *command,
+        "-c",
+        "user.name=Prüfung",
+        "-c",
+        "user.email=local@localhost",
+        "commit",
+        "-qm",
+        "Lokale Referenz",
+    )
+    revision = run(*command, "rev-parse", "HEAD", capture=True)
+    for suite in ("order-read", "order-demo", "stock", "sales-orders", "customers"):
+        area = "Auswahl-B" if suite == "customers" else "Auswahl-A"
+        if execute(repo, revision, suite, area, "aitf-app:1", results / suite):
+            raise RuntimeError("CLI-Prüfung fehlgeschlagen · " + suite)
+    try:
+        execute(
+            repo,
+            revision,
+            "unbekannt",
+            "Auswahl-A",
+            "aitf-app:1",
+            results / "unbekannt",
+        )
+    except RuntimeError:
+        pass
+    else:
+        raise RuntimeError("Unbekannte Suite angenommen")
+    (results / "commit").write_text(revision)
+    return ["-v", str(results) + ":/cli-check:ro"]
+
+
 def check(task):
     project = Project("check-" + secrets.token_hex(4))
+    cli = ROOT / ".local" / project.name
     try:
+        volumes = check_offline(cli) if task >= "T12" else []
         project.start()
 
         def identity():
@@ -276,6 +333,7 @@ def check(task):
             "run",
             "--rm",
             "--no-deps",
+            *volumes,
             "tests",
             "python",
             "-m",
@@ -287,6 +345,8 @@ def check(task):
             *[f"tests/test_{t}.py" for t in TASKS[: TASKS.index(task) + 1]],
         )
     finally:
+        if cli.is_dir():
+            shutil.rmtree(cli)
         # Nur die isolierten Läufe des gerade erzeugten Testprojekts beenden.
         for name in run(
             "docker", "ps", "--format", "{{.Names}}", capture=True
@@ -342,6 +402,10 @@ def main():
                 break
     else:
         Project(target).start()
+        if target >= "M03":
+            print(
+                "Eigenständige Prüfung aus dem Projektverzeichnis · python3 tools/robot_cli.py order-demo"
+            )
 
 
 if __name__ == "__main__":

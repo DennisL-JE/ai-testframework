@@ -145,3 +145,21 @@ In der Laufansicht können Admins unter „Zeitgrenzen verwalten“ die Werte f�
 - „Suite neu starten“ startet die gesamte Einzelprüfung mit eigener Auswahl. „Scope neu starten“ wiederholt den gesamten Scope einschließlich der Datenquellen. Das Portal vergibt neue Kennungen. Die Simulation des Fehlers bleibt ausgewählt. Für einen anderen Ablauf eine neue Auswahl treffen. Nach Änderung der Scope- oder Parameterfassung den neuen Stand prüfen und erneut über die Auswahl starten.
 
 Migration 009 ergänzt die Startprofile und protokolliert pro Ausführung Annahme, frühesten Zeitpunkt, Frist, Prozessstart und Zeitgrenzen. Vor dem Wechsel alle Aufträge abschließen. Die Rückkehr erfolgt aus der Sicherung vor dem Wechsel mitsamt den passenden Git-, Datenbank- und Ausgabeständen. Die erweiterte Leseprüfung mit drei Testfällen ist im frischen Demo-Projekt enthalten. Eine schon aktive Freigabe wird durch das Update nicht überschrieben.
+
+## Einzelne Robot-Suite direkt aus Git
+
+Aus dem Projektstamm zuerst mit `python3 tools/dev.py setup` die lokalen Images erstellen. Für die folgenden Aufrufe genügen danach der Git-Stand und das Anwendungsimage. Die CLI verwendet weder Portalzugänge noch die Verwaltungsdatenbank. Ein eigener Container ohne Netzwerkzugang startet den lokalen Simulator über die Loopback-Adresse und ruft die Robot-CLI auf. Die Anmeldung ist ausschließlich simuliert. Der Starter bindet keine Volumes des Portals ein.
+
+```sh
+python3 tools/robot_cli.py order-read
+python3 tools/robot_cli.py order-demo --area Auswahl-B
+python3 tools/robot_cli.py stock
+python3 tools/robot_cli.py sales-orders
+python3 tools/robot_cli.py customers
+```
+
+Die CLI liest standardmäßig HEAD. Nur eingecheckte Änderungen sind sichtbar. Mit `--repository` ein lokales Repository und mit `--ref` den Branch, Tag oder Commit angeben. Erwartet wird die Struktur von examples, entweder im Unterordner examples oder direkt im Stamm der gewählten Git-Fassung. Benötigt werden catalog, suites, resources, managed und settings.json. Ressourcen und die Browserreferenzen müssen zum Prüfprofil des gebauten Images passen. Die Zuordnung stammt aus derselben Git-Version. Ohne explizites `--area` nutzt customers Auswahl-B, die anderen Beispiele Auswahl-A.
+
+Pro Aufruf entsteht unter .local/robot-cli ein eigener Ordner mit plan.json, manifest.json, output.xml, log.html und report.html. Der Befehl zeigt den Pfad an. Rückgabewert 0 bedeutet erfolgreich, 1 bedeutet ein natives Ergebnis ohne PASS und 2 steht für einen technischen Abbruch. Der CLI-Bestand liegt außerhalb der Portalverwaltung. Nur synthetische Daten verwenden, Belegordner zugriffsgeschützt aufbewahren und spätestens zum Ablaufdatum im Manifest löschen. Bei einer Rückkehr auf den vorherigen Stand dieselbe Image- und Git-Fassung wie vor dem Update verwenden. T12 ändert das Datenbankschema nicht.
+
+Automatische Auslöser, Übernahme von CI-Ergebnissen und die Koordination eines ganzen Scopes über unabhängige Pipelines gehören zum Vollausbau. Für den MVP startet das Portal Scopes manuell. Die CLI führt jeweils eine vollständige Suite aus.
