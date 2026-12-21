@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict
 
 from apps.runner.gateway import Input
 
+from . import operations
 from .catalog import SHA
 from .identity import User, admin, audit, current, digest
 from .parameters import read
@@ -37,7 +38,19 @@ class Order(BaseModel):
     selection: Choice | None = None
     settings_revision: SHA | None = None
     scenario: Literal[
-        "normal", "mfa", "missing", "no-detail", "empty", "warning", "wrong-object"
+        "normal",
+        "mfa",
+        "missing",
+        "no-detail",
+        "empty",
+        "warning",
+        "wrong-object",
+        "lost",
+        "uncertain",
+        "not-sent",
+        "delayed",
+        "rejected",
+        "fail-after",
     ]
 
 
@@ -90,6 +103,10 @@ def move(db, key, target, reason=None, ready=None):
 
 @router.post("", status_code=202)
 def start(order: Order, user: Viewer) -> dict:
+    return submit(order, user)
+
+
+def submit(order, user, parent=None):
     with connect() as db:
         db.execute("select pg_advisory_xact_lock(15314)")
         if db.execute(
@@ -103,6 +120,16 @@ def start(order: Order, user: Viewer) -> dict:
             (user.name, order.request_id),
         ).fetchone()
         if existing:
+            if existing["suite_id"] != order.suite_id:
+                raise HTTPException(409, "Startschlüssel bereits vergeben")
+            if order.suite_id == operations.CREATE:
+                intent = operations.journal(db, existing["execution_id"])
+                prior = db.execute(
+                    "select run_id from execution where execution_id=%s",
+                    (intent["previous_id"],),
+                ).fetchone()
+                if (prior["run_id"] if prior else None) != parent:
+                    raise HTTPException(409, "Abweichende Schreibabsicht")
             if (
                 existing.pop("selection") != requested
                 or existing.pop("requested_revision") != order.settings_revision
@@ -115,7 +142,12 @@ def start(order: Order, user: Viewer) -> dict:
         apps = release["manifest"]["apps"]
         if not user.allowed(apps):
             raise HTTPException(403, "Nicht alle Anwendungen zugeordnet")
-        if order.suite_id != DEMO and order.scenario != "normal":
+        if order.suite_id == operations.CREATE:
+            if order.scenario not in operations.MODES:
+                raise HTTPException(422, "Keine Buchungssimulation")
+        elif order.scenario in operations.MODES and order.scenario != "normal":
+            raise HTTPException(422, "Nur für lokale Buchungen")
+        elif order.suite_id != DEMO and order.scenario != "normal":
             raise HTTPException(422, "Szenario nur für Auftragsprüfung verfügbar")
         db.execute("select pg_advisory_xact_lock(15320)")
         revision, config = read()
@@ -156,6 +188,7 @@ def start(order: Order, user: Viewer) -> dict:
                 order.settings_revision,
             ),
         )
+        operations.register(db, entry, inputs.site, release["manifest"], parent)
         event(db, entry.execution_id, "state", "Wartend")
         audit(db, user.name, "Start", str(entry.execution_id))
         return {
@@ -185,6 +218,9 @@ def details(key: UUID, user: Viewer, after: int = 0) -> dict:
         ).fetchone()
         if not row:
             raise HTTPException(404, "Unbekannte Ausführung")
+        row["operation"] = (
+            operations.journal(db, key) if user.allowed(row["apps"]) else None
+        )
         row["siblings"] = list(
             db.execute(
                 "select execution_id,suite_id,state,blocked_by,reason,rf_calls from execution where run_id=%s order by ready,suite_id",
@@ -402,8 +438,11 @@ def restart(key: UUID, data: Restart, user: Viewer) -> dict:
                 raise HTTPException(409, "Neuer Startschlüssel erforderlich")
             body = dict(original["body"])
             name = body.pop("key")
+            body.pop("previous", None)
             body["request_id"] = data.request_id
-            return scopes.start(name, scopes.Start.model_validate(body), user)
+            return scopes.submit(
+                name, scopes.Start.model_validate(body), user, row["run_id"]
+            )
         if data.request_id == row["request_id"]:
             raise HTTPException(409, "Neuer Startschlüssel erforderlich")
         selection = row["plan"]["inputs"]["mapping"]
@@ -416,7 +455,7 @@ def restart(key: UUID, data: Restart, user: Viewer) -> dict:
             ),
             settings_revision=row["plan"]["inputs"]["revision"],
         )
-        return scopes.ticket(db, start(request, user)["run_id"])
+        return scopes.ticket(db, submit(request, user, row["run_id"])["run_id"])
 
 
 @router.post("/{key}/stop-all")

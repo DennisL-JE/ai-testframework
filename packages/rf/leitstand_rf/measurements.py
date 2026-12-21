@@ -5,6 +5,8 @@ from datetime import timedelta
 
 # Nur diese Fachkeywords mit den freigegebenen Feldern besitzen Messgrenzen.
 SIGNALS = {
+    "Auftrag anlegen": r"REST\.Bestellreferenz gleich REFERENCE",
+    "Buchung bestätigen": r"REST\.Wirkung bestätigt",
     "Nummer prüfen": r"UI\.Auftragsnummer gleich (?:NUMBER|4711)",
     "Auftrag lesen": r"UI\.Auftragsnummer gleich (?:NUMBER|4711)",
     "Auskunft prüfen": r"REST\.Nummer gleich S01\.Auftragsnummer",

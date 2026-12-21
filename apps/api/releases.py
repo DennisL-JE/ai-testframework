@@ -9,9 +9,11 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from leitstand_rf.catalog import inspect_tree
 from leitstand_rf.measurements import signal
+from leitstand_rf.source import read_source
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
+from . import operations
 from .catalog import REMOTE, SHA, checkout, git, history
 from .drafts import apps_for, last_check, lookup, suite_for
 from .identity import User, admin, audit, current
@@ -21,7 +23,11 @@ router = APIRouter(prefix="/api/v1/releases")
 Admin = Annotated[User, Depends(admin)]
 Viewer = Annotated[User, Depends(current)]
 DEMO = "order-demo"
-MANAGED = {DEMO: "demo.robot", "order-read": "read.robot"}
+MANAGED = {
+    operations.CREATE: "booking.robot",
+    DEMO: "demo.robot",
+    "order-read": "read.robot",
+}
 
 
 class Decision(BaseModel):
@@ -45,6 +51,11 @@ class Label(BaseModel):
 def resolve(revision, suite):
     with checkout(revision) as root:
         if suite in MANAGED:
+            operation = None
+            if suite == operations.CREATE:
+                metadata, _ = read_source(root / "managed/booking.robot")
+                operation = metadata.tests[0].steps[0].model_dump()
+                operations.validate(operation)
             files = {}
             for path in Path("examples/managed").iterdir():
                 if path.is_file():
@@ -54,7 +65,10 @@ def resolve(revision, suite):
                     files[path.name] = sha256(content).hexdigest()
             return {
                 "path": "managed/" + MANAGED[suite],
-                "apps": ["SAP", "Salesforce"] if suite == DEMO else ["SAP"],
+                "apps": ["SAP", "Salesforce"]
+                if suite in (DEMO, operations.CREATE)
+                else ["SAP"],
+                "operation": operation,
                 "resources": files,
             }
         snapshot = inspect_tree(root)
@@ -123,6 +137,8 @@ def active(db, suite):
     ).fetchone()
     if not row or not row["enabled"]:
         raise HTTPException(409, "Keine aktive Fassung")
+    if suite == operations.CREATE:
+        operations.validate(row["manifest"].get("operation"))
     return row
 
 

@@ -28,6 +28,7 @@ TASKS = [
     "T11",
     "T12",
     "T13",
+    "T14",
 ]
 DEMOS: list[str] = ["M01", "M02", "M03"]
 
@@ -272,7 +273,14 @@ def check_offline(root):
         "Lokale Referenz",
     )
     revision = run(*command, "rev-parse", "HEAD", capture=True)
-    for suite in ("order-read", "order-demo", "stock", "sales-orders", "customers"):
+    for suite in (
+        "order-read",
+        "order-demo",
+        "stock",
+        "sales-orders",
+        "customers",
+        "order-create",
+    ):
         area = "Auswahl-B" if suite == "customers" else "Auswahl-A"
         if execute(repo, revision, suite, area, "aitf-app:1", results / suite):
             raise RuntimeError("CLI-Prüfung fehlgeschlagen · " + suite)

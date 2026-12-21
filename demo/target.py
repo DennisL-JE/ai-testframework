@@ -33,3 +33,9 @@ def page(scenario: Literal["normal", "missing", "error"] = "normal"):
     <style>body{{font:24px system-ui;padding:50px;background:#eef6fb;color:#183351}}</style>
     <p>Lokaler Simulator · {site}</p><h1>Auftrag {field}</h1>
     <label>Notiz <input></label><p id="clock"></p><script>setInterval(()=>clock.innerText=new Date().toISOString(),100)</script></html>"""
+
+
+if "SIM_STORE" in os.environ:
+    from .receipts import router
+
+    app.include_router(router)

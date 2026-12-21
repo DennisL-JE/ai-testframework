@@ -1,0 +1,4 @@
+{"suiteId":"order-create","tests":[{"testId":"demo-create","steps":[
+  {"id":"S01","keyword":"Auftrag anlegen","expect":"REST.Bestellreferenz gleich REFERENCE","operationKeyRef":"Bestellreferenz","checkRef":"AuftragNachReferenz","exclusive":[]},
+  {"id":"S02","keyword":"Buchung bestätigen","expect":"REST.Wirkung bestätigt","exclusive":[]}
+]}]}

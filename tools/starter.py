@@ -60,9 +60,9 @@ def validation_command(project, image, job):
 
 def command(project, image, job):
     key = str(UUID(job["execution"]))
-    if job == {
+    if job.get("profile") in ("catalog", "booking") and job == {
         "execution": key,
-        "profile": "catalog",
+        "profile": job["profile"],
         "scenario": "normal",
         "image": image,
     }:
@@ -76,7 +76,7 @@ def command(project, image, job):
             image,
             "python",
             "-m",
-            "apps.runner.catalog",
+            "apps.runner." + job["profile"],
         ]
     if job != {
         "execution": key,

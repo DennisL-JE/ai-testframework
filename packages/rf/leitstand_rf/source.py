@@ -11,6 +11,8 @@ class Step(Contract):
     keyword: str
     expect: str
     exclusive: tuple[str, ...]
+    operationKeyRef: str | None = None
+    checkRef: str | None = None
 
 
 class Case(Contract):

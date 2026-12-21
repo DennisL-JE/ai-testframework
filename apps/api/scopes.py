@@ -10,6 +10,7 @@ from leitstand_rf.variants import Choice, Model, select
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
 
+from . import operations
 from .catalog import REMOTE, SHA, checkout, git
 from .executions import event
 from .identity import User, admin, audit, current
@@ -119,9 +120,15 @@ def ticket(db, run):
 
 @router.post("/{key}/start", status_code=202)
 def start(key: str, data: Start, user: Annotated[User, Depends(current)]) -> dict:
+    return submit(key, data, user)
+
+
+def submit(key, data, user, parent=None):
     with connect() as db:
         db.execute("select pg_advisory_xact_lock(15314)")
         body = {"key": key, **data.model_dump(mode="json")}
+        if parent:
+            body["previous"] = str(parent)
         existing = db.execute(
             "select run_id,body from scope_run where actor=%s and request_id=%s",
             (user.name, data.request_id),
@@ -197,6 +204,9 @@ def start(key: str, data: Start, user: Annotated[User, Depends(current)]) -> dic
                     revision,
                     first and data.scenario == "omit",
                 ),
+            )
+            operations.register(
+                db, entry, inputs.site, releases[entry.suite_id]["manifest"], parent
             )
             event(db, entry.execution_id, "state", "Geplant")
         from apps.worker.scopes import advance

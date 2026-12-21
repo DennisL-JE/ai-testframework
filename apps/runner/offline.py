@@ -61,7 +61,7 @@ def extract(raw):
     return root
 
 
-async def local_catalog(suite, inputs, limits):
+async def local_catalog(suite, inputs, limits, extra=()):
     server = await asyncio.create_subprocess_exec(
         sys.executable,
         "-m",
@@ -89,7 +89,7 @@ async def local_catalog(suite, inputs, limits):
             "TARGET:http://127.0.0.1:8090" if x.startswith("TARGET:") else x
             for x in inputs.arguments()
         ]
-        await execute(WORK, suite, args, limits)
+        await execute(WORK, suite, [*args, *extra], limits)
     finally:
         if server.returncode is None:
             server.terminate()
@@ -97,6 +97,13 @@ async def local_catalog(suite, inputs, limits):
 
 
 def definition(root, suite):
+    if suite == "order-create":
+        for name in ("booking.robot", "booking.json"):
+            path = root / "managed" / name
+            if path.read_bytes() != (Path("examples/managed") / name).read_bytes():
+                raise ValueError("Buchungsreferenz abweichend")
+        return root / "managed/booking.robot", ["SAP", "Salesforce"]
+
     if suite in REFERENCES:
         source = WORK / "source"
         source.mkdir()
@@ -142,7 +149,26 @@ async def run(suite, revision, area):
     (WORK / "limits.json").write_text(plan.limits.model_dump_json())
     (WORK / "inputs.json").write_text(inputs.model_dump_json())
     os.environ.update(SITE=inputs.site, SCENARIO="normal")
-    if file is None:
+    if suite == "order-create":
+        from uuid import uuid4
+
+        from .booking import arguments
+
+        os.environ["SIM_STORE"] = str(WORK)
+        key = "REF-" + uuid4().hex.upper()
+        (WORK / "intent.json").write_text(
+            json.dumps(
+                {
+                    "business_key": key,
+                    "checkRef": "AuftragNachReferenz",
+                    "execution_id": str(entry.execution_id),
+                }
+            )
+        )
+        await local_catalog(
+            file, inputs, plan.limits, arguments(key, str(entry.execution_id), "normal")
+        )
+    elif file is None:
         await browser()
     else:
         await local_catalog(file, inputs, plan.limits)

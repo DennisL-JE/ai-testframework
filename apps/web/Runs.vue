@@ -9,6 +9,7 @@ type Test={status:string,name:string,tags:string[],steps:Measured[]}
 type Choice={environment:string,company:string,organization:string,channel:string,division:string}
 type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:string,customer:string,product:string}
 type Run={
+ operation?:{business_key:string,target:string,action:string,check_ref:string,effect:string,attempts:number,recorded:string,checked?:string},
  siblings:{execution_id:string,suite_id:string,state:string,blocked_by?:string,reason?:string}[],
  bindings:{target:string,value:string,source_id?:string,field?:string}[],
  variant?:Mapping,settings_revision?:string,
@@ -17,7 +18,9 @@ type Run={
  events:{sequence:number,detail:string,kind:string}[],result?:{tests:Test[]},
  influence:{actor:string,started:string,ended:string}[]
 }
-const options:Record<string,string>={normal:'Ohne MFA','no-detail':'Folgefenster fehlt',empty:'Nummer ist leer',warning:'Sichtbare Fehlermeldung','wrong-object':'REST meldet anderen Auftrag',missing:'Fehlendes Feld',mfa:'MFA erforderlich','customer-missing':'Kunde fehlt'}
+const effects:Record<string,string>={planned:'Vorgemerkt',unknown:'Wirkung unklar',absent:'Nachweislich nicht ausgeführt',confirmed:'Bestätigt',rejected:'Fachlich abgelehnt'}
+const booking=ref("normal")
+const options:Record<string,string>={lost:'Antwortverlust nach Buchung',uncertain:'Wirkung bleibt unklar',delayed:'Verspätete Bestätigung',rejected:'Fachliche Ablehnung','not-sent':'Endgültig nicht ausgeführt','fail-after':'Fehler nach Buchung',normal:'Ohne MFA','no-detail':'Folgefenster fehlt',empty:'Nummer ist leer',warning:'Sichtbare Fehlermeldung','wrong-object':'REST meldet anderen Auftrag',missing:'Fehlendes Feld',mfa:'MFA erforderlich','customer-missing':'Kunde fehlt'}
 const runs=ref<Run[]>([])
 const selected=ref<Run>()
 const scenario=ref('normal')
@@ -148,7 +151,7 @@ async function start(){
   busy.value=true
   message.value=''
   try{
-    const response=await request<Run>('runs','POST',{request_id:uuid(),scenario:suite.value==='order-demo'?scenario.value:'normal',suite_id:suite.value,selection:selection(variant.value),settings_revision:revision.value})
+    const response=await request<Run>('runs','POST',{request_id:uuid(),scenario:suite.value==='order-create'?booking.value:suite.value==='order-demo'?scenario.value:'normal',suite_id:suite.value,selection:selection(variant.value),settings_revision:revision.value})
     await show(response.execution_id)
     await refresh()
   }catch(e){message.value=(e as Error).message}
@@ -186,6 +189,10 @@ function type(e:KeyboardEvent){
     <div v-if="allowed.length" class="row">
       <label>Aktive Suite<select v-model="suite" aria-label="Aktive Suite"><option v-for="v in allowed" :key="v.suite" :value="v.suite">{{v.suite}} · {{v.revision.slice(0,10)}}</option></select></label>
       <select v-if="suite==='order-demo'" v-model="scenario" aria-label="Szenario"><option v-for="value in ['normal','missing','mfa','no-detail','empty','warning','wrong-object']" :key="value" :value="value">{{options[value]}}</option></select>
+      <label v-if="suite==='order-create'">Buchungssimulation
+        <select v-model="booking" aria-label="Buchungssimulation"><option v-for="value in ['normal','lost','delayed','uncertain','not-sent','rejected','fail-after']" :key="value" :value="value">{{value==='normal'?'Bestätigte Buchung':options[value]}}</option></select>
+        <small>Legt ausschließlich lokale Testdaten an.</small>
+      </label>
       <button :disabled="busy||!variant" @click="start">{{busy?'Startet …':'Test starten'}}</button>
     </div>
     <span v-else>Keine aktive Suite mit passender Zuordnung.</span>
@@ -212,6 +219,13 @@ function type(e:KeyboardEvent){
       <p>{{selected.suite_id}} · Git {{selected.revision}}</p>
       <p v-if="selected.variant">{{selected.variant.environment}} · {{selected.variant.company}} · {{selected.variant.organization}} / {{selected.variant.channel}} / {{selected.variant.division}} · {{selected.variant.customer}} · {{selected.variant.product}} · {{selected.settings_revision?.slice(0,10)}}</p>
       <p>Ausführung {{selected.execution_id}}</p>
+      <section v-if="selected.operation" class="operation">
+        <h3>Schreibjournal · {{selected.operation.target}} · Simulation</h3>
+        <p>{{selected.operation.action}} · Bestellreferenz <code>{{selected.operation.business_key}}</code></p>
+        <p>Prüfquelle {{selected.operation.check_ref}} · {{effects[selected.operation.effect]}} · {{selected.operation.attempts}} {{selected.operation.attempts===1?'Versand':'Versandversuche'}}</p>
+        <small>Erfasst {{format(selected.operation.recorded)}} <span v-if="selected.operation.checked">· Geprüft {{format(selected.operation.checked)}}</span></small>
+        <p>„Suite neu starten“ prüft dieselbe Referenz. „Test starten“ erzeugt eine neue Schreibabsicht.</p>
+      </section>
       <p>Laufzustand · {{selected.run_state}} · Laufdauergrenze {{selected.duration_seconds}} s</p>
       <p v-if="selected.ready&&selected.deadline">Bereit {{format(selected.ready)}} · Start vor {{format(selected.deadline)}}</p>
       <strong v-if="selected.error_class">{{selected.error_class}} · </strong>

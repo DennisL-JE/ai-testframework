@@ -18,6 +18,7 @@ from psycopg.types.json import Jsonb
 from robot.api import ExecutionResult
 from robot.errors import DataError
 
+from apps.api import operations
 from apps.api.catalog import checkout
 from apps.api.executions import ROOT, event, move, release
 from apps.api.releases import MANAGED
@@ -73,6 +74,25 @@ def claim(db):
             or decision["suite"] != row["suite_id"]
         ):
             raise ValueError("Falscher Stand")
+        if entry.suite_id == operations.CREATE:
+            operations.validate(decision["manifest"].get("operation"))
+            intent = operations.journal(db, key)
+            if not intent or intent["target"] != plan.inputs.site:
+                raise ValueError("Schreibjournal fehlt")
+            (ROOT / str(key) / "intent.json").write_text(
+                json.dumps(
+                    {
+                        "key": intent["business_key"],
+                        "execution": str(key),
+                        "mode": row["scenario"],
+                        "restart": intent["previous_id"] is not None,
+                    }
+                )
+            )
+            db.execute(
+                "update operation_journal set effect='unknown' where execution_id=%s",
+                (key,),
+            )
         with checkout(entry.commit or plan.commit) as tree:
             target = ROOT / str(key) / "source"
             if row["suite_id"] in MANAGED:
@@ -259,6 +279,7 @@ def receive(db, plan, folder):
 def finish(db, row, folder, ok):
     key = row["execution_id"]
     monitor(db, key, folder)
+    operations.reconcile(db, key)
     state = db.execute(
         "select phase,stop_requested from execution where execution_id=%s", (key,)
     ).fetchone()
@@ -300,6 +321,7 @@ def main():
             for row in db.execute(
                 "select execution_id from execution where state='Laufend' for update"
             ):
+                operations.reconcile(db, row["execution_id"])
                 move(
                     db, row["execution_id"], State.ABORTED, "Runner-Verbindung verloren"
                 )
@@ -316,8 +338,14 @@ def main():
                     {
                         "execution": str(key),
                         "budget": row["duration_seconds"] + row["login_seconds"],
-                        "scenario": row["scenario"],
-                        "profile": "demo" if row["suite_id"] in MANAGED else "catalog",
+                        "scenario": "normal"
+                        if row["suite_id"] == operations.CREATE
+                        else row["scenario"],
+                        "profile": "booking"
+                        if row["suite_id"] == operations.CREATE
+                        else "demo"
+                        if row["suite_id"] in MANAGED
+                        else "catalog",
                         "image": sys.argv[1],
                     }
                 ),

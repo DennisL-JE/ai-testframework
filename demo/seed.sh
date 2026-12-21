@@ -46,6 +46,15 @@ if [ "$(git --git-dir=/remote/orders.git show main:managed/demo.robot | sha256su
   git -C "$extra" push -q origin main
   rm -rf "$extra"
 fi
+if ! git --git-dir=/remote/orders.git cat-file -e main:managed/booking.robot 2>/dev/null && ! git --git-dir=/remote/orders.git cat-file -e main:managed/booking.json 2>/dev/null; then
+  booking=$(mktemp -d)
+  git clone -q --branch main /remote/orders.git "$booking"
+  cp /src/examples/managed/booking.* "$booking/managed/"
+  git -C "$booking" add managed
+  git -C "$booking" -c user.name=Demo -c user.email=demo@localhost commit -qm Buchungssimulation
+  git -C "$booking" push -q origin main
+  rm -rf "$booking"
+fi
 managed_hash=$(git --git-dir=/remote/orders.git show main:managed/demo.robot | sha256sum | cut -d' ' -f1)
 if [ "$managed_hash" = "4c0af344d22908e18627fb959cca17586e80c7eb5263bfe11d1e5bf115291e8c" ] && [ "$(git --git-dir=/remote/orders.git show main:managed/handoff.py | sha256sum | cut -d' ' -f1)" = "bbb93363acb20a529b06ba1a639b4761868e2ef5346a8646ff6f1de05e5ea84b" ]; then
   upgrade=$(mktemp -d)

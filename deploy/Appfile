@@ -20,4 +20,5 @@ COPY packages packages
 RUN uv pip install --system --offline --no-build-isolation --no-deps ./packages/rf
 ENV HOME=/tmp RUFF_CACHE_DIR=/tmp/ruff
 RUN git config --system --add safe.directory /remote/orders.git
+RUN install -d -o 1000 -g 1000 /sim-store
 USER 1000

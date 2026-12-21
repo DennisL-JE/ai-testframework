@@ -11,6 +11,7 @@ x-target: &target
   restart: unless-stopped
   command: uvicorn demo.target:app --host 0.0.0.0 --no-access-log
   networks: [simulation]
+  volumes: [simulation_data:/sim-store]
   healthcheck:
     test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000')"]
     interval: 3s
@@ -93,7 +94,7 @@ services:
     restart: unless-stopped
     depends_on:
       api: {condition: service_healthy}
-    volumes: [jobs:/jobs,git:/remote:ro]
+    volumes: [jobs:/jobs,git:/remote:ro,simulation_data:/sim-store:ro]
     secrets: [db]
   proxy:
     image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
@@ -125,10 +126,10 @@ services:
       retries: 12
   qs-a:
     <<: *target
-    environment: {SITE: QS-A}
+    environment: {SITE: QS-A, SIM_STORE: /sim-store}
   qs-b:
     <<: *target
-    environment: {SITE: QS-B}
+    environment: {SITE: QS-B, SIM_STORE: /sim-store}
   tests:
     profiles: [check]
     image: ${COMPOSE_PROJECT_NAME}:runner
@@ -148,6 +149,7 @@ secrets:
   reporting: {file: "${VAULT}/reporting"}
   mb: {file: "${VAULT}/mb"}
 volumes:
+  simulation_data:
   data:
   metadata:
   git:

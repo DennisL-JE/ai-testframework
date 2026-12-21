@@ -13,7 +13,14 @@ def test_ACCESS_004_A01():
     expected = (root / "commit").read_text()
     assert not (root / "unbekannt").exists()
     seen = set()
-    for suite in ("stock", "sales-orders", "customers", "order-read", "order-demo"):
+    for suite in (
+        "stock",
+        "sales-orders",
+        "customers",
+        "order-read",
+        "order-demo",
+        "order-create",
+    ):
         folder = root / suite
         plan = Plan.model_validate_json((folder / "plan.json").read_bytes())
         (entry,) = plan.entries
@@ -37,7 +44,7 @@ def test_ACCESS_004_A01():
             assert sha256(raw).hexdigest() == a.digest and len(raw) == a.size
         native = ExecutionResult(folder / "output.xml").suite
         assert native.tests and all(t.status == "PASS" for t in native.all_tests)
-    assert len(seen) == 10
+    assert len(seen) == 12
 
 
 def test_EXEC_009_A01():

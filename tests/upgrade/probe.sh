@@ -14,7 +14,7 @@ sh demo/seed.sh
 git --git-dir=/remote/orders.git show-ref | cmp - /tmp/first
 git --git-dir=/remote/orders.git merge-base --is-ancestor "$before" main
 for name in scopes settings; do git --git-dir=/remote/orders.git show "$name:$name.json" | cmp - "examples/$name.json"; done
-for name in demo.robot handoff.py read.robot; do git --git-dir=/remote/orders.git show "main:managed/$name" | cmp - "examples/managed/$name"; done
+for name in demo.robot handoff.py read.robot booking.robot booking.json; do git --git-dir=/remote/orders.git show "main:managed/$name" | cmp - "examples/managed/$name"; done
 echo Git-Upgrade-OK'
 docker run --rm --network none -u postgres -v "$PWD/$1/deploy/migrations:/prior:ro" -v "$PWD/deploy/migrations:/updates:ro" "$(awk '/image: postgres@/{print $2;exit}' deploy/compose.yaml)" sh -eu -c '
 initdb -D /tmp/db --no-sync >/dev/null

@@ -62,7 +62,7 @@ def inspect_tree(root: Path):
                     "goal": test.doc,
                     "owner": owners[0] if owners else None,
                     "tags": list(test.tags),
-                    "steps": model.model_dump(mode="json")["steps"],
+                    "steps": model.model_dump(mode="json", exclude_none=True)["steps"],
                 }
             )
         if any(s["id"] == meta.suiteId for s in suites):
