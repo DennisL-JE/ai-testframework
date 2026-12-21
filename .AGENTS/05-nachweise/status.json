@@ -26,12 +26,12 @@
       "reason": ""
     },
     "T06": {
-      "status": "aktiv",
-      "evidence": "",
+      "status": "mvp_ok",
+      "evidence": ".AGENTS/05-nachweise/T06.md",
       "reason": ""
     },
     "T07": {
-      "status": "offen",
+      "status": "aktiv",
       "evidence": "",
       "reason": ""
     },

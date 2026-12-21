@@ -79,3 +79,9 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ## 2026-12-21 · M02 / T06 aktiv
 
 - Geprüft wurden die Listen first (CREATE-009-A01, A02, CREATE-011-A01, CREATE-012-A01, CREATE-013-A01) und repeat (leer). Zweiter, unabhängiger Auftragskanal für Dry-Runs, statische Positivliste und versionierte Ressourcenprüfsummen. Robocop 9.5.1 mit uv im Container fixiert. CLI-Vorprobe mit python3 tools/dev.py validate ergab passed. Aktueller Befehl `python3 tools/dev.py check T06`. Änderungen in apps, deploy, tests, tools, requirements und zugehörigen Nachweisen.
+
+- [T06 bestanden](T06.md). Stand 22a129c, Exit 0 mit 34 Tests einschließlich Portalprüfung, CLI und Netzprobe.
+
+## 2026-12-21 · M02 / T07 aktiv
+
+- Erstprüfungen MANAGE-003-A01 und MANAGE-010-A01, Wiederholung MANAGE-003-A02. T05 und T06 bestanden. Geplant sind unabhängige Git-Entwürfe mit atomarer Versionsprüfung in PostgreSQL, strukturierter Fachansicht und CodeMirror für Admins. Nach Implementierung und Browsertests mit `python3 tools/dev.py check T07` fortsetzen.
