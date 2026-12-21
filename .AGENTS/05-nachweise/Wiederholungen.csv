@@ -135,7 +135,7 @@ ANALYSIS-009-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-001-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-002-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-003-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-MANAGE-003-A02,T07,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,,offen,
+MANAGE-003-A02,T07,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,tests/test_T07.py,bestanden,.AGENTS/05-nachweise/T07.md
 MANAGE-003-A02,T13,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,,offen,
 MANAGE-003-A02,T18,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,,offen,
 MANAGE-003-A02,T24,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,,offen,

@@ -92,3 +92,9 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Upgradeprobe von T06 aus einem git archive von 22a129c im neuen Image a901aed. Zweimal demo/seed.sh im gleichen Container, unverändertes main, genau ein zusätzlicher Commit auf catalog, statische Prüfung erfolgreich. Beim Wiederanlauf eines unterbrochenen Tests zuerst Status und Containerliste prüfen.
 - Ergänzende maschinenlesbare [T05](T05.json)- und [T06](T06.json)-Belege aus den Protokollen erzeugt. `python3 tools/evidence.py PROTOKOLL COMMIT` filtert auf Testnamen, Status und Dauer. Es verändert keine Register. Auch Fehler werden übernommen. Validiert an 29 und 34 erfolgreichen Tests, einem älteren fehlgeschlagenen T04-Lauf und zwei ungültigen Eingaben.
+
+- [T07 bestanden](T07.md). Vollständige Wiederholung auf a901aed mit 37 Tests und Exit 0. Zusatzprobe für Kommentare, CRLF und mehrdeutige Argumente ebenfalls erfolgreich.
+
+## 2026-12-21 · M02 / T08 aktiv
+
+- T04 und T07 erfüllt. first und repeat geprüft. MANAGE-013-A01 entfällt im MVP. Fällig sind zehn Erstprüfungen und EXEC-032-A02, EXEC-032-A05 sowie EXEC-032-A12 als Wiederholung. Nächste Schritte sind die lokale Metabase-Vertragsprobe mit dem Schema der fixierten Installation, Freigabe und Start des exakten Git-Stands sowie `python3 tools/dev.py check T08`. M02 bleibt offen.
