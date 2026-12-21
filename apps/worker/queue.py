@@ -235,6 +235,24 @@ def definition(folder, entry):
     return None
 
 
+def response_number(folder, reference):
+    path = folder / "business.jsonl"
+    try:
+        if path.is_symlink() or path.stat().st_size > 32000:
+            return None
+        for line in path.read_text().splitlines():
+            entry = json.loads(line)
+            if (
+                entry.get("source") == "CPI"
+                and entry.get("path") == "/cpi/orders/" + reference
+                and re.fullmatch(r"[0-9]{1,8}", entry["number"])
+            ):
+                return entry["number"]
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
+        return None
+    return None
+
+
 def receive(db, plan, folder):
     entry = next(e for e in plan.entries if str(e.execution_id) == folder.name)
     key = entry.execution_id
@@ -268,7 +286,8 @@ def receive(db, plan, folder):
                                     step.update(source="id=number", observed=value)
                                 if step["name"] == "Auskunft prüfen":
                                     step.update(
-                                        source="S01.Auftragsnummer", observed=value
+                                        source="S01.Auftragsnummer",
+                                        observed=response_number(folder, value),
                                     )
                     if tests and all(t["status"] == "PASS" for t in tests):
                         db.execute(

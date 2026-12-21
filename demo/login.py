@@ -1,6 +1,8 @@
 """Lokale Seiten im Netzwerk-Namensraum genau einer Ausführung."""
 
+import json
 import os
+from pathlib import Path
 
 from fastapi.responses import HTMLResponse
 
@@ -52,9 +54,22 @@ def home():
     )
 
 
+def record_evidence(source, **fields):
+    # Nur Simulatorwerte aus dem Auftrag. Login und Eingaben bleiben unberührt.
+    if Path("/work").is_dir():
+        with Path("/work/business.jsonl").open("a") as log:
+            log.write(json.dumps({"source": source, **fields}) + "\n")
+
+
 @app.get("/detail", response_class=HTMLResponse)
 def detail():
     number = "" if SCENARIO == "empty" else order
+    record_evidence(
+        "SAP",
+        number=number if SCENARIO != "missing" else None,
+        alert=SCENARIO == "warning",
+        company="1000",
+    )
     field = "" if SCENARIO == "missing" else f'<span id="number">{number}</span>'
     customer = (
         ""
@@ -79,9 +94,18 @@ def routed_order(number: str):
     record = read(number)
     if SCENARIO == "wrong-object":
         record["number"] = "0000"
+    record_evidence(
+        "CPI",
+        method="GET",
+        path="/cpi/orders/" + number,
+        number=record["number"],
+        company=record["company"],
+        status=200,
+    )
     return record
 
 
 @app.get("/salesforce/customers/K-" + order)
 def customer():
+    record_evidence("Salesforce", object="Customer", key="K-" + order, status=200)
     return {"id": "K-" + order}

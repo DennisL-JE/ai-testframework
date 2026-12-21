@@ -55,6 +55,7 @@ def test_EXEC_012_A01_EXEC_014_A01_REPORT_010_A01(page):
         wrong = wait(c, start(c, "wrong-object"))
         first, second = wrong["result"]["tests"][0]["steps"]
         assert first["status"] == "PASS" and second["status"] == "FAIL"
+        assert second["observed"] == "0000" and first["observed"] == "4711"
         assert second["reaction_ms"] is None
         # Isolierter REST-Schritt mit positiver Fachantwort ohne Browser.
         ticket = (
