@@ -1,0 +1,5 @@
+[{"key":"auftrag","title":"Auftragsprüfung","nodes":[
+  {"suite":"order-read"},
+  {"suite":"order-demo","predecessors":["order-read"],"inputs":[{"target":"NUMBER","policy":"require","source":"order-read","output":"NUMBER"}]},
+  {"suite":"stock"}
+]}]

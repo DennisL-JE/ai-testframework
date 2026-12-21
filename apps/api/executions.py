@@ -26,7 +26,7 @@ router = APIRouter(prefix="/api/v1/runs")
 Viewer = Annotated[User, Depends(current)]
 Operator = Annotated[User, Depends(admin)]
 ROOT = Path("/jobs")
-PUBLIC = """execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,plan->>'commit' as revision,plan->'inputs'->'mapping' as variant,plan->'inputs'->>'revision' as settings_revision"""
+PUBLIC = """execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,blocked_by,coalesce((select revision from decision where seq=execution.decision_id),plan->>'commit') as revision,plan->'inputs'->'mapping' as variant,plan->'inputs'->>'revision' as settings_revision"""
 
 
 class Order(BaseModel):
@@ -66,7 +66,12 @@ def move(db, key, target, reason=None):
         "update execution set state=%s,reason=%s where execution_id=%s",
         (state.value, reason, key),
     )
-    if state == State.RUNNING:
+    if state == State.WAITING:
+        db.execute(
+            "update execution set ready=clock_timestamp(), deadline=clock_timestamp()+interval '30 minutes' where execution_id=%s",
+            (key,),
+        )
+    elif state == State.RUNNING:
         db.execute(
             "update execution set started=clock_timestamp(),session_id=%s,phase='starting' where execution_id=%s",
             (uuid4(), key),
@@ -84,6 +89,11 @@ def move(db, key, target, reason=None):
 def start(order: Order, user: Viewer) -> dict:
     with connect() as db:
         db.execute("select pg_advisory_xact_lock(15314)")
+        if db.execute(
+            "select 1 from scope_run where actor=%s and request_id=%s",
+            (user.name, order.request_id),
+        ).fetchone():
+            raise HTTPException(409, "Startschlüssel bereits vergeben")
         requested = order.selection.model_dump(mode="json") if order.selection else None
         existing = db.execute(
             "select execution_id,run_id,scenario,suite_id,selection,requested_revision from execution where actor=%s and request_id=%s",
@@ -165,6 +175,22 @@ def details(key: UUID, user: Viewer, after: int = 0) -> dict:
         ).fetchone()
         if not row:
             raise HTTPException(404, "Unbekannte Ausführung")
+        row["siblings"] = list(
+            db.execute(
+                "select execution_id,suite_id,state,blocked_by,reason,rf_calls from execution where run_id=%s order by ready,suite_id",
+                (row["run_id"],),
+            )
+        )
+        row["bindings"] = (
+            list(
+                db.execute(
+                    "select target,source_id,field,value from binding where execution_id=%s",
+                    (key,),
+                )
+            )
+            if user.allowed(row["apps"])
+            else []
+        )
         row["events"] = list(
             db.execute(
                 "select sequence,at,kind,detail from event where execution_id=%s and sequence>%s order by sequence",

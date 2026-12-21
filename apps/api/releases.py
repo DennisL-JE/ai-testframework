@@ -20,6 +20,7 @@ router = APIRouter(prefix="/api/v1/releases")
 Admin = Annotated[User, Depends(admin)]
 Viewer = Annotated[User, Depends(current)]
 DEMO = "order-demo"
+MANAGED = {DEMO: "demo.robot", "order-read": "read.robot"}
 
 
 class Decision(BaseModel):
@@ -42,7 +43,7 @@ class Label(BaseModel):
 
 def resolve(revision, suite):
     with checkout(revision) as root:
-        if suite == DEMO:
+        if suite in MANAGED:
             files = {}
             for path in Path("examples/managed").iterdir():
                 if path.is_file():
@@ -51,8 +52,8 @@ def resolve(revision, suite):
                         raise HTTPException(409, "Webreferenz abweichend")
                     files[path.name] = sha256(content).hexdigest()
             return {
-                "path": "managed/demo.robot",
-                "apps": ["SAP", "Salesforce"],
+                "path": "managed/" + MANAGED[suite],
+                "apps": ["SAP", "Salesforce"] if suite == DEMO else ["SAP"],
                 "resources": files,
             }
         snapshot = inspect_tree(root)
@@ -91,9 +92,22 @@ def record(db, suite, revision, actor, action, manifest, author, draft=None):
 
 def seed_release(db):
     db.execute("select pg_advisory_xact_lock(15314)")
-    if not db.execute("select 1 from active_suite where suite=%s", (DEMO,)).fetchone():
+    for suite in [*MANAGED, "stock"]:
+        if db.execute("select 1 from active_suite where suite=%s", (suite,)).fetchone():
+            continue
         ref = git(REMOTE, "rev-parse", "refs/heads/main")
-        record(db, DEMO, ref, "admin", "activate", resolve(ref, DEMO), "admin")
+        if suite == "stock":
+            with checkout(ref) as tree:
+                if any(
+                    not (tree / path.relative_to("examples")).is_file()
+                    or (tree / path.relative_to("examples")).read_bytes()
+                    != path.read_bytes()
+                    for folder in ("catalog", "resources", "suites")
+                    for path in Path("examples", folder).rglob("*")
+                    if path.is_file()
+                ):
+                    continue
+        record(db, suite, ref, "admin", "activate", resolve(ref, suite), "admin")
 
 
 def active(db, suite):

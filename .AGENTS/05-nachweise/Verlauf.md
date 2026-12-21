@@ -123,3 +123,5 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ## 2026-12-21 · M03 / T10 aktiv
 
 - Voraussetzungen erfüllt. first mit EXEC-004-A01, EXEC-005-A01 bis A05, EXEC-007-A01, EXEC-015-A01, EXEC-016-A01 und A02, repeat mit EXEC-033-A01 und A03 geprüft. Nächster Schritt ist die Entscheidungsfunktion für Start, Warten und endgültige Blockierung. Danach Git-Editor und reale Weitergabe im Lauf. Gesamtbefehl `python3 tools/dev.py check T10`.
+
+- T10 Zwischenstand. Gerichtete Abhängigkeiten, versionierte Scopes, echte Ausgabe der gelesenen Auftragsnummer, Herkunft und Übergabe an die Folgeausführung. Sechs Teilprüfungen in 67,68 Sekunden bestanden. Darunter QS-A und QS-B jeweils in einem eigenen Lauf, fehlendes Pflichtfeld und fehlschlagende Quelle. Beide Fälle blockierten die Folge ohne Runner und ließen die Bestandsprüfung abschließen. Separate PostgreSQL-Probe zu „Verpasst“ mit Rücknahme der Testtransaktion bestanden. Noch ausstehend ist `python3 tools/dev.py check T10`. Geändert sind apps, demo, deploy, examples, packages/rf, tests und tools.

@@ -16,11 +16,14 @@ from robot.api import ExecutionResult
 
 from apps.api.catalog import checkout
 from apps.api.executions import ROOT, event, move, release
-from apps.api.releases import DEMO
+from apps.api.releases import MANAGED
 from apps.api.storage import connect
+
+from .scopes import advance
 
 
 def claim(db):
+    advance(db)
     row = db.execute(
         "select *,deadline<=now() as expired from execution where state='Wartend' order by ready limit 1 for update skip locked"
     ).fetchone()
@@ -37,22 +40,34 @@ def claim(db):
         move(db, key, State.ABORTED, "Rechte entzogen")
         return None
     plan = Plan.model_validate(row["plan"])
-    if plan.entries[0].execution_id != key or row["run_id"] != plan.run_id:
+    entry = next((e for e in plan.entries if e.execution_id == key), None)
+    if not entry or entry.suite_id != row["suite_id"] or row["run_id"] != plan.run_id:
         raise ValueError("Planbezug")
     (ROOT / str(key)).mkdir(mode=0o700, exist_ok=True)
     if plan.inputs:
-        (ROOT / str(key) / "inputs.json").write_text(plan.inputs.model_dump_json())
+        inputs = plan.inputs.model_dump(mode="json")
+        for binding in db.execute(
+            "select target,value from binding where execution_id=%s", (key,)
+        ):
+            inputs["mapping"][binding["target"].lower()] = binding["value"]
+        (ROOT / str(key) / "inputs.json").write_text(json.dumps(inputs))
+        if row["omit_output"]:
+            (ROOT / str(key) / "omit").touch()
     try:
         decision = db.execute(
             "select manifest,revision,suite from decision where seq=%s",
             (row["decision_id"],),
         ).fetchone()
-        if decision["revision"] != plan.commit or decision["suite"] != row["suite_id"]:
+        if (
+            decision["revision"] != (entry.commit or plan.commit)
+            or decision["suite"] != row["suite_id"]
+        ):
             raise ValueError("Falscher Stand")
-        with checkout(plan.commit) as tree:
+        with checkout(entry.commit or plan.commit) as tree:
             target = ROOT / str(key) / "source"
-            if row["suite_id"] == DEMO:
+            if row["suite_id"] in MANAGED:
                 target.mkdir()
+                (target / "suite").write_text(MANAGED[row["suite_id"]])
                 for name, digest in decision["manifest"]["resources"].items():
                     file = tree / "managed" / name
                     if sha256(file.read_bytes()).hexdigest() != digest:
@@ -148,9 +163,10 @@ def native(path):
 
 
 def receive(db, plan, folder):
-    key = plan.entries[0].execution_id
+    entry = next(e for e in plan.entries if str(e.execution_id) == folder.name)
+    key = entry.execution_id
     db.execute("select 1 from execution where execution_id=%s for update", (key,))
-    package = manifest(plan, plan.entries[0], folder, "Robot beendet", "web")
+    package = manifest(plan, entry, folder, "Robot beendet", "web")
     existing = db.execute(
         "select checksum from outcome where execution_id=%s", (key,)
     ).fetchone()
@@ -159,6 +175,21 @@ def receive(db, plan, folder):
             raise ValueError("Widersprüchliches Ergebnis")
     else:
         tests = native(folder / "output.xml")
+        output = folder / "outputs.json"
+        if (
+            entry.suite_id in MANAGED
+            and output.is_file()
+            and not output.is_symlink()
+            and output.stat().st_size <= 1024
+            and all(t["status"] == "PASS" for t in tests)
+        ):
+            for name, value in json.loads(output.read_bytes()).items():
+                if name in ("NUMBER", "CUSTOMER") and re.fullmatch(
+                    "[0-9]{1,8}" if name == "NUMBER" else "K-[0-9]{1,8}", value
+                ):
+                    db.execute(
+                        "insert into published values(%s,%s,%s)", (key, name, value)
+                    )
         db.execute(
             "insert into outcome values(%s,%s,%s,%s)",
             (
@@ -220,7 +251,7 @@ def main():
                     {
                         "execution": str(key),
                         "scenario": row["scenario"],
-                        "profile": "demo" if row["suite_id"] == DEMO else "catalog",
+                        "profile": "demo" if row["suite_id"] in MANAGED else "catalog",
                         "image": sys.argv[1],
                     }
                 ),

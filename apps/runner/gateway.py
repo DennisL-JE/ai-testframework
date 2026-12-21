@@ -100,6 +100,9 @@ def phase(value):
 
 
 async def main():
+    suite = (WORK / "source/suite").read_text()
+    if suite not in ("demo.robot", "read.robot"):
+        raise ValueError("Unbekannte Suite")
     inputs = Inputs.model_validate_json((WORK / "inputs.json").read_bytes())
     os.environ["SITE"] = inputs.site
     app.state.signal = inputs.profiles[0].signal
@@ -169,7 +172,7 @@ async def main():
             "--outputdir",
             "/work",
             *inputs.arguments(),
-            "/work/source/demo.robot",
+            "/work/source/" + suite,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )

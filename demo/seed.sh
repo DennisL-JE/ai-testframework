@@ -29,11 +29,20 @@ if ! git --git-dir=/remote/orders.git cat-file -e HEAD:managed 2>/dev/null; then
 fi
 
 managed_hash=$(git --git-dir=/remote/orders.git show main:managed/demo.robot | sha256sum | cut -d' ' -f1)
+if [ "$managed_hash" = "4c0af344d22908e18627fb959cca17586e80c7eb5263bfe11d1e5bf115291e8c" ] && [ "$(git --git-dir=/remote/orders.git show main:managed/handoff.py | sha256sum | cut -d' ' -f1)" = "bbb93363acb20a529b06ba1a639b4761868e2ef5346a8646ff6f1de05e5ea84b" ]; then
+  upgrade=$(mktemp -d)
+  git clone -q --branch main /remote/orders.git "$upgrade"
+  cp /src/examples/managed/* "$upgrade/managed/"
+  git -C "$upgrade" add managed
+  git -C "$upgrade" -c user.name=Demo -c user.email=demo@localhost commit -qm Scope
+  git -C "$upgrade" push -q origin main
+  rm -rf "$upgrade"
+fi
 if [ "$managed_hash" = "622a078ee71a720450a52cc02a5b18c0919d7c1e702d891fb97f73d144db7a2e" ] || [ "$managed_hash" = "003b8133ae6daa08030fa15371b86b1f5f7986b9ed357c3cf0e4441612093a38" ]; then
   update=$(mktemp -d)
   git clone -q --branch main /remote/orders.git "$update"
-  cp /src/examples/managed/demo.robot "$update/managed/demo.robot"
-  git -C "$update" add managed/demo.robot
+  cp /src/examples/managed/* "$update/managed/"
+  git -C "$update" add managed
   git -C "$update" -c user.name=Demo -c user.email=demo@localhost commit -qm Kundenreferenz
   git -C "$update" push -q origin main
   rm -rf "$update"
@@ -87,5 +96,14 @@ if ! git --git-dir=/remote/orders.git show-ref --verify --quiet refs/heads/setti
   git -C "$settings" -c user.name=Demo -c user.email=demo@localhost commit -qm Umgebungen
   git -C "$settings" push -q /remote/orders.git settings
   rm -rf "$settings"
+fi
+if ! git --git-dir=/remote/orders.git show-ref --verify --quiet refs/heads/scopes; then
+  scopes=$(mktemp -d)
+  git init -q -b scopes "$scopes"
+  cp /src/examples/scopes.json "$scopes/"
+  git -C "$scopes" add scopes.json
+  git -C "$scopes" -c user.name=Demo -c user.email=demo@localhost commit -qm Scopes
+  git -C "$scopes" push -q /remote/orders.git scopes
+  rm -rf "$scopes"
 fi
 chown -R 1000:1000 /remote/orders.git

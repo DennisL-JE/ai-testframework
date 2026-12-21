@@ -1,11 +1,14 @@
 <script setup lang="ts">
 import {ref,onMounted,onUnmounted,computed} from 'vue'
+import Scopes from "./Scopes.vue"
 import {request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
 type Test={status:string,name:string,tags:string[],steps:{name:string,status:string}[]}
 type Choice={environment:string,company:string,organization:string,channel:string,division:string}
 type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:string,customer:string,product:string}
 type Run={
+ siblings:{execution_id:string,suite_id:string,state:string,blocked_by?:string,reason?:string}[],
+ bindings:{target:string,value:string,source_id?:string,field?:string}[],
  variant?:Mapping,settings_revision?:string,
  suite_id:string,apps:string[],revision:string,execution_id:string,run_id:string,session_id:string,scenario:string,actor:string,state:string,
  ready:string,phase:string,reason:string,controller:string,login_deadline:string,manual:boolean,
@@ -171,6 +174,7 @@ function type(e:KeyboardEvent){
     <p v-if="variant">1 Ausführung · {{variant.customer}} · {{variant.product}} · Parameterstand {{revision.slice(0,10)}}</p>
     <p v-else>{{areas.length?'Vertriebsbereich auswählen.':'Keine passende Zuordnung.'}}</p>
   </fieldset>
+  <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
   <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
   <p v-if="message" role="alert">{{message}}</p>
   <p v-if="!runs.length">Es liegen noch keine Testläufe vor.</p>
@@ -180,6 +184,15 @@ function type(e:KeyboardEvent){
       <p>{{selected.suite_id}} · Git {{selected.revision}}</p>
       <p v-if="selected.variant">{{selected.variant.environment}} · {{selected.variant.company}} · {{selected.variant.organization}} / {{selected.variant.channel}} / {{selected.variant.division}} · {{selected.variant.customer}} · {{selected.variant.product}} · {{selected.settings_revision?.slice(0,10)}}</p>
       <p>Ausführung {{selected.execution_id}}</p>
+      <template v-if="selected.siblings?.length>1">
+        <h3>Scope · {{selected.run_id}}</h3>
+        <div class="row">
+          <button v-for="entry in selected.siblings" :key="entry.execution_id" class="secondary" @click="show(entry.execution_id)">
+            {{entry.suite_id}} · {{entry.state}} {{entry.blocked_by?' · Ursache '+selected.siblings.find(e=>e.execution_id===entry.blocked_by)?.suite_id:''}}
+          </button>
+        </div>
+        <p v-for="v in selected.bindings" :key="v.target">{{v.target}} · {{v.value}} · {{v.source_id?'Quelle '+v.source_id+' / '+v.field:'Eigene Testdaten'}}</p>
+      </template>
       <p v-if="selected.session_id">Browsersitzung {{selected.session_id}}</p>
       <p v-if="selected.manual"><b>Manuell beeinflusst</b></p>
       <p v-for="entry in selected.influence" :key="entry.started">{{entry.actor}} · {{format(entry.started)}} – {{entry.ended?format(entry.ended):'jetzt'}}</p>

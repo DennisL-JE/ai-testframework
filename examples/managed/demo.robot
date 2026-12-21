@@ -29,6 +29,7 @@ Nummer prüfen
     Sleep    3s
     ${value}=    Get Text    id=number
     Should Be Equal    ${value}    ${NUMBER}
+    Auftragsnummer Melden    ${value}
     Set Test Variable    ${ACTUAL}    ${value}
 
 Auskunft prüfen
@@ -37,3 +38,4 @@ Auskunft prüfen
     Should Be Equal    ${response.json()}[number]    ${ACTUAL}
     ${customer}=    GET    http://127.0.0.1:8090/salesforce/customers/${CUSTOMER}    expected_status=200
     Should Be Equal    ${customer.json()}[id]    ${response.json()}[customer]
+    Kundenreferenz Melden    ${customer.json()}[id]

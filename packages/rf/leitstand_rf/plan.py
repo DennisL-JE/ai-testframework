@@ -31,6 +31,7 @@ class Selection(Contract):
 
 
 class Entry(Contract):
+    commit: str | None = Field(default=None, pattern="^[0-9a-f]{40}$")
     execution_id: UUID = Field(default_factory=uuid4)
     suite_id: str
     variant_id: str = "standard"
@@ -118,7 +119,7 @@ def manifest(
         )
     return Manifest(
         run_id=plan.run_id,
-        commit=plan.commit,
+        commit=entry.commit or plan.commit,
         execution_id=entry.execution_id,
         suite_id=entry.suite_id,
         variant_id=entry.variant_id,
