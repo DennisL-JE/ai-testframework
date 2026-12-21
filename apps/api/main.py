@@ -1,9 +1,14 @@
+import logging
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from .identity import router, seed
+from .security import SafeLog
 from .storage import connect, migrate, settings
 
 
@@ -12,6 +17,10 @@ async def lifespan(app: FastAPI):
     app.state.config = settings()
     with connect() as db:
         migrate(db)
+        seed(db)
+    for logger in (logging.getLogger(), logging.getLogger("uvicorn")):
+        for handler in logger.handlers:
+            handler.addFilter(SafeLog())
     yield
 
 
@@ -51,6 +60,31 @@ def health() -> Health:
     return Health(
         title=cfg.title, version=app.version, timezone=cfg.timezone, ready=True
     )
+
+
+app.include_router(router)
+
+
+@app.middleware("http")
+async def protect(request: Request, call_next):
+    if (
+        request.method in {"PUT", "POST", "DELETE", "PATCH"}
+        and request.url.path != "/api/v1/health"
+        and request.headers.get("x-portal") != "1"
+    ):
+        return JSONResponse({"detail": "Ungültige Herkunft"}, 403)
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'self'; object-src 'none'; frame-ancestors 'none'"
+    )
+    return response
+
+
+@app.exception_handler(RequestValidationError)
+async def invalid(request, exc):
+    return JSONResponse({"detail": "Ungültige Eingabe"}, 422)
 
 
 app.mount("/", StaticFiles(directory="apps/web/dist", html=True, check_dir=False))

@@ -1,0 +1,54 @@
+<script setup lang="ts">
+import {onMounted,ref} from 'vue'
+import {request,type User} from './client'
+import Accounts from './Accounts.vue'
+const user=ref<User>()
+const name=ref('')
+const password=ref('')
+const error=ref('')
+const admin=ref(false)
+const busy=ref(true)
+window.addEventListener('signed-out',()=>{user.value=undefined;admin.value=false})
+onMounted(async()=>{
+  try {user.value=await request<User>('session')}
+  catch {user.value=undefined}
+  finally {busy.value=false}
+})
+async function login(){
+  error.value=''
+  busy.value=true
+  try {user.value=await request<User>('session','POST',{name:name.value,password:password.value})}
+  catch(e){error.value=(e as Error).message}
+  finally{busy.value=false;password.value=''}
+}
+async function logout(){
+  try{await request('session','DELETE');user.value=undefined;admin.value=false}
+  catch(e){error.value=(e as Error).message}
+}
+</script>
+<template>
+<section v-if="!user" class="login">
+  <div class="intro">
+    <small>ROBOT FRAMEWORK</small>
+    <h1>Testumgebung</h1>
+    <p>Lokale Simulation für die Auftragsprüfung</p>
+    <div class="flow" aria-hidden="true"><i>01</i><hr><i>02</i><hr><i>✓</i></div>
+  </div>
+  <form @submit.prevent="login">
+    <h2>Anmelden</h2>
+    <label>Benutzername<input v-model="name" required autocomplete="username"></label>
+    <label>Passwort<input v-model="password" required type="password" autocomplete="current-password"></label>
+    <strong v-if="error" role="alert">{{error}}</strong>
+    <button :disabled="busy">{{busy?'Bitte warten …':'Anmelden'}}</button>
+  </form>
+</section>
+<template v-else>
+  <nav class="row">
+    <b>{{user.name}} · {{user.role}}</b>
+    <button v-if="user.role==='Admin'" @click="admin=!admin">{{admin?'Zur Übersicht':'Benutzer verwalten'}}</button>
+    <button class="secondary" @click="logout">Abmelden</button>
+  </nav>
+  <Accounts v-if="admin" :actor="user"/>
+  <section v-else><h1>Testläufe</h1><p>Es liegen noch keine Testläufe vor.</p></section>
+</template>
+</template>

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Portal from './Portal.vue'
 import {onMounted, ref} from 'vue'
 import type {components} from './api'
 const health = ref<components['schemas']['Health']>()
@@ -22,7 +23,7 @@ onMounted(check)
     <button v-if="failed" @click="check">Erneut versuchen</button>
   </section>
   <template v-else>
-    <section><h1>Plattform bereit</h1><p>Es liegen noch keine Testläufe vor.</p></section>
+    <Portal/>
     <footer>Version {{health.version}} · {{health.timezone}} <span>● Betriebsbereit</span></footer>
   </template>
 </main>

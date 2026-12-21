@@ -77,7 +77,7 @@ services:
       db: {condition: service_healthy}
       seed: {condition: service_completed_successfully}
     volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote:ro"]
-    secrets: [db]
+    secrets: [db, admin, sap, team]
     healthcheck:
       test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health')"]
       interval: 3s
@@ -93,10 +93,13 @@ services:
     profiles: [check]
     image: aitf-app:1
     networks: [default, simulation, reports]
-    secrets: [db]
+    secrets: [db, admin, sap, team]
     volumes: ["git:/remote:ro"]
     shm_size: 1gb
 secrets:
+  admin: {file: "${VAULT}/admin"}
+  sap: {file: "${VAULT}/sap"}
+  team: {file: "${VAULT}/team"}
   db: {file: "${VAULT}/db"}
   encryption: {file: "${VAULT}/encryption"}
   session: {file: "${VAULT}/session"}

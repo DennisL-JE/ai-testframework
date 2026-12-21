@@ -14,7 +14,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = Path.home() / ".aitf"
 IMAGES = {"tools": "Dockerfile", "web": "Webfile", "app": "Appfile"}
-TASKS = ["T01"]
+TASKS = ["T01", "T02"]
 DEMOS: list[str] = []
 
 
@@ -106,7 +106,7 @@ class Project:
         )
 
     def start(self):
-        for key in ["db", "mb", "encryption", "session"]:
+        for key in ["db", "mb", "encryption", "session", "admin", "sap", "team"]:
             path = self.vault / key
             if not path.exists():
                 with os.fdopen(

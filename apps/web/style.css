@@ -14,3 +14,28 @@ input,button,select{font:inherit;padding:10px 14px;border:1px solid #a7bac8;bord
 button{cursor:pointer;background:#08675b;color:white;border-color:transparent;font-weight:600}
 button:hover{background:#004d43}
 button:disabled{opacity:.55;cursor:wait}
+.login{display:grid;grid-template-columns:1fr 1fr;overflow:hidden;padding:0;margin-top:10vh}
+.intro,.login form{padding:clamp(24px,5vw,68px)}
+.intro{background:#183e59;color:#ecf7ff;display:flex;flex-direction:column;justify-content:center}
+.intro small{letter-spacing:2px;color:#6be7c5;font-weight:bold}
+.intro h1{margin:14px 0 0;font-size:clamp(24px,3vw,38px)}
+.intro p{margin:6px 0 32px;color:#c8dce7}
+.flow{display:flex;align-items:center}
+.flow i{border:1px solid #73a2b3;border-radius:50%;font:16px monospace;padding:13px}
+.flow i:last-child{background:#60e4ba;color:#16354a}
+hr{flex:1;border:1px solid #73a2b3}
+form{display:grid;gap:18px;max-width:540px;margin:0 auto 26px}
+.login form{width:100%;margin:0}
+label,legend{font-weight:600;font-size:15px}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:6px;font-size:16px;font-weight:400}
+fieldset{border:1px solid #cad8e0;border-radius:8px}
+fieldset label{margin-right:16px}
+h2{margin:0}
+[role=alert]{color:#a42530}
+.secondary{background:white;color:#195a66;border-color:#a7bac8}
+.secondary:hover{background:#edf6f6}
+.account{padding:12px 0;border-top:1px solid #dde5ec}
+.account b,.account span{flex:1}
+nav{margin-top:32px}
+nav b{margin-right:auto}
+@media(max-width:720px){.login{grid-template-columns:1fr;margin-top:26px}.flow{display:none}.intro p{margin-bottom:0}.account span{min-width:100px}}

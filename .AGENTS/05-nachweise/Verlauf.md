@@ -38,3 +38,10 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### [T01 bestanden](T01.md)
 
 - Installation und zwei Prüfungen lokal grün, keine Wiederholungszeile fällig. M01 noch offen. Nächster Schritt T02 gemäß Plan, ACCESS-001-A01, ACCESS-001-A02 und ACCESS-009-A01, repeat leer. Kommando nach Umsetzung `python3 tools/dev.py check T02`.
+
+## 2026-12-21 · M01 / T02
+
+- T01-Snapshot af8dd68. T02 aktiv. Migration 002, Authentifizierung mit Argon2id, sitzungsbezogene Rechte aus PostgreSQL und Kontenverwaltung über Vue. Lokale Geheimnisse außerhalb von Git, RF Secret und Sperre für Bilddaten am Export. Entra-Migrationsweg im README. Echte Identitätsanbindung und KI-Ausgang noch nicht Gegenstand der lokalen Prüfung.
+- Aufbaufehler beim generischen 204-Rückgabewert korrigiert. Browser zeigt Anmeldeformular und Version. Wiederaufnahme mit `python3 tools/dev.py check T02` und Kontrolle aller drei Erstprüfungen.
+
+- [T02 bestanden](T02.md). check T02 Exit 0. Nächster Schritt T03, neun Erstprüfungen, repeat leer.
