@@ -1,0 +1,5 @@
+[
+  {"events":["Wartend","Laufend","Laufend","Abgeschlossen"],"calls":1},
+  {"events":["Wartend","Blockiert"],"calls":0},
+  {"events":["Verpasst"],"calls":0}
+]

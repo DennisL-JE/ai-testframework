@@ -30,3 +30,19 @@ Die Demo legt bei der ersten Einrichtung drei zufällige Kennwörter an. Benutze
 Die Demo läuft nur auf Loopback. Sitzungen enden nach acht Stunden, Abmeldung oder Sperrung. Die API prüft pro Anfrage die aktuellen Rollen und Anwendungen. Änderungen benötigen X-Portal mit Wert 1, die Sitzung verwendet ein HttpOnly-Cookie mit SameSite Strict. Der Browser erhält keine Dienstschlüssel. Für einen späteren Netzbetrieb sind TLS und Secure-Cookies erforderlich. Der lokale Dateispeicher ist ein Entwicklungsadapter. In der Produktion ist ein dedizierter Geheimnisdienst über Vault.resolve einzubinden. Die Ausgabegrenze blockiert Binärdaten und maskiert bekannte Referenzen. Es gibt noch keinen realen KI-Ausgang.
 
 Für Entra einen zweiten Identity-Adapter mit OIDC-Anmeldung und serverseitigem Callback einführen. Vor Umstellung jedes lokale Konto administrativ einem eindeutigen Mandanten und Objekt zuordnen, keine automatische Zuordnung nach E-Mail. Nach Prüfung von Aussteller, Zielgruppe, Signatur, Ablauf, State und Nonce nur aktive Zuordnungen zulassen. Rollen und Apps bleiben im Portal. Beim Wechsel Sitzungen widerrufen und den Passwortpfad ausschalten. Rückweg über explizite Konfigurationsänderung und erneute lokale Anmeldung. Kein automatischer Rückfall bei Providerfehlern.
+
+## Native Tests ohne Portal
+
+Der Git-Remote orders.git enthält die Dateien aus examples. Die Erstinstallation übernimmt sie vollständig. Eine ältere, unveränderte T01-Installation erhält die fehlenden Ressourcen als Folgecommit. Lokale Änderungen bleiben erhalten. Zum Ausprobieren nach setup mit laufenden Simulatoren im Projektstamm
+
+```sh
+docker run --rm --network aitf-m01_simulation -v "$PWD/examples:/tests:ro" --user 1000 aitf-app:1 robot --outputdir /tmp --test "Auftrag prüfen" /tests/suites
+```
+
+Die Quelle ist schreibgeschützt. Ohne eigene Ausgabeablage entfallen die Dateien mit dem Container. Für reproduzierbare Berichte einen für UID 1000 beschreibbaren Ordner nach /out einbinden und --outputdir /out wählen. Über --variable SCENARIO:missing fehlt die Auftragsnummer absichtlich. Mit --suite Vertrieb laufen beide Auftragstests. Mit --include regressionANDapi --exclude kunden bleibt die Buchungskreisprüfung. Der Kundenadapter in resources/kunden.resource verwendet QS-B.
+
+Das Paket packages/rf wird beim Build offline installiert. leitstand_rf.plan übersetzt Auswahlen in native Argumente. Die Modelle in contracts legen das Transportformat fest. Zusätzlich erzwingt Plan die Eindeutigkeit von Ausführungs-ID und Kombination. Vor Prozessstart als JSON persistieren. Der Zustandsvertrag in leitstand_rf.state dient der Wiedergabe gespeicherter Folgen. Eine persistente Sperre zwischen Prozessen folgt mit dem Worker. Die Quelle wird über die RF Suite API ohne Importausführung gelesen. Die JSON-Datei ordnet den Tests ihre Schritte und Sollwerte zu.
+
+### Übergabe an das Reporting
+
+Originale output.xml, log.html und report.html bleiben einzeln erhalten. Rebot kombiniert mehrere Ausgaben ohne Überschreiben der Einzelresultate. Nur die RF Result API bestimmt nativen Status, Tags und Zeiten. Das Manifest ergänzt Commit, Herkunft, Prüfsummen und Kennungen für das Zuordnen und Deduplizieren. Der spätere Import projiziert je Ausführung, Test-ID, Schritt-ID und Folge den nativen Status und die Dauer in bereinigte PostgreSQL-Sichten. Metabase erhält ausschließlich Leserechte an diesen Sichten. Rohdateien, Meldungen, Zugangsdaten und Freitext bleiben ausgeschlossen. Der Übergabevertrag ist noch keine angeschlossene Reporting-Datenquelle.

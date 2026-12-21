@@ -45,3 +45,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - Aufbaufehler beim generischen 204-Rückgabewert korrigiert. Browser zeigt Anmeldeformular und Version. Wiederaufnahme mit `python3 tools/dev.py check T02` und Kontrolle aller drei Erstprüfungen.
 
 - [T02 bestanden](T02.md). check T02 Exit 0. Nächster Schritt T03, neun Erstprüfungen, repeat leer.
+
+## 2026-12-21 · M01 / [T03 bestanden](T03.md)
+
+- T02-Snapshot 529a0b7. Neun Erstprüfungen, repeat leer. check T03 Exit 0. Native Auswahl und Ergebnis-API, installierbares Paket, Git-Referenz und versionierte JSON-Verträge. Browser erhält explizit den Chromium-Pfad des fixierten Werkzeugimages. Kein Browserdownload zur Laufzeit.
+- Weiter T04. Erstprüfungen EXEC-032-A01 bis A05, A08, A09, A12, A13, CREATE-011-A02, REPORT-006-A01, REPORT-008-A01, REPORT-011-A01 und A03. Wiederholung EXEC-033-A01. Echter M365-Spike ohne Zieladresse und Testkonto offen. Kein externer Schreibzugriff.

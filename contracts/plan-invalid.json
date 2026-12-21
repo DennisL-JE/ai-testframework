@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "run_id": "d4c7fefe-ec27-4ca6-83fc-9aa0b13b1e06",
+  "commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "entries": [
+    {
+      "execution_id": "b637049b-6018-477f-aa67-3a8a4e1d6b03",
+      "suite_id": "sales-orders",
+      "variant_id": "standard",
+      "selection": {
+        "test": [],
+        "suite": [],
+        "include": [],
+        "exclude": []
+      }
+    },
+    {
+      "execution_id": "b637049b-6018-477f-aa67-3a8a4e1d6b03",
+      "suite_id": "sales-orders",
+      "variant_id": "standard",
+      "selection": {
+        "test": [],
+        "suite": [],
+        "include": [],
+        "exclude": []
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = Path.home() / ".aitf"
 IMAGES = {"tools": "Dockerfile", "web": "Webfile", "app": "Appfile"}
-TASKS = ["T01", "T02"]
+TASKS = ["T01", "T02", "T03"]
 DEMOS: list[str] = []
 
 

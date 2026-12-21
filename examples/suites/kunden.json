@@ -1,0 +1,1 @@
+{"suiteId":"customers","tests":[{"testId":"customer-01","steps":[{"id":"S01","keyword":"Kundenreferenz prüfen","expect":"REST.Kunde gleich K-8123","exclusive":[]}]}]}

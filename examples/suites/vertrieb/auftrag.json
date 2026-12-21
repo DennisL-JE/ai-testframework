@@ -1,0 +1,4 @@
+{"suiteId":"sales-orders","tests":[
+ {"testId":"order-01","steps":[{"id":"S01","keyword":"Auftrag lesen","expect":"UI.Auftragsnummer gleich NUMBER","exclusive":[]},{"id":"S02","keyword":"Auftrag bestätigen","expect":"REST.Nummer gleich S01.Auftragsnummer","exclusive":[]}]},
+ {"testId":"company-01","steps":[{"id":"S03","keyword":"Bestand prüfen","expect":"REST.Buchungskreis gleich 1000","exclusive":[]}]}
+]}

@@ -1,0 +1,123 @@
+{
+  "$defs": {
+    "Artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "enum": [
+            "output.xml",
+            "log.html",
+            "report.html"
+          ],
+          "title": "Path",
+          "type": "string"
+        },
+        "size": {
+          "exclusiveMinimum": 0,
+          "title": "Size",
+          "type": "integer"
+        },
+        "digest": {
+          "minLength": 1,
+          "pattern": "^[0-9a-f]{64}$",
+          "title": "Digest",
+          "type": "string"
+        },
+        "data_class": {
+          "const": "Rohdaten",
+          "default": "Rohdaten",
+          "title": "Data Class",
+          "type": "string"
+        },
+        "expires": {
+          "format": "date-time",
+          "title": "Expires",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "size",
+        "digest",
+        "expires"
+      ],
+      "title": "Artifact",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "run_id": {
+      "format": "uuid",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "execution_id": {
+      "format": "uuid",
+      "title": "Execution Id",
+      "type": "string"
+    },
+    "suite_id": {
+      "minLength": 1,
+      "title": "Suite Id",
+      "type": "string"
+    },
+    "variant_id": {
+      "minLength": 1,
+      "title": "Variant Id",
+      "type": "string"
+    },
+    "pool": {
+      "enum": [
+        "web",
+        "cli",
+        "probe"
+      ],
+      "title": "Pool",
+      "type": "string"
+    },
+    "rf_version": {
+      "minLength": 1,
+      "title": "Rf Version",
+      "type": "string"
+    },
+    "commit": {
+      "minLength": 1,
+      "pattern": "^[0-9a-f]{40}$",
+      "title": "Commit",
+      "type": "string"
+    },
+    "artifacts": {
+      "items": {
+        "$ref": "#/$defs/Artifact"
+      },
+      "minItems": 1,
+      "title": "Artifacts",
+      "type": "array"
+    },
+    "reason": {
+      "minLength": 1,
+      "title": "Reason",
+      "type": "string"
+    }
+  },
+  "required": [
+    "run_id",
+    "execution_id",
+    "suite_id",
+    "variant_id",
+    "pool",
+    "rf_version",
+    "commit",
+    "artifacts",
+    "reason"
+  ],
+  "title": "Manifest",
+  "type": "object"
+}
