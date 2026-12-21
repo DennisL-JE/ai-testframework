@@ -7,19 +7,12 @@ import sys
 from uuid import UUID
 
 
-def command(project, image, job):
+def sandbox(project, image, key):
     if not re.fullmatch(
         r"aitf-(m0[1-8]|check-[a-f0-9]{8})", project
     ) or not re.fullmatch(r"sha256:[a-f0-9]{64}", image):
         raise ValueError("Unbekanntes Profil")
-    key = str(UUID(job["execution"]))
-    if job != {
-        "execution": key,
-        "profile": "demo",
-        "scenario": job["scenario"],
-        "image": image,
-    } or job["scenario"] not in ("normal", "mfa", "missing"):
-        raise ValueError("Auftrag abgewiesen")
+    key = str(UUID(key))
     return [
         "docker",
         "run",
@@ -48,6 +41,33 @@ def command(project, image, job):
         "512m",
         "--log-driver",
         "none",
+    ]
+
+
+def validation_command(project, image, job):
+    key = str(UUID(job["validation"]))
+    if job != {"validation": key, "profile": "validation", "image": image}:
+        raise ValueError("Prüfung abgewiesen")
+    return sandbox(project, image, key) + [
+        "--mount",
+        f"type=volume,src={project}_jobs,dst=/input,volume-subpath={key},readonly",
+        image,
+        "python",
+        "-m",
+        "apps.runner.validate",
+    ]
+
+
+def command(project, image, job):
+    key = str(UUID(job["execution"]))
+    if job != {
+        "execution": key,
+        "profile": "demo",
+        "scenario": job["scenario"],
+        "image": image,
+    } or job["scenario"] not in ("normal", "mfa", "missing"):
+        raise ValueError("Auftrag abgewiesen")
+    return sandbox(project, image, key) + [
         "--mount",
         f"type=volume,src={project}_jobs,dst=/work,volume-subpath={key}",
         "-e",
@@ -63,17 +83,42 @@ def command(project, image, job):
     ]
 
 
-def main(project, worker, image):
+def main(project, worker, image, mode):
+    module = {"regular": "apps.worker.queue", "validation": "apps.worker.validation"}[
+        mode
+    ]
     if not re.fullmatch("[a-f0-9]{64}", worker):
         raise ValueError("Worker unbekannt")
     with subprocess.Popen(
-        ["docker", "exec", "-i", worker, "python", "-m", "apps.worker.queue", image],
+        ["docker", "exec", "-i", worker, "python", "-m", module, image],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
         text=True,
     ) as channel:
         assert channel.stdout and channel.stdin
         for raw in channel.stdout:
+            if mode == "validation":
+                args = validation_command(project, image, json.loads(raw))
+                try:
+                    proc = subprocess.run(
+                        args,
+                        stdin=subprocess.DEVNULL,
+                        timeout=75,
+                        capture_output=True,
+                        check=False,
+                        text=True,
+                    )
+                    verdict = proc.stdout.strip()
+                    if verdict not in {"dryrun", "policy", "lint", "passed"} or (
+                        proc.returncode == 0
+                    ) != (verdict == "passed"):
+                        verdict = "error"
+                except subprocess.TimeoutExpired:
+                    subprocess.run(["docker", "stop", "-t", "2", args[5]], check=False)
+                    verdict = "error"
+                channel.stdin.write(verdict + "\n")
+                channel.stdin.flush()
+                continue
             args = command(project, image, json.loads(raw))
             with subprocess.Popen(
                 args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL

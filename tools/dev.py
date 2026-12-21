@@ -14,7 +14,7 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = Path.home() / ".aitf"
 IMAGES = {"tools": "Dockerfile", "web": "Webfile", "app": "Appfile"}
-TASKS = ["T01", "T02", "T03", "T04", "T05"]
+TASKS = ["T01", "T02", "T03", "T04", "T05", "T06"]
 DEMOS: list[str] = ["M01"]
 
 
@@ -128,19 +128,21 @@ class Project:
         worker = self.compose("ps", "-q", "worker", capture=True)
         image = run("docker", "inspect", worker, "--format", "{{.Image}}", capture=True)
         with (self.vault / "starter.log").open("a") as log:
-            subprocess.Popen(
-                [
-                    sys.executable,
-                    str(ROOT / "tools/starter.py"),
-                    self.name,
-                    worker,
-                    image,
-                ],
-                stdin=subprocess.DEVNULL,
-                stdout=log,
-                stderr=log,
-                start_new_session=True,
-            )
+            for mode in ("regular", "validation"):
+                subprocess.Popen(
+                    [
+                        sys.executable,
+                        str(ROOT / "tools/starter.py"),
+                        self.name,
+                        worker,
+                        image,
+                        mode,
+                    ],
+                    stdin=subprocess.DEVNULL,
+                    stdout=log,
+                    stderr=log,
+                    start_new_session=True,
+                )
         url = f"http://127.0.0.1:{self.port}"
         with urlopen(url + "/api/v1/health", timeout=5) as r:
             assert json.load(r)["ready"]
@@ -152,6 +154,56 @@ class Project:
             self.name,
             flush=True,
         )
+
+
+def validate(tag):
+    from uuid import uuid4
+
+    from starter import sandbox
+
+    image = run("docker", "image", "inspect", tag, "--format", "{{.Id}}", capture=True)
+    args = sandbox("aitf-check-" + secrets.token_hex(4), image, str(uuid4()))
+    for folder in ["catalog", "resources", "suites"]:
+        src = ROOT / "examples" / folder
+        if src.is_symlink():
+            raise RuntimeError("Symbolische Quelle abgewiesen")
+        args += ["--mount", f"type=bind,src={src},dst=/input/{folder},readonly"]
+    run(*args, image, "python", "-m", "apps.runner.validate")
+
+
+def probe_network(project):
+    from uuid import uuid4
+
+    from starter import sandbox
+
+    image = run(
+        "docker",
+        "image",
+        "inspect",
+        project + ":runner",
+        "--format",
+        "{{.Id}}",
+        capture=True,
+    )
+    args = sandbox(project, image, str(uuid4()))
+    args[args.index("none")] = project + "_simulation"
+    run(
+        *args,
+        image,
+        "python",
+        "-c",
+        """import os, socket, urllib.request
+assert os.getuid()==1000 and not os.path.exists('/run/secrets/db') and not os.path.exists('/var/run/docker.sock')
+assert urllib.request.urlopen('http://qs-a:8000/orders/4711',timeout=3).status==200
+for name in ('db','api','production.invalid'):
+    try:
+        socket.getaddrinfo(name,8000)
+    except socket.gaierror:
+        continue
+    raise AssertionError(name)
+print('CREATE-013-A01 QS-A erreichbar, keine Portal- oder Produktivverbindung')
+""",
+    )
 
 
 def check(task):
@@ -172,6 +224,9 @@ def check(task):
                 capture=True,
             )
 
+        if task >= "T06":
+            validate(project.name + ":runner")
+            probe_network(project.name)
         before = identity()
         project.compose("stop", "worker", "api", "db")
         project.start()
@@ -217,6 +272,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("doctor")
     commands.add_parser("setup")
+    commands.add_parser("validate")
     for name in ["demo", "stop", "verify", "check"]:
         commands.add_parser(name).add_argument(
             "target",
@@ -244,7 +300,9 @@ def main():
     if action == "demo" and target not in DEMOS:
         sys.exit("Vorführung noch nicht verfügbar")
     build()
-    if action == "check":
+    if action == "validate":
+        validate("aitf-app:1")
+    elif action == "check":
         check(target)
     elif action == "verify":
         for demo in DEMOS:

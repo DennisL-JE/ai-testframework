@@ -1,0 +1,7 @@
+{
+  "catalog/libraries.json": "51039f0544e3a4060f683640a2aa39671ed4ef3704d6a0683c74e31f8c86c679",
+  "resources/auftrag.resource": "f33e8d4d0ca529f0c775fced07a0fe64c848e193196b6bcce0f56c7fd6e8c0aa",
+  "resources/basis.resource": "dd51b3a68e0d43d6bf4284dd8699772301b518e97211ac0c7d6cc99936395288",
+  "resources/kunden.resource": "61cb5df6a8f470cb8655654aae3ced8f902a8cffc7c190726051cc58b0f790b5",
+  "resources/v2/auftrag.resource": "61031d7b762d8b574813b4681c0ab65876513647100f6f43b1168e4ecd8b31cf"
+}

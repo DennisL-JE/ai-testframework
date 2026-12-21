@@ -21,12 +21,12 @@
       "reason": ""
     },
     "T05": {
-      "status": "aktiv",
-      "evidence": "",
+      "status": "mvp_ok",
+      "evidence": ".AGENTS/05-nachweise/T05.md",
       "reason": ""
     },
     "T06": {
-      "status": "offen",
+      "status": "aktiv",
       "evidence": "",
       "reason": ""
     },

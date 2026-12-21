@@ -11,3 +11,4 @@ ruff
 mypy
 pytest
 jsonschema
+robotframework-robocop==9.5.1

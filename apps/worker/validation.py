@@ -1,0 +1,64 @@
+import json
+import shutil
+import sys
+import time
+
+from apps.api.catalog import checkout
+from apps.api.executions import ROOT
+from apps.api.storage import connect
+
+
+def main():
+    with connect() as db:
+        db.autocommit = True
+        if not db.execute("select pg_try_advisory_lock(15317) as acquired").fetchone()[
+            "acquired"
+        ]:
+            return
+        db.execute(
+            "update validation set status='error',finished=now() where status='running'"
+        )
+        while True:
+            row = db.execute(
+                "update validation set status='running' where validation_id=(select validation_id from validation where status='queued' order by requested limit 1 for update skip locked) returning *"
+            ).fetchone()
+            if not row:
+                time.sleep(0.3)
+                continue
+            key = str(row["validation_id"])
+            folder = ROOT / key
+            status = "error"
+            try:
+                with checkout(row["revision"]) as source:
+                    folder.mkdir(mode=0o700)
+                    for directory in ("suites", "resources", "catalog"):
+                        shutil.copytree(
+                            source / directory, folder / directory, symlinks=True
+                        )
+                print(
+                    json.dumps(
+                        {
+                            "validation": key,
+                            "profile": "validation",
+                            "image": sys.argv[1],
+                        }
+                    ),
+                    flush=True,
+                )
+                response = sys.stdin.readline().strip()
+                if not response:
+                    return
+                if response in {"passed", "policy", "lint", "dryrun"}:
+                    status = response
+            except Exception:  # noqa: BLE001 - Auftrag als Fehler abschließen
+                status = "error"
+            finally:
+                db.execute(
+                    "update validation set status=%s,finished=now() where validation_id=%s",
+                    (status, key),
+                )
+                shutil.rmtree(folder, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()

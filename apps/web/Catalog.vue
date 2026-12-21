@@ -34,13 +34,28 @@ async function save(operation:string,value:string,target=''){
   finally{pending.value=false}
 }
 function value(e:Event){return (e.target as HTMLSelectElement).value}
+async function validate(){
+  pending.value=true
+  const messages:Record<string,string>={policy:'Import oder Aufruf nicht erlaubt',dryrun:'Robot meldet einen Fehler im Dry-Run',lint:'Robocop hat Fehler gefunden',passed:'Entwurfsprüfung bestanden',error:'Prüfung technisch abgebrochen'}
+  try{
+    const {validation_id}=await request<{validation_id:string}>('validations','POST',{revision:catalog.value?.commit})
+    notice.value='Prüfung läuft'
+    for(let i=0;i<160;i++){
+      const {status}=await request<{status:string}>('validations/'+validation_id)
+      if(messages[status]){notice.value=messages[status]+' · '+validation_id;return}
+      await new Promise(resolve=>setTimeout(resolve,600))
+    }
+    notice.value='Prüfung weiterhin ausstehend · '+validation_id
+  }catch(e){notice.value=(e as Error).message}
+  finally{pending.value=false}
+}
 onMounted(()=>load())
 </script>
 <template>
 <section>
-  <div class="row"><h1>Testkatalog</h1><button class="secondary" @click="load()">Neu laden</button></div>
+  <div class="row"><h1>Testkatalog</h1><button v-if="admin&&catalog" :disabled="pending" @click="validate">Entwurf prüfen</button><button class="secondary" @click="load()">Neu laden</button></div>
   <p>Entwürfe im lokalen Git-Repository · Änderungen erfordern vor der Ausführung eine Aktivierung.</p>
-  <p role="status">{{pending?'Lädt …':notice}}</p>
+  <p role="status">{{pending?'Bitte warten …':notice}}</p>
   <template v-if="catalog">
     <div class="row">
       <label>Version<select aria-label="Version" :value="catalog.commit" @change="load(value($event))"><option v-for="(sha,i) in catalog.history" :key="sha" :value="sha">{{i===0?'Aktuell · ':''}}{{sha.slice(0,10)}}</option></select></label>

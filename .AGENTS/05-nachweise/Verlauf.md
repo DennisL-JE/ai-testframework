@@ -73,3 +73,9 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Separater Snapshot 2f2fe1c. verify M01 Exit 0 mit 25 bestandenen Tests. demo M01 Exit 0, Health auf Port 8080 bereit. Sichtprüfung offen. Das Prüfprojekt wurde getrennt entfernt.
 - T05 erste Teilprobe erkannte eine doppelte Keyword-Definition in v2 und mehrdeutige Beschriftungen. Gemeinsame Implementierung in basis.resource extrahiert, Versionen separat gebunden und eindeutige Formularrollen gewählt. Neue Komplettprüfung ausstehend.
+
+- [T05 bestanden](T05.md). Prüfung des Stands 4eb2f9c einschließlich aller Vorgänger mit Exit 0. Katalog als eigener Git-Zweig ohne Laufzeitaktivierung. Nur strukturierte freigegebene Parameterwerte im Versionsverlauf.
+
+## 2026-12-21 · M02 / T06 aktiv
+
+- Geprüft wurden die Listen first (CREATE-009-A01, A02, CREATE-011-A01, CREATE-012-A01, CREATE-013-A01) und repeat (leer). Zweiter, unabhängiger Auftragskanal für Dry-Runs, statische Positivliste und versionierte Ressourcenprüfsummen. Robocop 9.5.1 mit uv im Container fixiert. CLI-Vorprobe mit python3 tools/dev.py validate ergab passed. Aktueller Befehl `python3 tools/dev.py check T06`. Änderungen in apps, deploy, tests, tools, requirements und zugehörigen Nachweisen.

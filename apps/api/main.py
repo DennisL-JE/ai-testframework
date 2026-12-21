@@ -12,6 +12,7 @@ from .executions import router as run_router
 from .identity import router, seed
 from .security import SafeLog
 from .storage import connect, migrate, settings
+from .validation import router as validation_router
 
 
 @asynccontextmanager
@@ -67,6 +68,7 @@ def health() -> Health:
 app.include_router(router)
 app.include_router(run_router)
 app.include_router(catalog_router)
+app.include_router(validation_router)
 
 
 @app.middleware("http")
