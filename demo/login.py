@@ -28,7 +28,7 @@ def home():
         + """<h1 id="account">Testkonto QS-A</h1>
     <button id="open" onclick="location.href='/detail'">Auftrag öffnen</button>
     <label>Notiz <input autocomplete="off"></label>
-    <button style="position:absolute;left:50px;top:380px" onclick="window.open('/detail','_blank')">In neuem Tab öffnen</button>"""
+    <button style="position:absolute;left:50px;top:380px" onclick="window.open('/home','_blank')">In neuem Tab öffnen</button>"""
     )
 
 

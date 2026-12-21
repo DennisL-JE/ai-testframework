@@ -7,7 +7,7 @@ x-pg: &pg
     timeout: 3s
     retries: 25
 x-target: &target
-  image: aitf-app:1
+  image: ${COMPOSE_PROJECT_NAME}:runner
   restart: unless-stopped
   command: uvicorn demo.target:app --host 0.0.0.0 --no-access-log
   networks: [simulation]
@@ -52,14 +52,16 @@ services:
       timeout: 5s
       retries: 35
   seed:
-    image: aitf-app:1
+    image: ${COMPOSE_PROJECT_NAME}:runner
     user: "0"
     command: sh demo/seed.sh
     volumes: [git:/remote,jobs:/jobs]
     network_mode: none
   worker:
-    image: aitf-app:1
+    image: ${COMPOSE_PROJECT_NAME}:runner
     command: sleep infinity
+    init: true
+    stop_grace_period: 1s
     restart: unless-stopped
     depends_on:
       api: {condition: service_healthy}
@@ -78,7 +80,7 @@ services:
       interval: 3s
       retries: 10
   api:
-    image: aitf-app:1
+    image: ${COMPOSE_PROJECT_NAME}:runner
     command: uvicorn apps.api.main:app --host 0.0.0.0 --no-access-log
     restart: unless-stopped
     depends_on:
@@ -99,7 +101,7 @@ services:
     environment: {SITE: QS-B}
   tests:
     profiles: [check]
-    image: aitf-app:1
+    image: ${COMPOSE_PROJECT_NAME}:runner
     networks: [default, simulation, reports]
     secrets: [db, admin, sap, team]
     volumes: ["git:/remote:ro","jobs:/jobs:ro"]

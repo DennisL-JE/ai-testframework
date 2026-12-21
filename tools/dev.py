@@ -89,6 +89,7 @@ class Project:
         self.vault = VAULT / self.name
         self.vault.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.port = 8080
+        self.pinned = False
 
     def compose(self, *args, **kwargs):
         return run(
@@ -120,7 +121,9 @@ class Project:
             )
         else:
             self.port = free_port()
-        run("docker", "tag", "aitf-app:1", self.name + ":runner")
+        if not self.pinned:
+            run("docker", "tag", "aitf-app:1", self.name + ":runner")
+            self.pinned = True
         self.compose("up", "-d", "--wait", "--wait-timeout", "240")
         worker = self.compose("ps", "-q", "worker", capture=True)
         image = run("docker", "inspect", worker, "--format", "{{.Image}}", capture=True)
