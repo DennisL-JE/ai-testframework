@@ -426,3 +426,10 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 22.12.2026 00:10 · T23 · Prüfung unterbrochen
 
 - Stand 99519d8, `python3 tools/dev.py check T23` Exit 1. [Bisherige Testereignisse](T23-Fehllauf-99519d8.json). Kein grüner Abschluss. Nächster Schritt `tail -30 /tmp/aitf-T23.log`. Fehler prüfen, Originalprotokoll aufbewahren und nach der Korrektur den vollständigen Befehl im neuen Archiv wiederholen.
+
+### 22.12.2026 · T23 – Direktlink zur betroffenen Ausführung stabilisieren
+
+- Nachtrag zur ersten Korrektur. [Drei Wiederholungen von CREATE-014-A01](T15-Nachtest.json) mit `python -m pytest -p no:cacheprovider -sq tests/test_T15.py::test_CREATE_014_A01` in aitf-check-b015cccc auf fdd6f43. Alle bestanden, ebenso die vollständigen Prüfungen T21 und T22. Projekt und Schlüssel entfernt.
+- In 99519d8 bestanden 103 von 104 Tests einschließlich Aufzeichnung und Wiedergabe. Die aggregierte Zahl der zwei Abbruchfolgen in T17 stimmte, der Browser fand aber im ausgewählten Detail keine Kennzeichnungen. Die bisherige Aktualisierung schrieb nach dem Warten auf eine Antwort ihre eigene Kennung zurück in die URL, auch wenn inzwischen per Direktlink auf ein anderes Mitglied desselben Scopes gewechselt wurde. Die gespeicherten RF-Daten waren korrekt. Die bisherigen Nachweise für den Zeitpunkt der Darstellung sind deshalb um einen Navigationswechsel zu ergänzen. Die übrigen Kriterien bleiben unverändert.
+- Korrektur f967a80 prüft sowohl Navigationsfolge als auch URL bei der Übernahme. Wechsel per Hash und direkte UUID-Ziele auch außerhalb der letzten 50 Läufe berücksichtigt. Die T17-Prüfung wechselt während der tatsächlich laufenden Abfrage zurück zur ursächlichen Suite und vergleicht Kennung und beide Abbruchfolgen. Gesamtentwurf a364bdf. Vorprobe /tmp/aitf-fix17.log.
+- Erstlauf /tmp/aitf-T23-99519d8.log. Vollständige Wiederholung über `caffeinate -i python3 -u .local/fortsetzen.py T23`. Für die Wiederaufnahme zuerst `tail -5 /tmp/aitf-fortsetzung.log` und `tail -4 /tmp/aitf-T23.log` lesen. Kein Zurücksetzen oder Entfernen einer Testbedingung.
