@@ -15,7 +15,7 @@ def extract(log: str):
         item = json.loads(line[start:])
         if (
             not re.fullmatch(
-                r"tests/test_T[0-9]{2}\.py::test_[a-zA-Z_0-9]+(?:\[(?:A-4711|B-8123|omit|missing)\])?",
+                r"tests/test_T[0-9]{2}\.py::test_[a-zA-Z_0-9]+(?:\[(?:A-4711|B-8123|omit|missing|True|False)\])?",
                 item["test"],
             )
             or item["result"] not in {"passed", "failed", "skipped"}

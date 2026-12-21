@@ -253,3 +253,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - [Zweiter Lauf](M04-zweiter-Lauf.json) von `python3 tools/dev.py verify M04` endete mit Exit 1. Nach 25 erfolgreichen Prüfungen folgten 41 Erfolge und zwei fehlende Live-Bilder. Chromium zeigte nach fünf Sekunden weiterhin den geschützten Platzhalter in den T04-Fällen EXEC-032-A01 und EXEC-032-A03. Drei gleichzeitig gestartete Projekte und zeitversetzte Ereignisse wurden beobachtet. Ein ursächlicher Zusammenhang ist nicht belegt.
 - Ohne zusätzliche Testprojekte auf demselben Stand erneut `python3 tools/dev.py verify M04` in .local/m04-51722e3 gestartet. Erste zwei Prüfgruppen mit 25 und 43 Erfolgen beendet. Bei Wiederaufnahme zuerst `tail -5 /tmp/aitf-verify-M04c.log` und Prozessstatus prüfen. Bei Exit 0 der Regression startet `python3 tools/dev.py demo M04`. Die Sichtprüfung bleibt offen.
+
+### 21.12.2026 · M04 – Wiederanlauf des Prüfwerkzeugs
+
+- [Dritter Lauf](M04-dritter-Lauf.json) mit 25, 43 und 69 bestandenen Tests. Vor dem Start der vierten Gruppe (noch kein Runner-Tag) verdeckte das Aufräumen mit „No such image“ die ursprüngliche Ursache. Gesamtbefehl Exit 1. Der Entfernen-Befehl läuft künftig erst nach dem Erzeugen der projektspezifischen Markierung. Unveränderte Testfälle und Fristen. Für die T21-Protokolle akzeptiert der Nachweisfilter zusätzlich die beiden Parameter True und False.
+- Vollständige Prüfung im Archiv .local/m04-<Commit dieser Änderung> mit `python3 tools/dev.py verify M04`. Unter macOS fördert der nur für diesen Prüfprozess aktive Ruhezustandsschutz einen ununterbrochenen Lauf. Status mit `tail -5 /tmp/aitf-verify-M04d.log`, danach automatisch `python3 tools/dev.py demo M04`. Bei Erfolg M04.md und Status nachziehen.

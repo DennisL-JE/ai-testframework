@@ -383,7 +383,8 @@ def check(task):
                 run("docker", "stop", "-t", "2", name)
         project.compose("--profile", "browser", "down", "-v")
         shutil.rmtree(project.vault)
-        run("docker", "image", "rm", project.name + ":runner")
+        if project.pinned:
+            run("docker", "image", "rm", project.name + ":runner")
 
 
 def main():
