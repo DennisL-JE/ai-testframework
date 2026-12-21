@@ -140,13 +140,15 @@ class Project:
                 self.compose("port", "proxy", "8000", capture=True).split(":")[-1]
             )
         else:
-            self.port = free_port()
+            self.port = free_port(0 if self.name.startswith("aitf-check-") else 8080)
         if self.compose("ps", "-q", "reportproxy", capture=True):
             self.mb_port = int(
                 self.compose("port", "reportproxy", "3000", capture=True).split(":")[-1]
             )
         else:
-            self.mb_port = free_port(3000)
+            self.mb_port = free_port(0 if self.name.startswith("aitf-check-") else 3000)
+            while self.mb_port == self.port:
+                self.mb_port = free_port(0)
         if not self.pinned:
             run("docker", "tag", "aitf-app:1", self.name + ":runner")
             self.pinned = True

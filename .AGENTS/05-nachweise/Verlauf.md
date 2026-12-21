@@ -112,3 +112,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - Voraussetzungen erfüllt. Erstprüfungen EXEC-017-A01, EXEC-017-A02, EXEC-018-A01, EXEC-019-A01 und EXEC-022-A01 für Web. EXEC-020-A01 folgt später. Wiederholungen EXEC-033-A01 und ACCESS-002-A02. Nächste Arbeit ist das versionierte Umgebungs- und Variantenmodell mit genau einer Kombination je Start. Nächster Gesamtbefehl nach Einbindung `python3 tools/dev.py check T09`.
 
 - T09 Zwischenstand. Separate Git-Konfiguration, versionierte Startwerte, Admin-Masken und RF-Variablen im Modell und in beiden Runnerprofilen. Lokale Teilprobe mit echten Webläufen in QS-A und QS-B bestand einschließlich Parameterwechsel während der Ausführung und erneuter Zustellung. Die erste Browserprobe traf den Bereichswähler nicht eindeutig. Barrierefreie Beschriftung ergänzt und die drei UI- und Validierungsprüfungen erfolgreich wiederholt, einschließlich 100 / 10 / 00. Die vollständige Prüfung `python3 tools/dev.py check T09` steht aus. M02 läuft unabhängig auf dem archivierten Stand 3ada9f1. Erster verify-Abschnitt mit 25 Tests bestanden, zweiten Abschnitt und die Demo getrennt auswerten.
+
+### [M02 automatisch bestanden](M02.md)
+
+- 3ada9f1. verify M02 und demo M02 mit Exit 0. Zwei getrennte Prüfprojekte mit 25 und 43 Tests. Portal auf 60808, Berichtsportal auf 3000. Sichtprüfung offen.
+- Die gleichzeitig angelaufene T09-Prüfung auf 08edbaa scheiterte bei der späteren Portbindung des Berichtsportals, weil beide Projekte vor dessen Start Port 3000 gewählt hatten. Das Prüfprojekt wurde abgeräumt, die Vorführung blieb erhalten. Prüfprojekte verwenden jetzt für beide lokalen Zugänge getrennte dynamische Ports. Nächster Befehl `python3 tools/dev.py check T09`.

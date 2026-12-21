@@ -168,9 +168,9 @@
       "evidence": ".AGENTS/05-nachweise/M01.md"
     },
     "M02": {
-      "demo": "offen",
+      "demo": "bestanden",
       "sicht": "offen",
-      "evidence": ""
+      "evidence": ".AGENTS/05-nachweise/M02.md"
     },
     "M03": {
       "demo": "offen",
