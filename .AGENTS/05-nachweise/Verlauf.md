@@ -323,3 +323,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - Der zweite Lauf mit dem vollständigen Git-Archiv b4da7b3 scheiterte nach der Migration beim Kopieren des internen Zertifikats. Die RF-Ausführung 7a855620-00d4-408e-a35c-e71f54bc5c1a war bereits mit einem Aufruf und PASS abgeschlossen, die Startsperre weiter aktiv. Caddy meldete deaktiviertes HTTPS. Vergleich der tatsächlich eingebundenen Datei und der Entwurfsverzeichnisse per git hash-object zeigte, dass der ursprüngliche Snapshot c7b4ba6 die Änderung in deploy/report.Caddyfile nicht enthielt. Alle vorherigen isolierten TLS-Proben hatten den richtigen Inhalt aus dem jeweiligen Entwurfsverzeichnis eingebunden.
 - Korrektur 51108cf in refs/aitf/t18tls für die Übernahme auf main, integrierter Kandidat 1f59af3. Die neue Prüfsteuerung unter refs/aitf/pruefkette übernimmt diesen korrigierten T18-Stand. Sequenzieller Vergleich aller folgenden Änderungen mit git merge-tree ergibt den gleichen Quellbaum wie der korrigierte Kandidat. Die älteren Snapshots bleiben zur Nachvollziehbarkeit erhalten.
 - Rückkehr aus der Sicherung ins leere Projekt aitf-check-b032bbbb. Fortschritt `tail -5 /tmp/aitf-rc32-fix.log` und `tail -5 /tmp/aitf-T17.log`. T17 mit korrigiertem CPI-Istwert bisher fehlerfrei bis T13. Maßgeblich bleibt der vollständige Exit.
+
+### 21.12.2026 22:34 · T17 · [Lokaler MVP-Nachweis](T17.md)
+
+- `python3 tools/dev.py check T17` im Archiv d28561e, Exit 0. [85 Tests](T17.json) in 522,57 Sekunden. 6 Erstprüfungen und 3 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T18.
