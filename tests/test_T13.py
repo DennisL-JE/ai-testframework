@@ -44,6 +44,7 @@ def test_EXEC_012_A01_EXEC_014_A01_REPORT_010_A01(page):
         path = "runs/" + page.url.split("#")[-1]
         row = wait(c, path)
         ui, rest = row["result"]["tests"][0]["steps"]
+        assert ui["invocation"] == rest["invocation"] == 1
         assert ui["source"] == "id=number" and ui["observed"] == "4711"
         assert ui["id"] == "S01" and rest["id"] == "S02" and rest["check"] == "REST"
         assert rest["status"] == "PASS" and rest["source"] == "S01.Auftragsnummer"
@@ -106,3 +107,18 @@ def test_MANAGE_003_A02_REPORT_010_A01(tmp_path: Path):
                         and actual["reaction_ms"] is None
                         and actual["status"] == "FAIL"
                     )
+
+
+def test_MANAGE_003_A02_signal_catalog():
+    import pytest
+    from leitstand_rf.measurements import signal
+
+    assert signal("Auftrag lesen", "UI.Auftragsnummer gleich NUMBER") == "UI"
+    assert signal("Bestand prüfen", "REST.Buchungskreis gleich 1100") == "REST"
+    for keyword, expected in [
+        ("Auftrag lesen", "REST.Buchungskreis gleich 1000"),
+        ("Bestand prüfen", "REST.Buchungskreis gleich 1"),
+        ("Anderes Keyword", "UI.Auftragsnummer gleich NUMBER"),
+    ]:
+        with pytest.raises(ValueError, match="Erfolgssignal"):
+            signal(keyword, expected)

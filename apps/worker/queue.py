@@ -1,4 +1,5 @@
 import re
+from collections import Counter
 from hashlib import sha256
 
 """Ein serieller Dispatcher. Die private Standardausgabe gehört dem Starter."""
@@ -168,10 +169,15 @@ def native(path, metadata=None):
             raise ValueError("Unbekannte Test-ID")
         calls = [item for item in test.body if item.type == "KEYWORD"]
         steps = []
+        counts = Counter()
         for index, call in enumerate(calls):
             if case and index >= len(case.steps):
                 raise ValueError("Schritt fehlt in der Definition")
-            steps.append(step_record(call, case.steps[index] if case else None))
+            step_id = call.args[0] if call.args else None
+            counts[step_id] += 1
+            steps.append(
+                step_record(call, case.steps[index] if case else None, counts[step_id])
+            )
         records.append(
             {
                 "name": test.name,

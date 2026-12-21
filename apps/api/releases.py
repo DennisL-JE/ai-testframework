@@ -8,6 +8,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 from leitstand_rf.catalog import inspect_tree
+from leitstand_rf.measurements import signal
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -62,6 +63,11 @@ def resolve(revision, suite):
         if "unbekannt" in apps:
             raise HTTPException(409, "Anwendungsbindung fehlt")
         for test in model["tests"]:
+            for step in test["steps"]:
+                try:
+                    signal(step["keyword"], step["expect"])
+                except ValueError as exc:
+                    raise HTTPException(409, str(exc)) from None
             required = {
                 "Salesforce" if step["keyword"] == "Kundenreferenz prüfen" else "SAP"
                 for step in test["steps"]

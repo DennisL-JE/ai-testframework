@@ -4,7 +4,7 @@ import Profiles from "./Profiles.vue"
 import Scopes from "./Scopes.vue"
 import {request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
-type Measured={name:string,status:string,id?:string,expected?:string,reaction_ms?:number,duration_ms:number,source?:string,observed?:string}
+type Measured={invocation?:number,name:string,status:string,id?:string,expected?:string,reaction_ms?:number,duration_ms:number,source?:string,observed?:string}
 type Test={status:string,name:string,tags:string[],steps:Measured[]}
 type Choice={environment:string,company:string,organization:string,channel:string,division:string}
 type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:string,customer:string,product:string}
@@ -256,7 +256,7 @@ function type(e:KeyboardEvent){
           <p>{{test.tags.join(' · ')}}</p>
           <div v-for="step in test.steps" :key="step.id||step.name" class="measurement">
             <b>{{step.status}} · {{step.name}}</b>
-            <div v-if="step.expected">{{step.id}} · {{step.expected}}</div>
+            <div v-if="step.expected">{{step.id}} · Aufruf {{step.invocation||1}} · {{step.expected}}</div>
             <div v-if="step.source">Quelle {{step.source}} · Wert {{step.observed}}</div>
             <small>Gesamt {{step.duration_ms.toLocaleString('de-DE')}} ms · Reaktion {{step.reaction_ms==null?'nicht ermittelt':step.reaction_ms.toLocaleString('de-DE')+' ms'}}</small>
           </div>
