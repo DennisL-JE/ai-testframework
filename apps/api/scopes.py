@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
 from leitstand_rf.plan import Entry, Plan
-from leitstand_rf.scopes import OUTPUTS, Graph, Node
+from leitstand_rf.scopes import OUTPUTS, Graph, Node, Suggestions
 from leitstand_rf.variants import Choice, Model, select
 from psycopg.types.json import Jsonb
 from pydantic import ValidationError
@@ -214,3 +214,36 @@ def submit(key, data, user, parent=None):
         advance(db, plan.run_id)
         audit(db, user.name, "Scope gestartet", str(plan.run_id))
         return ticket(db, plan.run_id)
+
+
+class OfflineSuggestions:
+    """Lokal deaktivierter Adapter. Keine Modellverbindung aus dem Startpfad."""
+
+    def suggest(self, node, field):
+        raise ConnectionError("KI-Dienst nicht verfügbar")
+
+
+def suggestion_provider():
+    return OfflineSuggestions()
+
+
+@router.get("/{key}/{suite}/suggestions")
+def suggestions(
+    key: str,
+    suite: str,
+    field: Literal["NUMBER", "CUSTOMER"],
+    user: Annotated[User, Depends(admin)],
+    provider: Annotated[Suggestions, Depends(suggestion_provider)],
+) -> list[tuple[str, str]]:
+    for graph in load()["graphs"]:
+        if graph.key != key:
+            continue
+        for node in graph.nodes:
+            if node.suite == suite:
+                try:
+                    return provider.suggest(node, field)
+                except (ConnectionError, TimeoutError):
+                    raise HTTPException(
+                        503, "KI-Vorschläge nicht verfügbar. Quellen manuell auswählen."
+                    ) from None
+    raise HTTPException(404, "Scope oder Suite nicht gefunden")

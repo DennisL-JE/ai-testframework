@@ -30,8 +30,9 @@ TASKS = [
     "T13",
     "T14",
     "T15",
+    "T16",
 ]
-DEMOS: list[str] = ["M01", "M02", "M03"]
+DEMOS: list[str] = ["M01", "M02", "M03", "M04"]
 
 
 def run(*args, capture=False, **kwargs):
@@ -339,21 +340,38 @@ def check(task):
             "-ec",
             "ruff format --check apps tests tools demo packages && ruff check apps tests tools demo packages && mypy --cache-dir=/tmp/types --ignore-missing-imports --explicit-package-bases apps demo packages tools && uv pip check --system",
         )
-        project.compose(
-            "run",
-            "--rm",
-            "--no-deps",
-            *volumes,
-            "tests",
-            "python",
-            "-m",
-            "pytest",
-            "-p",
-            "no:cacheprovider",
-            "-s",
-            "-q",
-            *[f"tests/test_{t}.py" for t in TASKS[: TASKS.index(task) + 1]],
-        )
+        from faults import loss
+
+        with loss(project.name, cli, task >= "T16") as control:
+            project.compose(
+                "run",
+                "--rm",
+                "--no-deps",
+                *volumes,
+                *control,
+                "tests",
+                "python",
+                "-m",
+                "pytest",
+                "-p",
+                "no:cacheprovider",
+                "-s",
+                "-q",
+                *[f"tests/test_{t}.py" for t in TASKS[: TASKS.index(task) + 1]],
+            )
+        if task >= "T15":
+            remaining = run(
+                "docker",
+                "ps",
+                "-a",
+                "--filter",
+                "name=" + project.name + "-rf-",
+                "--format",
+                "{{.Names}}",
+                capture=True,
+            )
+            if remaining:
+                raise RuntimeError("Runner nach Abschluss noch vorhanden")
     finally:
         if cli.is_dir():
             shutil.rmtree(cli)

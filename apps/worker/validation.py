@@ -8,6 +8,7 @@ from apps.api.executions import ROOT
 from apps.api.storage import connect
 
 from .queue import State, claim, dispatch, move
+from .queue import lost as mark_lost
 
 
 def main():
@@ -24,6 +25,7 @@ def main():
             for lost in db.execute(
                 "select execution_id from execution where state='Laufend' and channel='probe' for update"
             ):
+                mark_lost(db, lost["execution_id"], "Runner-Verbindung verloren")
                 move(
                     db,
                     lost["execution_id"],

@@ -289,6 +289,14 @@ def receive(db, plan, folder):
     )
 
 
+def lost(db, key, reason):
+    db.execute(
+        "update execution set error_class='Runner-Verbindung verloren' where execution_id=%s",
+        (key,),
+    )
+    event(db, key, "technical", reason)
+
+
 def finish(db, row, folder, ok):
     key = row["execution_id"]
     monitor(db, key, folder)
@@ -319,7 +327,9 @@ def finish(db, row, folder, ok):
             event(db, key, "technical", "Unvollständiges oder ungültiges RF-Ergebnis")
             reason = reason or "Ergebnis unlesbar"
     else:
-        reason = reason or "Runner ohne Ergebnis"
+        if not reason:
+            reason = "Runner ohne Ergebnis"
+            lost(db, key, reason)
     move(db, key, State.ABORTED if reason else State.FINISHED, reason)
 
 
@@ -372,6 +382,7 @@ def main():
                 "select execution_id from execution where state='Laufend' and channel='web' for update"
             ):
                 operations.reconcile(db, row["execution_id"])
+                lost(db, row["execution_id"], "Runner-Verbindung verloren")
                 move(
                     db, row["execution_id"], State.ABORTED, "Runner-Verbindung verloren"
                 )
