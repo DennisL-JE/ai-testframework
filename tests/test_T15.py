@@ -99,6 +99,14 @@ def test_CREATE_014_A01(page):
         )
         open_editor(page, "sap")
         page.get_by_role("button").filter(has_text=draft["revision"][:10]).first.click()
+        selection = page.get_by_label("Testumgebung für Probe")
+        locked = []
+
+        def inspect_refresh(route):
+            locked.append(selection.is_disabled())
+            route.continue_()
+
+        page.route("**/api/v1/parameters", inspect_refresh, times=1)
         page.get_by_text("Stand prüfen", exact=True).click()
         expect(
             page.get_by_text("Die Probe reserviert keine Daten.", exact=False)
@@ -106,6 +114,9 @@ def test_CREATE_014_A01(page):
         button = page.get_by_role("button", name="Probe starten")
         expect(button).to_be_disabled()
         page.get_by_label("Testumgebung für Probe").select_option("Auswahl-A")
+        assert locked == [True]
+        expect(selection).to_have_value("Auswahl-A")
+        expect(button).to_be_enabled()
         with page.expect_response(
             lambda r: r.url.endswith("/probes") and r.request.method == "POST"
         ) as response:

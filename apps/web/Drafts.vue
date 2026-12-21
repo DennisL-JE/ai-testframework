@@ -74,10 +74,10 @@ async function action(work:()=>Promise<void>){
   finally{busy.value=false}
 }
 async function refresh(){
+  target.value=''
   const config=await request<{revision:string,rows:Mapping[]}>('parameters')
   choices.value=config.rows.filter(r=>r.kind==='mapping'&&r.enabled)
   settings.value=config.revision
-  target.value=''
   const snapshot=await request<{commit:string,suites:{id:string}[]}>('catalog')
   head.value=snapshot.commit
   suites.value=snapshot.suites
@@ -87,7 +87,11 @@ async function refresh(){
   labels.value=active.labels
   await decisions()
 }
-function show(next:Draft){doc.value=next;source.value=next.source}
+function show(next:Draft){
+  if(doc.value?.id!==next.id||doc.value?.revision!==next.revision)target.value=''
+  doc.value=next
+  source.value=next.source
+}
 function open(path:string){
   action(async()=>{show(await request<Draft>('drafts/'+path));await decisions()})
 }
@@ -174,7 +178,7 @@ onMounted(()=>action(refresh))
         <fieldset v-if="passed&&!changed&&!doc.problem">
           <legend>Lesende Probe im Simulator</legend>
           <p>Die Probe reserviert keine Daten. Sie kann laufende Tests stören.</p>
-          <label>Testumgebung für Probe<select v-model="target">
+          <label>Testumgebung für Probe<select v-model="target" :disabled="busy">
             <option value="" disabled>Bitte auswählen</option>
             <option v-for="c in choices" :key="c.key" :value="c.key">{{c.environment}} · {{c.company}} · {{c.organization}}/{{c.channel}}/{{c.division}}</option>
           </select></label>
