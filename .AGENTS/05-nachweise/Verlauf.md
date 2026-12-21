@@ -422,3 +422,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf d2e5e53 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 2 Erstprüfungen und 1 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T23` ausführen. Fortschritt über `tail -5 /tmp/aitf-T23.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 22.12.2026 00:10 · T23 · Prüfung unterbrochen
+
+- Stand 99519d8, `python3 tools/dev.py check T23` Exit 1. [Bisherige Testereignisse](T23-Fehllauf-99519d8.json). Kein grüner Abschluss. Nächster Schritt `tail -30 /tmp/aitf-T23.log`. Fehler prüfen, Originalprotokoll aufbewahren und nach der Korrektur den vollständigen Befehl im neuen Archiv wiederholen.
