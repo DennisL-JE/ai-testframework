@@ -23,3 +23,21 @@ def document(name: str, req: Request):
         raise HTTPException(403)
     text = DOCUMENTS[name]
     return {"name": name, "revision": sha256(text.encode()).hexdigest(), "text": text}
+
+
+@app.get("/wiki/api/v2/pages/{page}")
+def confluence(page: str, req: Request):
+    if not compare_digest(req.headers.get("authorization", ""), "Bearer " + reader):
+        raise HTTPException(401)
+    if page not in ("100", "101") or req.query_params.get("body-format") != "storage":
+        raise HTTPException(403)
+    body = "<p>Auftrag anzeigen und Nummer über die REST-Auskunft vergleichen.</p>"
+    if page == "101":
+        body += "<p>Sollwert 4711</p>"
+    return {
+        "id": page,
+        "status": "current",
+        "title": "Auftragskontrolle",
+        "version": {"number": 3},
+        "body": {"storage": {"representation": "storage", "value": body}},
+    }

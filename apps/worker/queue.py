@@ -25,6 +25,7 @@ from apps.api.catalog import checkout
 from apps.api.executions import ROOT, event, move, release
 from apps.api.releases import MANAGED
 from apps.api.storage import connect
+from apps.runner.listener import STEPS
 
 from .scopes import expire
 
@@ -68,7 +69,19 @@ def claim(db, channel="web"):
         if row["omit_output"]:
             (ROOT / str(key) / "omit").touch()
     try:
-        if channel == "probe":
+        if channel == "probe" and row["suite_id"] == "guided":
+            decision = db.execute(
+                """select v.revision,'guided' as suite,p.approved,p.operation from permission_probe p
+              join authoring a on a.id=p.document join validation v on v.revision=p.revision and v.actor=a.actor
+              where p.used_by=%s and p.actor=%s and v.status='passed' and v.policy='guided-v1'
+              and p.selection=%s and p.settings_revision=%s and a.revision=p.revision""",
+                (key, row["actor"], Jsonb(row["selection"]), row["requested_revision"]),
+            ).fetchone()
+            from apps.api.parameters import read
+
+            if read()[0] != row["requested_revision"]:
+                raise ValueError("Parameterstand geändert")
+        elif channel == "probe":
             decision = db.execute(
                 """select p.document as manifest,v.revision,p.document->>'id' as suite
             from probe p join validation v using(validation_id)
@@ -108,7 +121,26 @@ def claim(db, channel="web"):
             )
         with checkout(entry.commit or plan.commit) as tree:
             target = ROOT / str(key) / "source"
-            if row["suite_id"] in MANAGED:
+            if channel == "probe" and row["suite_id"] == "guided":
+                from leitstand_rf.guided import verify
+
+                spec = verify(tree / "guide")
+                if spec.operation != decision["operation"]:
+                    raise ValueError("Falsche Zustimmung")
+                target.mkdir()
+                for file in spec.files():
+                    shutil.copyfile(tree / "guide" / file, target / file)
+                (target / "suite").write_text("guided.robot")
+                if decision["approved"] and spec.operation == "anlegen":
+                    intent = operations.journal(db, key)
+                    if not intent or intent["target"] != plan.inputs.site:
+                        raise ValueError("Fehlende Absicht")
+                    (target / "permission").write_text(intent["business_key"])
+                    db.execute(
+                        "update operation_journal set effect='unknown' where execution_id=%s",
+                        (key,),
+                    )
+            elif row["suite_id"] in MANAGED:
                 target.mkdir()
                 (target / "suite").write_text(MANAGED[row["suite_id"]])
                 for name, digest in decision["manifest"]["resources"].items():
@@ -187,9 +219,9 @@ def monitor(db, key, folder):
             "select count(*) as n from event where execution_id=%s and kind='step'",
             (key,),
         ).fetchone()["n"]
-        for step in (folder / "steps").read_text().splitlines()[count:]:
-            if step in {"Nummer prüfen", "Auskunft prüfen"}:
-                event(db, key, "step", step)
+        steps = [s for s in (folder / "steps").read_text().splitlines() if s in STEPS]
+        for step in steps[count:]:
+            event(db, key, "step", step)
 
 
 def native(path, metadata=None, waits=()):
@@ -392,7 +424,9 @@ def dispatch(db, row):
                 "scenario": "normal"
                 if row["suite_id"] == operations.CREATE
                 else row["scenario"],
-                "profile": "booking"
+                "profile": "guided"
+                if row["suite_id"] == "guided" and row["channel"] == "probe"
+                else "booking"
                 if row["suite_id"] == operations.CREATE
                 else "demo"
                 if row["suite_id"] in MANAGED

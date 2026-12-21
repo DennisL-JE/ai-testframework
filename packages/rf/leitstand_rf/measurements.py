@@ -8,6 +8,8 @@ SIGNALS = {
     "Auftrag anlegen": r"REST\.Bestellreferenz gleich REFERENCE",
     "Buchung bestätigen": r"REST\.Wirkung bestätigt",
     "Nummer prüfen": r"UI\.Auftragsnummer gleich (?:NUMBER|4711)",
+    "Auftragsfeld prüfen": r"UI\.Auftragsnummer gleich [0-9]{1,8}",
+    "Löschung prüfen": r"REST\.Löschfreigabe vorhanden",
     "Auftrag lesen": r"UI\.Auftragsnummer gleich (?:NUMBER|4711)",
     "Auskunft prüfen": r"REST\.Nummer gleich S01\.Auftragsnummer",
     "Auftrag bestätigen": r"REST\.Nummer gleich S01\.Auftragsnummer",

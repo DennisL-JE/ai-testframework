@@ -110,7 +110,20 @@ def static(root: Path):
 
 def validate(root):
     try:
-        known = static(root)
+        if (root / "guided").is_file():
+            from leitstand_rf.guided import verify
+
+            folder = root / "suites"
+            if {x.name for x in folder.iterdir()} != {
+                "guide.json",
+                "guided.robot",
+                "guided.json",
+            }:
+                return "policy"
+            verify(folder)
+            known = True
+        else:
+            known = static(root)
     except (ValueError, OSError, TypeError, AttributeError, KeyError):
         return "policy"
     lint = subprocess.run(
@@ -121,7 +134,7 @@ def validate(root):
             "E",
             "--no-cache",
             root / "suites",
-            root / "resources",
+            *([] if (root / "guided").is_file() else [root / "resources"]),
         ],
         cwd="/tmp",
         timeout=20,

@@ -18,6 +18,18 @@ def validate(data):
         raise HTTPException(409, "Unbekannte Schreibaktion")
 
 
+def register_guided(db, key, site):
+    ref = "REF-" + uuid4().hex.upper()
+    db.execute(
+        "insert into operation_intent(business_key,target,action,check_ref) values(%s,%s,'Auftrag anlegen','AuftragNachReferenz')",
+        (ref, site),
+    )
+    db.execute(
+        "insert into operation_journal(execution_id,business_key,target,action,check_ref) select %s,business_key,target,action,check_ref from operation_intent where business_key=%s",
+        (key, ref),
+    )
+
+
 def register(db, entry, site, manifest, parent=None):
     if entry.suite_id != CREATE:
         return

@@ -60,6 +60,28 @@ def validation_command(project, image, job):
 
 def command(project, image, job):
     key = str(UUID(job["execution"]))
+    if job == {
+        "execution": key,
+        "profile": "guided",
+        "scenario": "mfa",
+        "image": image,
+    }:
+        args = sandbox(project, image, key)
+        args[args.index("none")] = project + "_simulation"
+        return args + [
+            "--mount",
+            f"type=volume,src={project}_jobs,dst=/work,volume-subpath={key}",
+            "--mount",
+            f"type=volume,src={project}_jobs,dst=/input,volume-subpath={key}/source,readonly",
+            "-e",
+            "SCENARIO=mfa",
+            "-e",
+            "GUIDED_ID=" + key,
+            image,
+            "python",
+            "-m",
+            "apps.runner.gateway",
+        ]
     if job.get("profile") in ("catalog", "booking") and job == {
         "execution": key,
         "profile": job["profile"],
@@ -147,7 +169,7 @@ def main(project, worker, image, mode):
                 channel.stdin.write(verdict + "\n")
                 channel.stdin.flush()
                 continue
-            if mode == "validation" and job.get("profile") != "catalog":
+            if mode == "validation" and job.get("profile") not in ("catalog", "guided"):
                 raise ValueError("Unbekanntes Probenprofil")
             budget = job.pop("budget")
             if type(budget) is not int or not 1 <= budget <= 691200:

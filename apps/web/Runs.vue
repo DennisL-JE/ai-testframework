@@ -2,6 +2,7 @@
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import Profiles from "./Profiles.vue"
 import Thresholds from "./Thresholds.vue"
+import Authoring from "./Authoring.vue"
 import Recorder from "./Recorder.vue"
 import Skills from "./Skills.vue"
 import Models from "./Models.vue"
@@ -223,6 +224,7 @@ function type(e:KeyboardEvent){
   </fieldset>
   <Profiles v-if="isAdmin"/>
   <Thresholds v-if="isAdmin"/>
+  <Authoring v-if="isAdmin||props.user.apps.includes('SAP')" :allowed="isAdmin||props.user.apps.includes('Salesforce')" :settings="revision" :selection="variant?selection(variant):undefined" @opened="show"/>
   <Recorder v-if="isAdmin||props.user.apps.includes('SAP')"/>
   <Skills v-if="isAdmin" @saved="skillKey++"/>
   <Models :key="skillKey" v-if="isAdmin"/>

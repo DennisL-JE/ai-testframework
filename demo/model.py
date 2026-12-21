@@ -70,7 +70,27 @@ def chat(req: Request, body: dict):
     image = any(x["type"] == "image_url" for x in parts)
     if image and model != "vision-local":
         raise HTTPException(400)
+    import json
+    import re
+
     content = "BLAU" if image else "BEREIT"
+    data = json.loads(parts[0]["text"])
+    if isinstance(data, dict) and data.get("Auftrag") == "Erstellung":
+        material = json.dumps(data["Material"], ensure_ascii=False)
+        numbers = set(
+            re.findall(r"(?i)(?:Sollwert|Soll|Erwartet)[ :=]+([0-9]{1,8})\b", material)
+        )
+        content = json.dumps(
+            {
+                "description": "Auftragsnummer im Browser und in der Auskunft vergleichen",
+                "expected": next(iter(numbers)) if len(numbers) == 1 else None,
+                "field": "id=number",
+                "response": "number",
+                "operation": "anlegen" if "anlegen" in material.casefold() else "lesen",
+                "rest": True,
+            },
+            ensure_ascii=False,
+        )
     return {
         "id": "chatcmpl-demo",
         "object": "chat.completion",

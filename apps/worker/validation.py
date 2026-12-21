@@ -54,7 +54,16 @@ def main():
             try:
                 with checkout(row["revision"]) as source:
                     folder.mkdir(mode=0o700)
-                    for directory in ("suites", "resources", "catalog"):
+                    if row["policy"] == "guided-v1":
+                        shutil.copytree(
+                            source / "guide", folder / "suites", symlinks=True
+                        )
+                        (folder / "guided").touch()
+                    for directory in (
+                        ()
+                        if row["policy"] == "guided-v1"
+                        else ("suites", "resources", "catalog")
+                    ):
                         shutil.copytree(
                             source / directory, folder / directory, symlinks=True
                         )

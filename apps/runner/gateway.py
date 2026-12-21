@@ -103,8 +103,24 @@ def phase(value):
 
 
 async def main():
-    suite = (WORK / "source/suite").read_text()
-    if suite not in ("demo.robot", "read.robot"):
+    guided = os.environ.get("GUIDED_ID")
+    folder = Path("/input") if guided else WORK / "source"
+    suite = (folder / "suite").read_text()
+    extra = []
+    if guided:
+        from leitstand_rf.guided import verify
+
+        from .booking import arguments
+
+        if suite != "guided.robot" or os.environ["SCENARIO"] != "mfa":
+            raise ValueError("Unzulässige Probe")
+        rule = verify(folder)
+        if (folder / "permission").is_file() and rule.operation == "anlegen":
+            extra = arguments((folder / "permission").read_text(), guided, "normal") + [
+                "--variable",
+                "FREIGABE:ja",
+            ]
+    elif suite not in ("demo.robot", "read.robot"):
         raise ValueError("Unbekannte Suite")
     inputs = Inputs.model_validate_json((WORK / "inputs.json").read_bytes())
     os.environ["SITE"] = inputs.site
@@ -170,8 +186,13 @@ async def main():
         rf = asyncio.create_task(
             execute(
                 WORK,
-                WORK / "source" / suite,
-                ["--listener", "/src/apps/runner/listener.py", *inputs.arguments()],
+                folder / suite,
+                [
+                    "--listener",
+                    "/src/apps/runner/listener.py",
+                    *inputs.arguments(),
+                    *extra,
+                ],
                 limits,
             )
         )

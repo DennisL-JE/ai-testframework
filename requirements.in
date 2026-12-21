@@ -13,3 +13,6 @@ pytest
 jsonschema
 robotframework-robocop==9.5.1
 openai==3.74.1
+python-docx
+pypdf
+pillow
