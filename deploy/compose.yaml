@@ -86,7 +86,7 @@ services:
     depends_on:
       db: {condition: service_healthy}
       seed: {condition: service_completed_successfully}
-    volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote:ro","jobs:/jobs:ro"]
+    volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote","jobs:/jobs:ro"]
     secrets: [db, admin, sap, team]
     healthcheck:
       test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health')"]

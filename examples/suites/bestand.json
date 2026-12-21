@@ -1,0 +1,1 @@
+{"suiteId":"stock","tests":[{"testId":"stock-01","steps":[{"id":"S01","keyword":"Bestand prüfen","expect":"REST.Buchungskreis gleich 1000","exclusive":[]}]}]}

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {onMounted,ref} from 'vue'
 import {request,type User} from './client'
+import Catalog from "./Catalog.vue"
 import Runs from './Runs.vue'
 import Accounts from './Accounts.vue'
 defineProps<{timezone:string}>()
@@ -9,8 +10,9 @@ const name=ref('')
 const password=ref('')
 const error=ref('')
 const admin=ref(false)
+const catalog=ref(false)
 const busy=ref(true)
-window.addEventListener('signed-out',()=>{user.value=undefined;admin.value=false})
+window.addEventListener('signed-out',()=>{user.value=undefined;admin.value=false;catalog.value=false})
 onMounted(async()=>{
   try {user.value=await request<User>('session')}
   catch {user.value=undefined}
@@ -24,7 +26,7 @@ async function login(){
   finally{busy.value=false;password.value=''}
 }
 async function logout(){
-  try{await request('session','DELETE');user.value=undefined;admin.value=false}
+  try{await request('session','DELETE');user.value=undefined;admin.value=false;catalog.value=false}
   catch(e){error.value=(e as Error).message}
 }
 </script>
@@ -47,10 +49,12 @@ async function logout(){
 <template v-else>
   <nav class="row">
     <b>{{user.name}} · {{user.role}}</b>
-    <button v-if="user.role==='Admin'" @click="admin=!admin">{{admin?'Zur Übersicht':'Benutzer verwalten'}}</button>
+    <button class="secondary" @click="catalog=!catalog;admin=false">{{catalog?'Testläufe':'Testkatalog'}}</button>
+    <button v-if="user.role==='Admin'" @click="admin=!admin;catalog=false">{{admin?'Zur Übersicht':'Benutzer verwalten'}}</button>
     <button class="secondary" @click="logout">Abmelden</button>
   </nav>
   <Accounts v-if="admin" :actor="user"/>
+  <Catalog v-else-if="catalog" :admin="user.role==='Admin'"/>
   <Runs v-else :user="user" :timezone="timezone"/>
 </template>
 </template>

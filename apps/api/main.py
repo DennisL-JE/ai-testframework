@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from .catalog import router as catalog_router
 from .executions import router as run_router
 from .identity import router, seed
 from .security import SafeLog
@@ -65,6 +66,7 @@ def health() -> Health:
 
 app.include_router(router)
 app.include_router(run_router)
+app.include_router(catalog_router)
 
 
 @app.middleware("http")
