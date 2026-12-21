@@ -11,9 +11,12 @@ from typing import Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Response
+from leitstand_rf.plan import Limits
 from leitstand_rf.variants import Inputs
 from playwright.async_api import async_playwright
 from pydantic import BaseModel, ConfigDict, Field
+
+from .process import execute
 
 BASE = "http://127.0.0.1:8090"
 WORK = Path("/work")
@@ -163,26 +166,25 @@ async def main():
         serving = asyncio.create_task(server.serve())
         while not server.started:
             await asyncio.sleep(0.02)
-        rf = await asyncio.create_subprocess_exec(
-            "robot",
-            "--console",
-            "none",
-            "--listener",
-            "/src/apps/runner/listener.py",
-            "--outputdir",
-            "/work",
-            *inputs.arguments(),
-            "/work/source/" + suite,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.DEVNULL,
+        limits = Limits.model_validate_json((WORK / "limits.json").read_bytes())
+        rf = asyncio.create_task(
+            execute(
+                WORK,
+                WORK / "source" / suite,
+                ["--listener", "/src/apps/runner/listener.py", *inputs.arguments()],
+                limits,
+            )
         )
-        (WORK / "started").touch()
+        while not (WORK / "started").exists() and not rf.done():
+            await asyncio.sleep(0.01)
         await page.goto(BASE + ("/login" if scenario == "mfa" else "/home"))
         if scenario == "mfa":
-            app.state.deadline = time.time() + min(p.seconds for p in inputs.profiles)
+            app.state.deadline = time.time() + min(
+                limits.login_seconds, *(p.seconds for p in inputs.profiles)
+            )
             (WORK / "deadline").write_text(str(app.state.deadline))
             phase("login")
-        while True:
+        while not rf.done():
             if (WORK / "cancel").exists() or (
                 scenario == "mfa" and time.time() >= app.state.deadline
             ):
@@ -197,13 +199,7 @@ async def main():
                 Path("/tmp/ready").touch()
                 break
             await asyncio.sleep(0.05)
-        while rf.returncode is None:
-            if (WORK / "cancel").exists() and app.state.phase == "view":
-                phase("cancelled")
-                rf.terminate()
-                break
-            await asyncio.sleep(0.05)
-        await rf.wait()
+        await rf
         if app.state.phase == "view":
             phase("ended")
         server.should_exit = True

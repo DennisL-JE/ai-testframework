@@ -19,13 +19,13 @@ from apps.api.executions import ROOT, event, move, release
 from apps.api.releases import MANAGED
 from apps.api.storage import connect
 
-from .scopes import advance
+from .scopes import expire
 
 
 def claim(db):
-    advance(db)
+    expire(db)
     row = db.execute(
-        "select *,deadline<=now() as expired from execution where state='Wartend' order by ready limit 1 for update skip locked"
+        "select *,deadline<=now() as expired from execution where state='Wartend' and earliest<=clock_timestamp() order by ready,suite_id,execution_id limit 1 for update skip locked"
     ).fetchone()
     if not row:
         return None
@@ -41,8 +41,14 @@ def claim(db):
         return None
     plan = Plan.model_validate(row["plan"])
     entry = next((e for e in plan.entries if e.execution_id == key), None)
-    if not entry or entry.suite_id != row["suite_id"] or row["run_id"] != plan.run_id:
-        raise ValueError("Planbezug")
+    if (
+        not entry
+        or entry.suite_id != row["suite_id"]
+        or row["run_id"] != plan.run_id
+        or entry.variant_id != row["variant_id"]
+    ):
+        move(db, key, State.ABORTED, "Ungültiger Planbezug")
+        return None
     (ROOT / str(key)).mkdir(mode=0o700, exist_ok=True)
     if plan.inputs:
         inputs = plan.inputs.model_dump(mode="json")
@@ -80,6 +86,14 @@ def claim(db):
     except Exception:  # noqa: BLE001
         move(db, key, State.ABORTED, "Git-Stand nicht verfügbar")
         return None
+    (ROOT / str(key) / "limits.json").write_text(plan.limits.model_dump_json())
+    if db.execute(
+        "select clock_timestamp() >= deadline expired from execution where execution_id=%s",
+        (key,),
+    ).fetchone()["expired"]:
+        shutil.rmtree(ROOT / str(key))
+        expire(db)
+        return None
     move(db, key, State.RUNNING)
     return row
 
@@ -99,7 +113,10 @@ def monitor(db, key, folder):
         if not valid or row["expired"]:
             release(db, key)
     if (folder / "started").exists() and not row["rf_calls"]:
-        db.execute("update execution set rf_calls=1 where execution_id=%s", (key,))
+        db.execute(
+            "update execution set rf_calls=1,process_at=to_timestamp(%s) where execution_id=%s",
+            ((folder / "started").stat().st_mtime, key),
+        )
     if (folder / "phase").exists():
         phase = (folder / "phase").read_text()
         if (
@@ -217,6 +234,13 @@ def finish(db, row, folder, ok):
     }.get(state["phase"])
     if state["stop_requested"]:
         reason = "Manueller Abbruch"
+    if (folder / "limit").is_file() and not state["stop_requested"]:
+        reason = "Laufdauergrenze"
+        db.execute(
+            "update execution set error_class='Zeitgrenze erreicht' where execution_id=%s",
+            (key,),
+        )
+        event(db, key, "technical", reason)
     if ok and (folder / "output.xml").is_file():
         receive(db, Plan.model_validate(row["plan"]), folder)
     else:
@@ -250,6 +274,7 @@ def main():
                 json.dumps(
                     {
                         "execution": str(key),
+                        "budget": row["duration_seconds"] + row["login_seconds"],
                         "scenario": row["scenario"],
                         "profile": "demo" if row["suite_id"] in MANAGED else "catalog",
                         "image": sys.argv[1],
@@ -261,6 +286,7 @@ def main():
 
             while not select.select([sys.stdin], [], [], 0.1)[0]:
                 with db.transaction():
+                    expire(db)
                     monitor(db, key, folder)
             status = sys.stdin.readline().strip()
             try:

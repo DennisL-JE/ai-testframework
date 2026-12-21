@@ -1,5 +1,5 @@
 set -eu
-docker run --rm --network none -u 0 -v "$PWD/$1:/previous:ro" aitf-app:1 sh -eu -c '
+docker run --rm --network none -u 0 -v "$PWD/$1:/previous:ro" "${TARGET_IMAGE:-aitf-app:1}" sh -eu -c '
 mkdir /jobs /remote
 git init -q -b main /tmp/previous
 cp -R /previous/examples/. /tmp/previous/

@@ -9,7 +9,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from leitstand_rf.plan import Entry, Manifest, Plan
-from leitstand_rf.state import State, transition
+from leitstand_rf.state import State, aggregate, transition
 from leitstand_rf.variants import Choice, select
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict
@@ -19,6 +19,7 @@ from apps.runner.gateway import Input
 from .catalog import SHA
 from .identity import User, admin, audit, current, digest
 from .parameters import read
+from .profiles import profile
 from .releases import DEMO, active
 from .storage import connect
 
@@ -26,7 +27,7 @@ router = APIRouter(prefix="/api/v1/runs")
 Viewer = Annotated[User, Depends(current)]
 Operator = Annotated[User, Depends(admin)]
 ROOT = Path("/jobs")
-PUBLIC = """execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,blocked_by,coalesce((select revision from decision where seq=execution.decision_id),plan->>'commit') as revision,plan->'inputs'->'mapping' as variant,plan->'inputs'->>'revision' as settings_revision"""
+PUBLIC = """accepted,earliest,deadline,duration_seconds,window_seconds,process_at,error_class,execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,blocked_by,coalesce((select revision from decision where seq=execution.decision_id),plan->>'commit') as revision,plan->'inputs'->'mapping' as variant,plan->'inputs'->>'revision' as settings_revision"""
 
 
 class Order(BaseModel):
@@ -56,7 +57,7 @@ def release(db, key):
     )
 
 
-def move(db, key, target, reason=None):
+def move(db, key, target, reason=None, ready=None):
     row = db.execute(
         "select state,actor,apps,channel from execution where execution_id=%s for update",
         (key,),
@@ -68,8 +69,8 @@ def move(db, key, target, reason=None):
     )
     if state == State.WAITING:
         db.execute(
-            "update execution set ready=clock_timestamp(), deadline=clock_timestamp()+interval '30 minutes' where execution_id=%s",
-            (key,),
+            "update execution set ready=coalesce(%s,accepted), earliest=coalesce(%s,accepted), deadline=coalesce(%s,accepted)+make_interval(secs=>window_seconds) where execution_id=%s",
+            (ready, ready, ready, key),
         )
     elif state == State.RUNNING:
         db.execute(
@@ -130,7 +131,12 @@ def start(order: Order, user: Viewer) -> dict:
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
         entry = Entry(suite_id=order.suite_id, variant_id=choice.identity)
-        plan = Plan(entries=(entry,), commit=release["revision"], inputs=inputs)
+        plan = Plan(
+            limits=profile(db),
+            entries=(entry,),
+            commit=release["revision"],
+            inputs=inputs,
+        )
         db.execute(
             "insert into execution(execution_id,run_id,suite_id,variant_id,actor,scenario,request_id,plan,state,apps,decision_id,selection,requested_revision) values(%s,%s,%s,%s,%s,%s,%s,%s,'Wartend',%s,%s,%s,%s)",
             (
@@ -162,7 +168,9 @@ def runs(user: Viewer) -> list[dict]:
     with connect() as db:
         return list(
             db.execute(
-                "select " + PUBLIC + " from execution order by ready desc limit 50"
+                "select "
+                + PUBLIC
+                + " from execution order by accepted desc,execution_id limit 50"
             )
         )
 
@@ -181,6 +189,7 @@ def details(key: UUID, user: Viewer, after: int = 0) -> dict:
                 (row["run_id"],),
             )
         )
+        row["run_state"] = aggregate(s["state"] for s in row["siblings"])
         row["bindings"] = (
             list(
                 db.execute(
@@ -226,9 +235,9 @@ def stop(key: UUID, user: Viewer) -> dict:
             )
         ):
             raise HTTPException(403, "Kein Abbruchrecht")
-        if not row or row["state"] not in ("Wartend", "Laufend"):
+        if not row or row["state"] not in ("Geplant", "Wartend", "Laufend"):
             raise HTTPException(409, "Lauf beendet")
-        if row["state"] == "Wartend":
+        if row["state"] in ("Geplant", "Wartend"):
             move(db, key, State.ABORTED, "Manueller Abbruch")
         else:
             db.execute(
@@ -357,3 +366,83 @@ def live(key: UUID, session: UUID, body: Control, request: Request, user: Viewer
                 return {"accepted": True}
         except httpx.HTTPError:
             raise HTTPException(409, "Sitzung wechselt") from None
+
+
+class Restart(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request_id: UUID
+
+
+@router.post("/{key}/restart", status_code=202)
+def restart(key: UUID, data: Restart, user: Viewer) -> dict:
+    from . import scopes
+
+    with connect() as db:
+        row = db.execute(
+            "select * from execution where execution_id=%s", (key,)
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Ausführung nicht gefunden")
+        if not user.allowed(row["apps"]) or (
+            row["actor"] != user.name and user.role != "Admin"
+        ):
+            raise HTTPException(403, "Keine Neustartberechtigung")
+        if db.execute(
+            "select 1 from execution where run_id=%s and state in ('Geplant','Wartend','Laufend')",
+            (row["run_id"],),
+        ).fetchone():
+            raise HTTPException(409, "Lauf noch aktiv")
+        original = db.execute(
+            "select * from scope_run where run_id=%s", (row["run_id"],)
+        ).fetchone()
+        if original:
+            if data.request_id == original["request_id"]:
+                raise HTTPException(409, "Neuer Startschlüssel erforderlich")
+            body = dict(original["body"])
+            name = body.pop("key")
+            body["request_id"] = data.request_id
+            return scopes.start(name, scopes.Start.model_validate(body), user)
+        if data.request_id == row["request_id"]:
+            raise HTTPException(409, "Neuer Startschlüssel erforderlich")
+        selection = row["plan"]["inputs"]["mapping"]
+        request = Order(
+            request_id=data.request_id,
+            suite_id=row["suite_id"],
+            scenario=row["scenario"],
+            selection=Choice.model_validate(
+                {k: selection[k] for k in Choice.model_fields}
+            ),
+            settings_revision=row["plan"]["inputs"]["revision"],
+        )
+        return scopes.ticket(db, start(request, user)["run_id"])
+
+
+@router.post("/{key}/stop-all")
+def stop_all(key: UUID, user: Viewer) -> dict:
+    with connect() as db:
+        rows = list(
+            db.execute(
+                "select * from execution where run_id=(select run_id from execution where execution_id=%s) order by suite_id for update",
+                (key,),
+            )
+        )
+        if not rows:
+            raise HTTPException(404, "Lauf nicht gefunden")
+        for row in rows:
+            if user.role != "Admin" and (
+                row["actor"] != user.name
+                or row["channel"] != "web"
+                or not user.allowed(row["apps"])
+            ):
+                raise HTTPException(403, "Kein Abbruchrecht")
+            current_key = row["execution_id"]
+            if row["state"] == "Laufend":
+                db.execute(
+                    "update execution set stop_requested=true where execution_id=%s",
+                    (current_key,),
+                )
+                release(db, current_key)
+            elif row["state"] in ("Wartend", "Geplant"):
+                move(db, current_key, State.ABORTED, "Manueller Abbruch")
+        audit(db, user.name, "Gesamtabbruch", str(rows[0]["run_id"]))
+        return {"accepted": True}

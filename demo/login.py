@@ -49,6 +49,12 @@ def detail():
         + site
         + "</h1><p>Auftrag "
         + field
+        + '<span id="company">1000</span>'
+        + (
+            ""
+            if os.environ.get("SCENARIO") == "customer-missing"
+            else f'<span id="customer">K-{order}</span>'
+        )
         + '</p><label>Notiz <input autocomplete="off"></label>'
     )
 

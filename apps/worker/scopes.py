@@ -4,9 +4,10 @@ from leitstand_rf.state import State
 from apps.api.executions import move
 
 
-def advance(db):
+def advance(db, run_id=None):
     for run in db.execute(
-        "select * from scope_run s where exists(select 1 from execution e where e.run_id=s.run_id and state='Geplant') order by run_id for update of s"
+        "select * from scope_run s where (%s::uuid is null or s.run_id=%s) and exists(select 1 from execution e where e.run_id=s.run_id and state='Geplant') order by run_id for update of s",
+        (run_id, run_id),
     ):
         graph = Graph.model_validate(run["graph"])
         nodes = {n.suite: n for n in graph.nodes}
@@ -43,7 +44,14 @@ def advance(db):
                     row["reason"],
                 )
             )
-        for row in rows:
+        from graphlib import TopologicalSorter
+
+        order = tuple(
+            TopologicalSorter(
+                {n.suite: n.predecessors for n in graph.nodes}
+            ).static_order()
+        )
+        for row in sorted(rows, key=lambda r: order.index(r["suite_id"])):
             if row["state"] != "Geplant":
                 continue
             values = row["plan"]["inputs"]["mapping"]
@@ -67,4 +75,59 @@ def advance(db):
                     "insert into binding values(%s,%s,%s,%s,%s)",
                     (key, value.target, value.source, value.output, value.value),
                 )
-            move(db, key, decision.state, decision.reason)
+            dependencies = nodes[row["suite_id"]].predecessors
+            ready = max(
+                (
+                    r["ended"]
+                    for r in rows
+                    if r["suite_id"] in dependencies
+                    and r["ended"]
+                    and r["variant_id"] == row["variant_id"]
+                ),
+                default=row["accepted"],
+            )
+            move(db, key, decision.state, decision.reason, ready)
+            if decision.cause:
+                previous = [
+                    Result(
+                        r.run,
+                        r.variant,
+                        r.suite,
+                        r.execution,
+                        State.BLOCKED,
+                        cause=decision.cause,
+                        reason=decision.reason,
+                    )
+                    if r.execution == key
+                    else r
+                    for r in previous
+                ]
+
+
+def expire(db, instant=None):
+    """Prüft auch während ein anderer Prozess den einzigen Platz belegt."""
+    advance(db)
+    now = instant or db.execute("select clock_timestamp() t").fetchone()["t"]
+    expired = db.execute(
+        "select distinct run_id from execution where state='Wartend' and deadline<=%s order by run_id",
+        (now,),
+    )
+    for item in expired:
+        rows = list(
+            db.execute(
+                "select * from execution where run_id=%s order by execution_id for update",
+                (item["run_id"],),
+            )
+        )
+        empty = not any(
+            r["started"]
+            or r["state"] in ("Abgebrochen", "Blockiert")
+            or (r["state"] == "Wartend" and r["deadline"] > now)
+            for r in rows
+        )
+        for r in rows:
+            if (r["state"] == "Wartend" and r["deadline"] <= now) or (
+                empty and r["state"] == "Geplant"
+            ):
+                move(db, r["execution_id"], State.MISSED, "Startfenster abgelaufen")
+        advance(db, item["run_id"])

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {ref,onMounted,onUnmounted,computed} from 'vue'
+import Profiles from "./Profiles.vue"
 import Scopes from "./Scopes.vue"
 import {request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
@@ -11,11 +12,11 @@ type Run={
  bindings:{target:string,value:string,source_id?:string,field?:string}[],
  variant?:Mapping,settings_revision?:string,
  suite_id:string,apps:string[],revision:string,execution_id:string,run_id:string,session_id:string,scenario:string,actor:string,state:string,
- ready:string,phase:string,reason:string,controller:string,login_deadline:string,manual:boolean,
+ run_state:string,accepted:string,deadline?:string,error_class?:string,duration_seconds:number,ready?:string,phase:string,reason:string,controller:string,login_deadline:string,manual:boolean,
  events:{sequence:number,detail:string,kind:string}[],result?:{tests:Test[]},
  influence:{actor:string,started:string,ended:string}[]
 }
-const options:Record<string,string>={normal:'Ohne MFA',missing:'Fehlendes Feld',mfa:'MFA erforderlich'}
+const options:Record<string,string>={normal:'Ohne MFA',missing:'Fehlendes Feld',mfa:'MFA erforderlich','customer-missing':'Kunde fehlt'}
 const runs=ref<Run[]>([])
 const selected=ref<Run>()
 const scenario=ref('normal')
@@ -152,6 +153,21 @@ async function start(){
   }catch(e){message.value=(e as Error).message}
   finally{busy.value=false}
 }
+async function runAction(action:string){
+  const current=selected.value
+  if(!current)return
+  busy.value=true
+  message.value=''
+  try{
+    const result=await request<{entries:{execution_id:string,suite_id:string}[]}>('runs/'+current.execution_id+'/'+action,'POST',action==='restart'?{request_id:uuid()}:undefined)
+    if(action==='restart'){
+      const first=result.entries.find(e=>e.suite_id==='order-read')??result.entries[0]
+      await show(first.execution_id)
+    }
+    await refresh()
+  }catch(e){message.value=(e as Error).message}
+  finally{busy.value=false}
+}
 function send(action:string,values:object){
   if(control.value)command('input',{action,...values,phase:selected.value?.phase,expires:0})
 }
@@ -168,7 +184,7 @@ function type(e:KeyboardEvent){
   <div class="row"><h1>Auftrag prüfen</h1>
     <div v-if="allowed.length" class="row">
       <label>Aktive Suite<select v-model="suite" aria-label="Aktive Suite"><option v-for="v in allowed" :key="v.suite" :value="v.suite">{{v.suite}} · {{v.revision.slice(0,10)}}</option></select></label>
-      <select v-if="suite==='order-demo'" v-model="scenario" aria-label="Szenario"><option v-for="(label,value) in options" :key="value" :value="value">{{label}}</option></select>
+      <select v-if="suite==='order-demo'" v-model="scenario" aria-label="Szenario"><option v-for="value in ['normal','missing','mfa']" :key="value" :value="value">{{options[value]}}</option></select>
       <button :disabled="busy||!variant" @click="start">{{busy?'Startet …':'Test starten'}}</button>
     </div>
     <span v-else>Keine aktive Suite mit passender Zuordnung.</span>
@@ -184,16 +200,24 @@ function type(e:KeyboardEvent){
     <p v-if="variant">1 Ausführung · {{variant.customer}} · {{variant.product}} · Parameterstand {{revision.slice(0,10)}}</p>
     <p v-else>{{areas.length?'Vertriebsbereich auswählen.':'Keine passende Zuordnung.'}}</p>
   </fieldset>
+  <Profiles v-if="isAdmin"/>
   <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
   <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
   <p v-if="message" role="alert">{{message}}</p>
   <p v-if="!runs.length">Es liegen noch keine Testläufe vor.</p>
   <template v-if="selected">
     <div class="summary">
-      <div class="row"><b>{{options[selected.scenario]}} · {{selected.state}}</b><span>{{format(selected.ready)}}</span></div>
+      <div class="row"><b>{{options[selected.scenario]}} · {{selected.state}}</b><span>{{format(selected.ready||selected.accepted)}}</span></div>
       <p>{{selected.suite_id}} · Git {{selected.revision}}</p>
       <p v-if="selected.variant">{{selected.variant.environment}} · {{selected.variant.company}} · {{selected.variant.organization}} / {{selected.variant.channel}} / {{selected.variant.division}} · {{selected.variant.customer}} · {{selected.variant.product}} · {{selected.settings_revision?.slice(0,10)}}</p>
       <p>Ausführung {{selected.execution_id}}</p>
+      <p>Laufzustand · {{selected.run_state}} · Laufdauergrenze {{selected.duration_seconds}} s</p>
+      <p v-if="selected.ready&&selected.deadline">Bereit {{format(selected.ready)}} · Start vor {{format(selected.deadline)}}</p>
+      <strong v-if="selected.error_class">{{selected.error_class}} · </strong>
+      <template v-if="isAdmin||own">
+        <button v-if="!['Geplant','Wartend','Laufend'].includes(selected.run_state)" :disabled="busy" @click="runAction('restart')">{{selected.siblings.length>1?'Scope neu starten':'Suite neu starten'}}</button>
+        <button v-else-if="selected.siblings.length>1" :disabled="busy" class="secondary" @click="runAction('stop-all')">Gesamten Lauf abbrechen</button>
+      </template>
       <template v-if="selected.siblings?.length>1">
         <h3>Scope · {{selected.run_id}}</h3>
         <div class="row">
@@ -217,7 +241,7 @@ function type(e:KeyboardEvent){
         <button v-if="live" class="secondary" @click="close">Ansicht schließen</button>
         <button v-if="isAdmin||own" class="secondary" @click="request('runs/'+selected.execution_id+'/stop','POST')">Abbrechen</button>
       </div>
-      <button v-if="selected.state==='Wartend'&&(isAdmin||own)" @click="request('runs/'+selected.execution_id+'/stop','POST')">Abbrechen</button>
+      <button v-if="['Geplant','Wartend'].includes(selected.state)&&(isAdmin||own)" @click="request('runs/'+selected.execution_id+'/stop','POST')">Abbrechen</button>
       <div v-if="live">
         <p>{{control?'Steuerung aktiv · Der Test läuft weiter':'Schreibgeschützte Ansicht'}}</p>
         <img v-if="frame" :src="frame" alt="Live-Browser" tabindex="0" draggable="false" @click="click" @keydown="type" @wheel.prevent="send('scroll',{delta:Math.sign($event.deltaY)*180})">
@@ -227,6 +251,7 @@ function type(e:KeyboardEvent){
       <template v-if="selected.result">
         <details v-for="test in selected.result.tests" :key="test.name" open>
           <summary><b>{{test.status}} · {{test.name}}</b></summary>
+          <p v-if="test.tags.includes('robot:exit')">Abbruchbedingt nicht ausgeführt</p>
           <p>{{test.tags.join(' · ')}}</p>
           <p v-for="step in test.steps" :key="step.name">{{step.status}} · {{step.name}}</p>
         </details>
@@ -235,7 +260,7 @@ function type(e:KeyboardEvent){
     </div>
     <h2>Letzte Testläufe</h2>
     <button class="history row" v-for="run in runs" :key="run.execution_id" @click="show(run.execution_id)">
-      <span>{{format(run.ready)}} · {{run.actor}}</span><span>{{options[run.scenario]}}</span><b>{{run.state}}</b>
+      <span>{{format(run.ready||run.accepted)}} · {{run.actor}}</span><span>{{options[run.scenario]}}</span><b>{{run.state}}</b>
     </button>
   </template>
 </section>

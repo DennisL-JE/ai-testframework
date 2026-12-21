@@ -38,7 +38,15 @@ class Entry(Contract):
     selection: Selection = Selection()
 
 
+class Limits(Contract):
+    version: int = Field(default=1, gt=0, strict=True)
+    window_seconds: int = Field(default=1800, gt=0, le=604800, strict=True)
+    duration_seconds: int = Field(default=7200, gt=0, le=604800, strict=True)
+    login_seconds: int = Field(default=900, gt=0, le=86400, strict=True)
+
+
 class Plan(Contract):
+    limits: Limits = Limits()
     schema_version: Literal[1] = 1
     run_id: UUID = Field(default_factory=uuid4)
     commit: str = Field(pattern="^[0-9a-f]{40}$")

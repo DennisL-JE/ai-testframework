@@ -14,6 +14,7 @@ from .drafts import router as drafts_router
 from .executions import router as run_router
 from .identity import router, seed
 from .parameters import router as parameters_router
+from .profiles import router as profiles_router
 from .releases import router as releases_router
 from .releases import seed_release
 from .reporting import router as reporting_router
@@ -81,6 +82,7 @@ app.include_router(releases_router)
 app.include_router(scopes_router)
 app.include_router(parameters_router)
 app.include_router(run_router)
+app.include_router(profiles_router)
 app.include_router(catalog_router)
 app.include_router(validation_router)
 

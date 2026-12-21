@@ -83,7 +83,7 @@ def command(project, image, job):
         "profile": "demo",
         "scenario": job["scenario"],
         "image": image,
-    } or job["scenario"] not in ("normal", "mfa", "missing"):
+    } or job["scenario"] not in ("normal", "mfa", "missing", "customer-missing"):
         raise ValueError("Auftrag abgewiesen")
     return sandbox(project, image, key) + [
         "--mount",
@@ -137,12 +137,16 @@ def main(project, worker, image, mode):
                 channel.stdin.write(verdict + "\n")
                 channel.stdin.flush()
                 continue
-            args = command(project, image, json.loads(raw))
+            job = json.loads(raw)
+            budget = job.pop("budget")
+            if type(budget) is not int or not 1 <= budget <= 691200:
+                raise ValueError("Unzulässige Dauer")
+            args = command(project, image, job)
             with subprocess.Popen(
                 args, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL
             ) as runner:
                 try:
-                    result = runner.wait(timeout=100)
+                    result = runner.wait(timeout=budget + 45)
                 except subprocess.TimeoutExpired:
                     subprocess.run(["docker", "stop", "-t", "2", args[5]], check=False)
                     result = 1

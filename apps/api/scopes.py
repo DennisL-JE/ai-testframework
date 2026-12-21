@@ -14,6 +14,7 @@ from .catalog import REMOTE, SHA, checkout, git
 from .executions import event
 from .identity import User, admin, audit, current
 from .parameters import read
+from .profiles import profile
 from .releases import active
 from .storage import connect
 
@@ -32,7 +33,7 @@ class Start(Model):
     revision: SHA
     settings_revision: SHA
     selection: Choice
-    scenario: Literal["normal", "omit", "missing"] = "normal"
+    scenario: Literal["normal", "omit", "missing", "customer-missing", "mfa"] = "normal"
 
 
 def load():
@@ -158,7 +159,9 @@ def start(key: str, data: Start, user: Annotated[User, Depends(current)]) -> dic
             )
             for suite, r in releases.items()
         )
-        plan = Plan(entries=entries, commit=data.revision, inputs=inputs)
+        plan = Plan(
+            limits=profile(db), entries=entries, commit=data.revision, inputs=inputs
+        )
         db.execute(
             "insert into scope_run values(%s,%s,%s,%s,%s,%s)",
             (
@@ -172,7 +175,11 @@ def start(key: str, data: Start, user: Annotated[User, Depends(current)]) -> dic
         )
         for entry in entries:
             first = entry.suite_id == "order-read"
-            scenario = "missing" if first and data.scenario == "missing" else "normal"
+            scenario = (
+                data.scenario
+                if first and data.scenario not in ("omit", "normal")
+                else "normal"
+            )
             db.execute(
                 "insert into execution(execution_id,run_id,suite_id,variant_id,actor,scenario,request_id,plan,state,apps,decision_id,selection,requested_revision,omit_output) values(%s,%s,%s,%s,%s,%s,%s,%s,'Geplant',%s,%s,%s,%s,%s)",
                 (
@@ -192,5 +199,8 @@ def start(key: str, data: Start, user: Annotated[User, Depends(current)]) -> dic
                 ),
             )
             event(db, entry.execution_id, "state", "Geplant")
+        from apps.worker.scopes import advance
+
+        advance(db, plan.run_id)
         audit(db, user.name, "Scope gestartet", str(plan.run_id))
         return ticket(db, plan.run_id)

@@ -1,12 +1,13 @@
 """Führt exakt die freigegebene native Suite im lokalen QS-Netz aus."""
 
-import subprocess
+import asyncio
 import sys
-import time
 from pathlib import Path
 
+from leitstand_rf.plan import Limits
 from leitstand_rf.variants import Inputs
 
+from .process import execute
 from .validate import static
 
 
@@ -21,16 +22,9 @@ def run():
         or not static(root)
     ):
         return 2
-    with subprocess.Popen(
-        ["robot", "--outputdir", work, "--console", "none", *inputs.arguments(), suite]
-    ) as rf:
-        (work / "started").touch()
-        while rf.poll() is None:
-            if (work / "cancel").exists():
-                rf.terminate()
-                return 2
-            time.sleep(0.1)
-        return 0 if (work / "output.xml").is_file() else 2
+    limits = Limits.model_validate_json((work / "limits.json").read_bytes())
+    asyncio.run(execute(work, suite, inputs.arguments(), limits))
+    return 0 if (work / "output.xml").is_file() else 2
 
 
 if __name__ == "__main__":
