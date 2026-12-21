@@ -445,3 +445,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T23` im Archiv 19a6bf4, Exit 0. [104 Tests](T23.json) in 519,71 Sekunden. 2 Erstprüfungen und 1 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T24.
+
+### 22.12.2026 00:31 · T24 aktiv · Erstellungsdialog und geführte Probe
+
+- Entwurf 7fc17e7 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 9 Erstprüfungen und 13 Wiederholungen.
+- Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T24` ausführen. Fortschritt über `tail -5 /tmp/aitf-T24.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
