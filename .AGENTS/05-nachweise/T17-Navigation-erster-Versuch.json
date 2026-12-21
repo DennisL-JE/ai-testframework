@@ -1,0 +1,15 @@
+{
+  "snapshot": "a364bdf",
+  "tests": [
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 15.709
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "failed",
+      "seconds": 19.724
+    }
+  ]
+}
