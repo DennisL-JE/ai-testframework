@@ -511,3 +511,48 @@ def test_EXEC_025_A01_no_result(tmp_path):
         assert not db.execute(
             "select 1 from outcome where execution_id=%s", (key,)
         ).fetchone()
+
+
+def test_EXEC_025_A02_incomplete_xml(tmp_path):
+    from leitstand_rf.plan import Entry, Plan
+    from leitstand_rf.state import State
+
+    from apps.api.executions import move
+    from apps.worker.queue import finish
+
+    entry = Entry(suite_id="stock", variant_id="V1")
+    key = entry.execution_id
+    folder = tmp_path / str(key)
+    folder.mkdir()
+    plan = Plan(entries=(entry,), commit="a" * 40)
+    (folder / "started").touch()
+    (folder / "limit").touch()
+    (folder / "output.xml").write_text("<robot>")
+    with connect() as db, db.transaction(force_rollback=True):
+        row = db.execute(
+            """insert into execution(execution_id,run_id,suite_id,variant_id,actor,scenario,request_id,plan,state)
+            values(%s,%s,'stock','V1','admin','normal',%s,%s,'Wartend') returning *""",
+            (key, plan.run_id, uuid4(), Jsonb(plan.model_dump(mode="json"))),
+        ).fetchone()
+        move(db, key, State.RUNNING)
+        finish(db, row, folder, True)
+        state = db.execute(
+            "select state,reason,error_class,rf_calls from execution where execution_id=%s",
+            (key,),
+        ).fetchone()
+        assert state == {
+            "state": "Abgebrochen",
+            "reason": "Laufdauergrenze",
+            "error_class": "Zeitgrenze erreicht",
+            "rf_calls": 1,
+        }
+        assert not db.execute(
+            "select 1 from outcome where execution_id=%s", (key,)
+        ).fetchone()
+        assert [
+            r["detail"]
+            for r in db.execute(
+                "select detail from event where execution_id=%s and kind='technical' order by sequence",
+                (key,),
+            )
+        ] == ["Laufdauergrenze", "Unvollständiges oder ungültiges RF-Ergebnis"]

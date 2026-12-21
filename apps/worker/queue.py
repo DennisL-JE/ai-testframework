@@ -13,6 +13,7 @@ from leitstand_rf.plan import Plan, manifest
 from leitstand_rf.state import State
 from psycopg.types.json import Jsonb
 from robot.api import ExecutionResult
+from robot.errors import DataError
 
 from apps.api.catalog import checkout
 from apps.api.executions import ROOT, event, move, release
@@ -242,7 +243,14 @@ def finish(db, row, folder, ok):
         )
         event(db, key, "technical", reason)
     if ok and (folder / "output.xml").is_file():
-        receive(db, Plan.model_validate(row["plan"]), folder)
+        try:
+            # Eine abgebrochene Übertragung darf den technischen Grund nicht
+            # zurückrollen oder einzelne Ausgaben für Nachfolger veröffentlichen.
+            with db.transaction():
+                receive(db, Plan.model_validate(row["plan"]), folder)
+        except (OSError, ValueError, DataError):
+            event(db, key, "technical", "Unvollständiges oder ungültiges RF-Ergebnis")
+            reason = reason or "Ergebnis unlesbar"
     else:
         reason = reason or "Runner ohne Ergebnis"
     move(db, key, State.ABORTED if reason else State.FINISHED, reason)
