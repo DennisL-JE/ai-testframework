@@ -47,6 +47,7 @@ TASKS = [
     "T27",
     "T28",
     "T29",
+    "T30",
 ]
 DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05", "M06", "M07"]
 
@@ -397,15 +398,19 @@ def check(task):
                 "-m",
                 "tools.mb_authorize",
             )
-        from faults import loss
+        from faults import loss, restart
 
-        with loss(project.name, cli, task >= "T16") as control:
+        with (
+            loss(project.name, cli, task >= "T16") as control,
+            restart(project.name, cli, task >= "T30") as probe,
+        ):
             project.compose(
                 "run",
                 "--rm",
                 "--no-deps",
                 *volumes,
                 *control,
+                *probe,
                 "tests",
                 "python",
                 "-m",

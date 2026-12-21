@@ -350,3 +350,13 @@ Die Demo unterstützt eine kalte Vollsicherung. Das Verfahren setzt Docker auf d
 3. Ausstehende Schreibvorgänge anhand des tatsächlichen Zielzustands abgleichen. Die ursprüngliche Ausführungs-ID, die Zahl der RF-Aufrufe und die Freigabehistorie prüfen. Die Demo erst jetzt vom gesicherten Stand starten. Vor Aktivierung den letzten bestätigten und nicht widerrufenen Commit prüfen. Keinen laufenden Git-Zweig pauschal freigeben. Technisches Metabase-Konto gegebenenfalls neu autorisieren, Berichte öffnen und Modellzuordnungen einzeln prüfen. Niemals ungeklärte Aktionen erneut senden.
 
 Der MVP enthält das manuelle Sicherungsskript und die Rückkehrprobe. Stündliche Sicherungen, externe Aufbewahrung, tägliche Rotation, automatische Quartalsübungen und eine zugesicherte Wiederanlaufzeit müssen betrieblich separat belegt werden.
+
+## T30 · Dienstzustand und Neustart
+
+Als Admin „Dienstzustand und Neustarts“ öffnen. Der unabhängige Dienst monitor ruft den Bereitschaftsweg der API im internen Netz ab. Der Weg prüft auch die Plattformdatenbank. Die Anzeige benennt den Zeitpunkt, kennzeichnet Messungen über fünf Sekunden als veraltet und zeigt die letzten 30 Zustandswechsel und Prozessstarts innerhalb der Auditfrist. Bei nicht erreichbarer Datenbank schreibt der Monitor einen festen Hinweis in sein Containerprotokoll. Er erhält weder Zugang zum Docker-Socket noch Ausführungsrechte. Die Messung ersetzt keine unabhängige Prüfung des Hosts.
+
+Die laufenden Portalprozesse verwenden die Compose-Neustartregel unless-stopped. Ein fehlgeschlagener Healthcheck ist ein Diagnosehinweis. Ein tatsächlich beendeter Prozess löst den Neustart aus. Ein administrativ gestoppter Dienst bleibt gestoppt. Nach einem Ausfall zuerst `docker compose -p aitf-m07 -f deploy/compose.yaml ps` mit der Umgebungsvariable VAULT für die betreffende Demo und das Betriebsprotokoll prüfen. Keinen fachlichen Start zur Fehlerbehebung wiederholen. Der Verlust des RF-Prozesses führt zu einem technischen Abbruch und erfordert eine neue Startentscheidung.
+
+Die Ausfallprobe in check T30 und höheren Prüfungen beendet ausschließlich den API-Prozess eines eigens dafür erzeugten Testprojekts. Der Host prüft vor dem Signal Projektkennung, Dienstname, Container-ID und Gesundheit. Nach dem Neustart prüft er Container-ID und Docker-Neustartzähler. Der Test kontrolliert über dasselbe Konto den Ereignisverlauf, die ursprüngliche Sitzung und die Anzahl der Robot-Aufrufe.
+
+Migration 020 ergänzt eine Messzeile und die Ereignishistorie. Zur Rückkehr die vorher gesicherte Kombination aus Datenbank, Git, Konfiguration und Images verwenden. Monatsverfügbarkeit, zusätzliche Runner und die Skalierungsprobe gehören zum Vollausbau.

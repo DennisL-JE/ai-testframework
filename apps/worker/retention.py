@@ -40,6 +40,7 @@ def sweep(db, root, now=None, force=False):
         where least(f.report_until,x.detail_at,x.overview_at,x.cause_at)<=%s)""",
         (now,),
     )
+    db.execute("delete from service_event where recorded+keep_for('audit')<=%s", (now,))
     total = 0
     for row in db.execute(
         """select * from expiry where raw_at<=%s or detail_at<=%s or overview_at<=%s or cause_at<=%s

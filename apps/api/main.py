@@ -2,8 +2,9 @@ import logging
 import secrets
 from contextlib import asynccontextmanager
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -15,7 +16,7 @@ from .catalog import router as catalog_router
 from .drafts import router as drafts_router
 from .executions import router as run_router
 from .followup import router as followup_router
-from .identity import router, seed
+from .identity import User, admin, router, seed
 from .insights import router as insights_router
 from .models import router as models_router
 from .parameters import router as parameters_router
@@ -41,6 +42,7 @@ async def lifespan(app: FastAPI):
         migrate(db)
         seed(db)
         seed_release(db)
+        db.execute("insert into service_event(event) values('Portal gestartet')")
     for logger in (logging.getLogger(), logging.getLogger("uvicorn")):
         for handler in logger.handlers:
             handler.addFilter(SafeLog())
@@ -73,6 +75,26 @@ class Health(BaseModel):
             ]
         }
     }
+
+
+@app.get(
+    "/api/v1/service",
+    responses={
+        200: {
+            "content": {"application/json": {"example": {"events": [], "probe": None}}}
+        }
+    },
+)
+def service(user: Annotated[User, Depends(admin)]) -> dict:
+    with connect() as db:
+        return {
+            "probe": db.execute(
+                "select ready,checked,checked<now()-interval '5 seconds' stale from service_probe"
+            ).fetchone(),
+            "events": db.execute(
+                "select * from service_event where recorded+keep_for('audit')>now() order by id desc limit 30"
+            ).fetchall(),
+        }
 
 
 @app.get("/api/v1/health")

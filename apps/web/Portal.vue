@@ -3,6 +3,7 @@ import {onMounted,ref} from 'vue'
 import {request,type User} from './client'
 import Parameters from "./Parameters.vue"
 import Drafts from "./Drafts.vue"
+import ServiceHealth from './ServiceHealth.vue'
 import Catalog from "./Catalog.vue"
 import Records from './Records.vue'
 import Runs from './Runs.vue'
@@ -63,6 +64,7 @@ async function logout(){
     <button v-if="user.role==='Admin'" class="secondary" @click="records=!records;settings=admin=catalog=drafts=false">{{records?'Zur Laufübersicht':'Erzeugte Daten'}}</button>
     <button class="secondary" @click="logout">Abmelden</button>
   </nav>
+  <ServiceHealth v-if="user.role==='Admin'"/>
   <Records v-if="records" :timezone="timezone"/>
   <Parameters v-else-if="settings"/>
   <Accounts v-else-if="admin" :actor="user"/>

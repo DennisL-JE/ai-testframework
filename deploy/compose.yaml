@@ -116,6 +116,14 @@ services:
     secrets: [db, model_key, source_reader]
     depends_on:
       api: {condition: service_healthy}
+  monitor:
+    image: ${COMPOSE_PROJECT_NAME}:runner
+    command: python -m apps.worker.monitor
+    restart: unless-stopped
+    read_only: true
+    secrets: [db]
+    depends_on:
+      api: {condition: service_healthy}
   retention:
     image: ${COMPOSE_PROJECT_NAME}:runner
     command: python -m apps.worker.retention
