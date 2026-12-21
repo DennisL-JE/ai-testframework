@@ -1,0 +1,10 @@
+{
+  "snapshot": "cd63645",
+  "tests": [
+    {
+      "test": "tests/test_T32.py::test_ACCESS_002_A01_browser_layout",
+      "result": "passed",
+      "seconds": 1.163
+    }
+  ]
+}

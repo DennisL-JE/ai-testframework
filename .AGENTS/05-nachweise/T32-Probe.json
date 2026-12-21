@@ -1,0 +1,10 @@
+{
+  "snapshot": "cd63645",
+  "tests": [
+    {
+      "test": "tests/test_T24.py::test_CREATE_001_A01_CREATE_010_A01_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 16.664
+    }
+  ]
+}

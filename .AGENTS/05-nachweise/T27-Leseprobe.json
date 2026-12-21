@@ -1,0 +1,10 @@
+{
+  "snapshot": "37277fd",
+  "tests": [
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_004_A01_qs_readers",
+      "result": "passed",
+      "seconds": 0.019
+    }
+  ]
+}
