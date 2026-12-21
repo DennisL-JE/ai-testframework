@@ -54,6 +54,13 @@ def main():
             try:
                 with checkout(row["revision"]) as source:
                     folder.mkdir(mode=0o700)
+                    if row["policy"] == "correction-v1":
+                        (folder / "suites").mkdir()
+                        for file in ("demo.robot", "handoff.py"):
+                            shutil.copyfile(
+                                source / "managed" / file, folder / "suites" / file
+                            )
+                        (folder / "correction").touch()
                     if row["policy"] == "guided-v1":
                         shutil.copytree(
                             source / "guide", folder / "suites", symlinks=True
@@ -61,7 +68,7 @@ def main():
                         (folder / "guided").touch()
                     for directory in (
                         ()
-                        if row["policy"] == "guided-v1"
+                        if row["policy"] in ("guided-v1", "correction-v1")
                         else ("suites", "resources", "catalog")
                     ):
                         shutil.copytree(

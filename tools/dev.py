@@ -45,8 +45,9 @@ TASKS = [
     "T24",
     "T25",
     "T27",
+    "T28",
 ]
-DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05", "M06"]
+DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05", "M06", "M07"]
 
 
 def run(*args, capture=False, **kwargs):
@@ -152,6 +153,8 @@ class Project:
             "source_reader",
             "recorder_key",
             "vector_key",
+            "jira_reader",
+            "jira_writer",
             "mb_admin",
             "mb_reader",
             "reporting",

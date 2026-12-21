@@ -110,7 +110,13 @@ def static(root: Path):
 
 def validate(root):
     try:
-        if (root / "guided").is_file():
+        if (root / "correction").is_file():
+            from leitstand_rf.correction import verified
+
+            if not verified(root / "suites"):
+                return "policy"
+            known = True
+        elif (root / "guided").is_file():
             from leitstand_rf.guided import verify
 
             folder = root / "suites"
@@ -134,7 +140,11 @@ def validate(root):
             "E",
             "--no-cache",
             root / "suites",
-            *([] if (root / "guided").is_file() else [root / "resources"]),
+            *(
+                []
+                if (root / "guided").is_file() or (root / "correction").is_file()
+                else [root / "resources"]
+            ),
         ],
         cwd="/tmp",
         timeout=20,

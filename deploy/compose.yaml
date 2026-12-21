@@ -87,6 +87,25 @@ services:
     command: sh demo/seed.sh
     volumes: [git:/remote,jobs:/jobs]
     network_mode: none
+  jira:
+    image: ${COMPOSE_PROJECT_NAME}:runner
+    command: uvicorn demo.jira:app --host 0.0.0.0 --no-access-log
+    restart: unless-stopped
+    read_only: true
+    networks: [ticketing]
+    volumes: [jira_data:/tickets]
+    secrets: [jira_reader,jira_writer]
+  ticketworker:
+    image: ${COMPOSE_PROJECT_NAME}:runner
+    command: python -m apps.worker.tickets
+    environment: {PORTAL_PORT: "${PORT:-8080}"}
+    restart: unless-stopped
+    read_only: true
+    networks: [default,ticketing]
+    volumes: [git:/remote:ro]
+    secrets: [db,jira_writer,jira_reader]
+    depends_on:
+      api: {condition: service_healthy}
   analysis:
     image: ${COMPOSE_PROJECT_NAME}:runner
     command: python -m apps.worker.analysis
@@ -172,8 +191,8 @@ services:
       db: {condition: service_healthy}
       seed: {condition: service_completed_successfully}
     volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote","jobs:/jobs:ro",trust:/trust:ro,report_secrets:/report-secrets]
-    secrets: [db, admin, sap, team, reporting, model_key, source_reader, recorder_key, vector_key]
-    networks: [default, provisioning, reader, capture]
+    secrets: [db, admin, sap, team, reporting, model_key, source_reader, recorder_key, vector_key, jira_reader]
+    networks: [default, provisioning, reader, capture,ticketing]
     environment: {MB_PORT: "${MB_PORT:-3000}"}
     healthcheck:
       test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health')"]
@@ -194,6 +213,8 @@ services:
     volumes: ["git:/remote:ro","jobs:/jobs:ro",trust:/trust:ro]
     shm_size: 1gb
 secrets:
+  jira_reader: {file: "${VAULT}/jira_reader"}
+  jira_writer: {file: "${VAULT}/jira_writer"}
   vector_key: {file: "${VAULT}/vector_key"}
   recorder_key: {file: "${VAULT}/recorder_key"}
   source_reader: {file: "${VAULT}/source_reader"}
@@ -209,6 +230,7 @@ secrets:
   reporting: {file: "${VAULT}/reporting"}
   mb: {file: "${VAULT}/mb"}
 volumes:
+  jira_data:
   trust:
   report_secrets:
   simulation_data:
@@ -217,6 +239,7 @@ volumes:
   git:
   jobs:
 networks:
+  ticketing: {internal: true}
   capture: {internal: true}
   default: {internal: true}
   simulation: {internal: true}

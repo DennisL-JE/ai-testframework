@@ -94,7 +94,17 @@ def chat(req: Request, body: dict):
     if isinstance(data, dict) and data.get("Antwortformat"):
         query = data.get("Frage", "")
         folded = query.casefold()
-        if data["Auftrag"] == "Fehleranalyse":
+        if data["Auftrag"] in ("Korrektur", "Jira"):
+            mismatch = "Antwortnummer 0000" in query
+            content = json.dumps(
+                {
+                    "patch": "Auskunft" if mismatch else "Feld",
+                    "description": "Die Auftragsnummer der CPI-Antwort weicht vom geöffneten Auftrag ab."
+                    if mismatch
+                    else "Das erwartete Auftragsfeld fehlt oder ist nicht lesbar.",
+                }
+            )
+        elif data["Auftrag"] == "Fehleranalyse":
             if model == "slow-local":
                 time.sleep(1.1)
             facts = " ".join(data["Fakten"])

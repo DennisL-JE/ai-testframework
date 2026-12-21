@@ -35,6 +35,11 @@ def sweep(db, root, now=None, force=False):
         "update finding set details=null where details is not null and report_until<=%s",
         (now,),
     )
+    db.execute(
+        """delete from followup where cause_id in (select f.cause_id from finding f join expiry x using(execution_id)
+        where least(f.report_until,x.detail_at,x.overview_at,x.cause_at)<=%s)""",
+        (now,),
+    )
     total = 0
     for row in db.execute(
         """select * from expiry where raw_at<=%s or detail_at<=%s or overview_at<=%s or cause_at<=%s

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Followup from './Followup.vue'
 import {ref,onMounted,onUnmounted} from 'vue'
 import {request} from './client'
 type Rule={scope:string,target:string,priority:number,contains:string,category:string}
@@ -81,6 +82,7 @@ onUnmounted(()=>{disposed=true;clearTimeout(timer)})
         </div>
         <ol v-else><li v-for="line in prompt[item.cause_id]" :key="line">{{line}}</li></ol>
       </div>
+      <Followup :cause="item.cause_id" :admin="admin"/>
       <button v-if="admin&&item.details.proposal" :disabled="busy" @click="operate(()=>edit(item.details?.proposal))">Regelvorschlag prüfen</button>
     </template>
     <p v-else-if="item.category">Detailfrist abgelaufen.</p>

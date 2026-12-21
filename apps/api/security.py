@@ -27,6 +27,8 @@ class LocalVault:
             "source_reader",
             "recorder_key",
             "vector_key",
+            "jira_reader",
+            "jira_writer",
         }:
             raise KeyError("Unbekannte Referenz")
         value = (self.root / key).read_text().strip()
