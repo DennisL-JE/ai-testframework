@@ -10,6 +10,7 @@ import sys
 import time
 from datetime import UTC, datetime
 
+from leitstand_rf.intervals import elapsed, export
 from leitstand_rf.measurements import step_record
 from leitstand_rf.plan import Plan, manifest
 from leitstand_rf.results import facts
@@ -191,7 +192,7 @@ def monitor(db, key, folder):
                 event(db, key, "step", step)
 
 
-def native(path, metadata=None):
+def native(path, metadata=None, waits=()):
     records = []
     cases = {case.testId: case for case in metadata.tests} if metadata else {}
     for test in ExecutionResult(path).suite.all_tests:
@@ -210,6 +211,15 @@ def native(path, metadata=None):
             steps.append(
                 step_record(call, case.steps[index] if case else None, counts[step_id])
             )
+            if call.start_time and call.end_time:
+                begin = call.start_time.replace(tzinfo=UTC)
+                end = call.end_time.replace(tzinfo=UTC)
+                _, delay, net = elapsed(begin, end, waits)
+                steps[-1].update(
+                    started_iso=export(begin, "Europe/Berlin"),
+                    wait_ms=round(delay.total_seconds() * 1000, 3),
+                    net_ms=round(net.total_seconds() * 1000, 3),
+                )
         records.append(
             {
                 "name": test.name,
@@ -269,7 +279,15 @@ def receive(db, plan, folder):
         if existing["checksum"] != package.checksum():
             raise ValueError("Widersprüchliches Ergebnis")
     else:
-        tests = native(folder / "output.xml", definition(folder, entry))
+        intervals = db.execute(
+            "select login_at,login_end from execution where execution_id=%s and login_at is not null and login_end is not null",
+            (key,),
+        ).fetchall()
+        tests = native(
+            folder / "output.xml",
+            definition(folder, entry),
+            [(x["login_at"], x["login_end"]) for x in intervals],
+        )
         output = folder / "outputs.json"
         if (
             entry.suite_id in MANAGED

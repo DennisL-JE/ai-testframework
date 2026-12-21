@@ -32,6 +32,7 @@ TASKS = [
     "T15",
     "T16",
     "T17",
+    "T18",
 ]
 DEMOS: list[str] = ["M01", "M02", "M03", "M04"]
 
@@ -173,6 +174,15 @@ class Project:
         self.compose("up", "-d", "--wait", "--wait-timeout", "240")
         self.compose("exec", "-T", "api", "python", "-m", "apps.api.reporting")
         self.compose("up", "-d", "--no-deps", "--wait", "reportproxy")
+        self.compose(
+            "exec",
+            "-T",
+            "reportproxy",
+            "cp",
+            "/data/caddy/pki/authorities/local/root.crt",
+            "/trust/root.crt",
+        )
+        self.compose("exec", "-T", "reportproxy", "chmod", "644", "/trust/root.crt")
         self.compose("exec", "-T", "accounts", "python", "-m", "apps.accounts")
         worker = self.compose("ps", "-q", "worker", capture=True)
         image = run("docker", "inspect", worker, "--format", "{{.Image}}", capture=True)
@@ -341,6 +351,19 @@ def check(task):
             "-ec",
             "ruff format --check apps tests tools demo packages && ruff check apps tests tools demo packages && mypy --cache-dir=/tmp/types --ignore-missing-imports --explicit-package-bases apps demo packages tools && uv pip check --system",
         )
+        if task >= "T18":
+            project.compose(
+                "run",
+                "-T",
+                "--rm",
+                "--no-deps",
+                "-v",
+                project.name + "_report_secrets:/report-secrets",
+                "tests",
+                "python",
+                "-m",
+                "tools.mb_authorize",
+            )
         from faults import loss
 
         with loss(project.name, cli, task >= "T16") as control:
@@ -394,7 +417,7 @@ def main():
     commands.add_parser("doctor")
     commands.add_parser("setup")
     commands.add_parser("validate")
-    for name in ["demo", "stop", "verify", "check"]:
+    for name in ["demo", "stop", "verify", "check", "authorize"]:
         commands.add_parser(name).add_argument(
             "target",
             choices=(
@@ -409,6 +432,21 @@ def main():
     target = getattr(args, "target", "M01")
     if action == "doctor":
         return doctor()
+    if action == "authorize":
+        if target not in DEMOS:
+            sys.exit("Unbekannte Demo")
+        return Project(target).compose(
+            "run",
+            "-T",
+            "--rm",
+            "--no-deps",
+            "-v",
+            "aitf-" + target.lower() + "_report_secrets:/report-secrets",
+            "tests",
+            "python",
+            "-m",
+            "tools.mb_authorize",
+        )
     if action == "stop":
         return Project(target).compose("--profile", "browser", "stop")
     if action == "verify":

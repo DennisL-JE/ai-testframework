@@ -43,7 +43,7 @@ services:
       MB_DB_PASS_FILE: /run/secrets/mb
       MB_ANON_TRACKING_ENABLED: "false"
       MB_ENABLE_PUBLIC_SHARING: "false"
-      JAVA_TOOL_OPTIONS: -Xmx900m
+      JAVA_TOOL_OPTIONS: -Xmx620m -XX:+UseSerialGC -XX:ActiveProcessorCount=2
     secrets: [mb, encryption, session]
     entrypoint: ["/bin/sh","/start.sh"]
     volumes: ["./mb.sh:/start.sh:ro"]
@@ -55,6 +55,7 @@ services:
       retries: 35
   accounts:
     image: ${COMPOSE_PROJECT_NAME}:runner
+    environment: {PORTAL_PORT: "${PORT:-8080}"}
     command: uvicorn apps.accounts:app --host 0.0.0.0 --no-access-log
     restart: unless-stopped
     secrets: [mb_admin, mb_reader, reporting]
@@ -70,13 +71,13 @@ services:
     profiles: [browser]
     image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     command: caddy run --config /etc/caddy/Caddyfile --adapter caddyfile
-    volumes: ["./report.Caddyfile:/etc/caddy/Caddyfile:ro"]
+    volumes: ["./report.Caddyfile:/etc/caddy/Caddyfile:ro",trust:/trust]
     healthcheck:
       test: ["CMD","wget","-qO-","http://127.0.0.1:3000/api/health"]
       interval: 2s
       retries: 15
     ports: ["127.0.0.1:${MB_PORT:-3000}:3000"]
-    networks: [reports, ingress, admission]
+    networks: [reports, ingress, admission, reader]
     restart: unless-stopped
     depends_on:
       metabase: {condition: service_healthy}
@@ -115,9 +116,9 @@ services:
     depends_on:
       db: {condition: service_healthy}
       seed: {condition: service_completed_successfully}
-    volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote","jobs:/jobs:ro"]
+    volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote","jobs:/jobs:ro",trust:/trust:ro,report_secrets:/report-secrets]
     secrets: [db, admin, sap, team, reporting]
-    networks: [default, provisioning]
+    networks: [default, provisioning, reader]
     environment: {MB_PORT: "${MB_PORT:-3000}"}
     healthcheck:
       test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health')"]
@@ -135,7 +136,7 @@ services:
     image: ${COMPOSE_PROJECT_NAME}:runner
     networks: [default, simulation, reports]
     secrets: [db, admin, sap, team, mb_reader]
-    volumes: ["git:/remote:ro","jobs:/jobs:ro"]
+    volumes: ["git:/remote:ro","jobs:/jobs:ro",trust:/trust:ro]
     shm_size: 1gb
 secrets:
   admin: {file: "${VAULT}/admin"}
@@ -149,6 +150,8 @@ secrets:
   reporting: {file: "${VAULT}/reporting"}
   mb: {file: "${VAULT}/mb"}
 volumes:
+  trust:
+  report_secrets:
   simulation_data:
   data:
   metadata:
@@ -160,5 +163,6 @@ networks:
   reports: {internal: true}
   provisioning: {internal: true}
   administration: {internal: true}
+  reader: {internal: true}
   admission: {internal: true}
   ingress: {}

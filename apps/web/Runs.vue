@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import Profiles from "./Profiles.vue"
+import Thresholds from "./Thresholds.vue"
 import Scopes from "./Scopes.vue"
 import {uuid,request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
@@ -56,7 +57,7 @@ function reset(){search.value='';chooseCompany()}
 function selection(v:Mapping):Choice{
   return {environment:v.environment,company:v.company,organization:v.organization,channel:v.channel,division:v.division}
 }
-const report=ref<{url:string,email:string}>()
+const report=ref<{url:string,email:string,boards:{title:string,url:string}[]}>()
 async function load(){
   const config=await request<{revision:string,rows:Mapping[]}>('parameters')
   revision.value=config.revision
@@ -205,8 +206,10 @@ function type(e:KeyboardEvent){
     <p v-else>{{areas.length?'Vertriebsbereich auswählen.':'Keine passende Zuordnung.'}}</p>
   </fieldset>
   <Profiles v-if="isAdmin"/>
+  <Thresholds v-if="isAdmin"/>
   <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
   <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
+  <div v-if="report" class="row"><a v-for="board in report.boards" :key="board.url" :href="board.url" target="_blank" rel="noopener">{{board.title}}</a></div>
   <p v-if="message" role="alert">{{message}}</p>
   <p v-if="!runs.length">Es liegen noch keine Testläufe vor.</p>
   <template v-if="selected">

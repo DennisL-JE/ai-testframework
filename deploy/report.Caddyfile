@@ -1,6 +1,6 @@
 {
     admin off
-    auto_https off
+    auto_https disable_redirects
 }
 :3000 {
     @api path /api/*
@@ -8,4 +8,17 @@
         uri /access
     }
     reverse_proxy metabase:3000
+}
+
+https://reportproxy:8443 {
+    tls internal
+    @reader path /api/metabase-mcp /oauth/token /oauth/register /.well-known/*
+    handle @reader {
+      reverse_proxy metabase:3000 {
+        header_up Host metabase:3000
+      }
+    }
+    handle {
+        respond 403
+    }
 }

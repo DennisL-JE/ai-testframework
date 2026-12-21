@@ -100,6 +100,19 @@ def move(db, key, target, reason=None, ready=None):
             (key,),
         )
     event(db, key, "state", state.value)
+    if state not in (State.PLANNED, State.WAITING, State.RUNNING):
+        rows = db.execute(
+            """select e.execution_id,e.suite_id,e.run_id,e.state,o.tests from execution e
+            left join outcome o using(execution_id) where e.run_id=(select run_id from execution where execution_id=%s)""",
+            (key,),
+        ).fetchall()
+        if all("native_id" in test for row in rows for test in row["tests"] or []):
+            report = summarize(rows)
+            if report["verdict"]:
+                db.execute(
+                    "insert into run_verdict values(%s,%s,%s) on conflict do nothing",
+                    (rows[0]["run_id"], report["verdict"], len(report["causes"])),
+                )
 
 
 @router.post("", status_code=202)

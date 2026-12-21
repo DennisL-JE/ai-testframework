@@ -1,5 +1,6 @@
 """Privater Kontodienst für die lokale Metabase-Instanz, ohne veröffentlichten Port."""
 
+import os
 import secrets
 import threading
 import time
@@ -179,6 +180,122 @@ class Metabase:
         self.call("permissions/graph", "PUT", graph)
         self.call("collection/graph", "PUT", collections)
 
+    def dashboards(self):
+        dbid = self.source()
+        folder = next(
+            row["id"] for row in self.call("collection") if row["name"] == NAME
+        )
+        charts = {
+            "uebersicht": "Laufübersicht",
+            "laufzeiten": "Schrittzeiten",
+            "stabilitaet": "Teststabilität",
+            "diagnose": "Ausführungsdiagnose",
+        }
+        tables = {}
+        for n in range(45):
+            tables = {
+                t["name"]: t
+                for t in self.call(f"database/{dbid}/metadata")["tables"]
+                if t["schema"] == "reporting"
+            }
+            if charts.keys() <= tables.keys():
+                break
+            if n == 0:
+                self.call(f"database/{dbid}/sync_schema", "POST")
+            time.sleep(1)
+        else:
+            raise HTTPException(503, "Metadaten nicht bereit")
+        questions = {
+            row["name"]: row
+            for row in self.call("card")
+            if row["collection_id"] == folder
+        }
+        dashboards = {
+            row["name"]: row
+            for row in self.call("dashboard")
+            if row["collection_id"] == folder
+        }
+        result = []
+        for name, title in charts.items():
+            table = tables[name]
+            question = questions.get(title)
+            if not question:
+                settings = {}
+                query = {"source-table": table["id"]}
+                params = []
+                for field in table["fields"]:
+                    if field["name"] == "ausfuehrung":
+                        settings["column_settings"] = {
+                            '["name","ausfuehrung"]': {
+                                "view_as": "link",
+                                "link_text": "Ausführung öffnen",
+                                "link_url": "http://127.0.0.1:"
+                                + os.environ["PORTAL_PORT"]
+                                + "/#{{ausfuehrung}}",
+                            }
+                        }
+                    if field["name"] == "zeitpunkt":
+                        query["order-by"] = [["desc", ["field", field["id"], None]]]
+                    if field["name"] == "zustand":
+                        params.append(
+                            {
+                                "id": "zustand",
+                                "slug": "zustand",
+                                "name": "Zustand",
+                                "type": "string/=",
+                                "target": ["dimension", ["field", field["id"], None]],
+                            }
+                        )
+                question = self.call(
+                    "card",
+                    "POST",
+                    {
+                        "name": title,
+                        "collection_id": folder,
+                        "dataset_query": {
+                            "type": "query",
+                            "database": dbid,
+                            "query": query,
+                        },
+                        "display": "table",
+                        "parameters": params,
+                        "visualization_settings": settings,
+                    },
+                )
+            board = dashboards.get(title)
+            if not board:
+                board = self.call(
+                    "dashboard", "POST", {"name": title, "collection_id": folder}
+                )
+            if not self.call("dashboard/" + str(board["id"]))["dashcards"]:
+                self.call(
+                    "dashboard/" + str(board["id"]),
+                    "PUT",
+                    {
+                        "dashcards": [
+                            {
+                                "id": -1,
+                                "card_id": question["id"],
+                                "row": 0,
+                                "col": 0,
+                                "size_x": 24,
+                                "size_y": 12,
+                                "parameter_mappings": [],
+                                "visualization_settings": {},
+                            }
+                        ]
+                    },
+                )
+            result.append(
+                {
+                    "name": name,
+                    "title": title,
+                    "dashboard": board["id"],
+                    "question": question["id"],
+                }
+            )
+        return result
+
     def provision(self):
         self.groups()
         dbid = self.source()
@@ -242,7 +359,7 @@ def configure():
         api = Metabase()
         try:
             api.login(True)
-            return {"card_id": api.provision()}
+            return {"card_id": api.provision(), "boards": api.dashboards()}
         finally:
             api.client.close()
 
