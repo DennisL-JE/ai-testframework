@@ -113,6 +113,24 @@ def test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03(page):
         expect(view).to_contain_text("Ursachen 1 · Abbruchfolgen 2 · Übersprungen 0")
         expect(view).to_contain_text("Blockiert 1")
         expect(page.get_by_text("Abbruchbedingt nicht ausgeführt")).to_have_count(2)
+        expect(page.get_by_text("Ausführung " + key, exact=True)).to_be_visible()
+
+        # Während der nächsten Hintergrundabfrage zur ursächlichen Suite wechseln.
+        sibling = ids["stock"]
+        page.evaluate("id => { location.hash = id }", sibling)
+        expect(page.get_by_text("Ausführung " + sibling, exact=True)).to_be_visible()
+        requested = []
+
+        def switch_during_poll(route):
+            requested.append(route.request.url)
+            page.evaluate("id => { location.hash = id }", key)
+            route.continue_()
+
+        page.route("**/api/v1/runs/" + sibling, switch_during_poll, times=1)
+        expect(page.get_by_text("Ausführung " + key, exact=True)).to_be_visible()
+        assert len(requested) == 1
+        assert page.url.endswith("#" + key)
+        expect(page.get_by_text("Abbruchbedingt nicht ausgeführt")).to_have_count(2)
 
 
 def test_REPORT_011_A02_REPORT_012_A02_EXEC_033_A03():

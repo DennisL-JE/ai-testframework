@@ -117,20 +117,30 @@ async function show(id:string){
   finally{if(navigation===token)loadingSelection=false}
 }
 async function selectRun(id:string,token:number){
+  const origin=location.hash
   if(selected.value?.execution_id!==id)await close()
+  if(disposed||token!==navigation||origin!==location.hash)return
   const run=await request<Run>('runs/'+id)
-  if(token!==navigation)return
+  // Ein zwischenzeitlich geöffneter Direktlink hat Vorrang vor der alten Antwort.
+  if(disposed||token!==navigation||origin!==location.hash)return
   if(selected.value?.phase!==run.phase){control.value=false;clearFrame()}
   selected.value=run
   if(run.state!=='Laufend') live.value=false
   location.hash=id
+}
+const runId=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/
+function followLink(){
+  const id=location.hash.slice(1)
+  if(!disposed&&runId.test(id)&&id!==selected.value?.execution_id){
+    show(id).catch(()=>{message.value='Gewählte Ausführung nicht verfügbar'})
+  }
 }
 async function refresh(){
   const token=navigation
   timer.value=Date.now()
   runs.value=await request<Run[]>('runs')
   const id=location.hash.slice(1)||runs.value[0]?.execution_id
-  if(!loadingSelection&&token===navigation&&id&&runs.value.some(r=>r.execution_id===id))await selectRun(id,token)
+  if(!disposed&&!loadingSelection&&token===navigation&&id&&runId.test(id))await selectRun(id,token)
 }
 let refreshTimer:number,frameTimer:number,disposed=false
 async function poll(){
@@ -147,8 +157,8 @@ function disconnect(){
   const run=selected.value
   fetch('/api/v1/runs/'+run.execution_id+'/live/'+run.session_id,{method:'POST',keepalive:true,headers:{'X-Portal':'1','Content-Type':'application/json'},body:JSON.stringify({action:'release',connection})})
 }
-onMounted(()=>{load().catch(e=>message.value=e.message);window.addEventListener('pagehide',disconnect);poll();stream()})
-onUnmounted(()=>{window.removeEventListener('pagehide',disconnect);disposed=true;clearTimeout(refreshTimer);clearTimeout(frameTimer);close()})
+onMounted(()=>{load().catch(e=>message.value=e.message);window.addEventListener('pagehide',disconnect);window.addEventListener('hashchange',followLink);poll();stream()})
+onUnmounted(()=>{window.removeEventListener('pagehide',disconnect);window.removeEventListener('hashchange',followLink);disposed=true;clearTimeout(refreshTimer);clearTimeout(frameTimer);close()})
 async function start(){
   if(!variant.value)return
   busy.value=true
