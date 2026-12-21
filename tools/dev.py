@@ -152,7 +152,8 @@ class Project:
             self.pinned = True
         self.compose("up", "-d", "--wait", "--wait-timeout", "240")
         self.compose("exec", "-T", "api", "python", "-m", "apps.api.reporting")
-        self.compose("up", "-d", "--no-deps", "reportproxy")
+        self.compose("up", "-d", "--no-deps", "--wait", "reportproxy")
+        self.compose("exec", "-T", "accounts", "python", "-m", "apps.accounts")
         worker = self.compose("ps", "-q", "worker", capture=True)
         image = run("docker", "inspect", worker, "--format", "{{.Image}}", capture=True)
         with (self.vault / "starter.log").open("a") as log:
@@ -290,7 +291,7 @@ def check(task):
         ).splitlines():
             if name.startswith(project.name + "-rf-"):
                 run("docker", "stop", "-t", "2", name)
-        project.compose("down", "-v")
+        project.compose("--profile", "browser", "down", "-v")
         shutil.rmtree(project.vault)
         run("docker", "image", "rm", project.name + ":runner")
 
@@ -317,7 +318,7 @@ def main():
     if action == "doctor":
         return doctor()
     if action == "stop":
-        return Project(target).compose("stop")
+        return Project(target).compose("--profile", "browser", "stop")
     if action == "verify":
         missing = [f"M{i:02}" for i in range(1, 9) if f"M{i:02}" not in DEMOS]
         print("Offen", *missing)

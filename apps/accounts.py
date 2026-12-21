@@ -6,7 +6,7 @@ import time
 from pathlib import Path
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -268,3 +268,63 @@ def sync(data: Account):
 @app.get("/ready")
 def ready():
     return {"ready": True}
+
+
+@app.get("/access")
+def access(request: Request):
+    """Am Benutzerzugang sind ausschließlich persönliche Portal-Konten zugelassen."""
+    if request.headers.get("X-API-Key") or request.headers.get("Authorization"):
+        raise HTTPException(403, "Kein technischer Zugang")
+    if not (request.headers.get("cookie") or request.headers.get("X-Metabase-Session")):
+        return {"access": "anonymous"}
+    headers = {
+        key: request.headers[key]
+        for key in ("cookie", "X-Metabase-Session")
+        if key in request.headers
+    }
+    result = httpx.get(BASE + "user/current", headers=headers, timeout=10)
+    if result.status_code == 401:
+        # Metabase übernimmt die Anmeldung bei abgelaufenen Sitzungen.
+        return {"access": "anonymous"}
+    if result.status_code != 200:
+        raise HTTPException(503, "Kontoprüfung nicht verfügbar")
+    user = result.json()
+    if user is None:
+        return {"access": "anonymous"}
+    if user.get("is_superuser") or not user.get("email", "").endswith(
+        "@portal.invalid"
+    ):
+        raise HTTPException(
+            403, "Am Benutzerzugang ist nur ein persönliches Konto zulässig"
+        )
+    return {"access": "personal"}
+
+
+def check_gateway():
+    """Der Schlüssel des Kontodiensts verlässt dessen Container auch im Test nicht."""
+    api = Metabase()
+    try:
+        api.login()
+        source = next(db for db in api.call("database")["data"] if db["name"] == NAME)
+        result = httpx.post(
+            "http://reportproxy:3000/api/dataset",
+            headers={"X-Metabase-Session": api.client.headers["X-Metabase-Session"]},
+            json={
+                "database": source["id"],
+                "type": "native",
+                "native": {"query": "SELECT 1"},
+            },
+            timeout=15,
+        )
+        if result.status_code != 403 or "persönliches Konto" not in result.text:
+            raise RuntimeError(
+                "Administrativer Zugriff auf Berichtsportal nicht gesperrt"
+            )
+        print("REPORT-004-A03 Administrators am Berichtszugang gesperrt (403)")
+        api.call("session", "DELETE")
+    finally:
+        api.client.close()
+
+
+if __name__ == "__main__":
+    check_gateway()

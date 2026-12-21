@@ -1,0 +1,11 @@
+{
+    admin off
+    auto_https off
+}
+:3000 {
+    @api path /api/*
+    forward_auth @api accounts:8000 {
+        uri /access
+    }
+    reverse_proxy metabase:3000
+}

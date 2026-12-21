@@ -145,7 +145,24 @@ def test_MANAGE_014_A01_MANAGE_014_A02():
             records[0]["revision"] == row["revision"]
             and records[-1]["revision"] == later["revision"]
         )
-        assert "resources/basis.resource" in records[-1]["manifest"]["resources"]
+        from leitstand_rf.catalog import inspect_tree
+
+        from apps.api.catalog import checkout
+        from apps.runner.validate import validate
+
+        shared = "resources/basis.resource"
+        expected = records[-1]["manifest"]["resources"][shared]
+        with checkout(later["revision"]) as root:
+            with (root / shared).open("a") as resource:
+                resource.write("\n# Lokale Änderung nach Freigabe\n")
+            affected = [
+                suite
+                for suite in inspect_tree(root)["suites"]
+                if shared in suite["resources"]
+            ]
+            assert {s["id"] for s in affected} == {"stock", "sales-orders"}
+            assert all(s["resources"][shared] != expected for s in affected)
+            assert validate(root) == "policy"
         assert (
             sap.post(
                 "catalog",
@@ -225,7 +242,12 @@ def test_ACCESS_003_A02_ACCESS_002_A03_EXEC_032_A02_EXEC_032_A05_EXEC_032_A12(pa
 
 
 def connect_report(email, password):
-    api = httpx.Client(base_url="http://metabase:3000/api/", timeout=20)
+    api = httpx.Client(
+        base_url="http://metabase:3000/api/"
+        if email.endswith("@service.invalid")
+        else "http://reportproxy:3000/api/",
+        timeout=20,
+    )
     response = api.post("session", json={"username": email, "password": password})
     response.raise_for_status()
     api.headers["X-Metabase-Session"] = response.json()["id"]
@@ -294,14 +316,31 @@ def test_REPORT_004_A02(page):
         ).raise_for_status()
         with credentials(c, "admin") as first, credentials(c, name) as second:
             assert check_report(first, card) == check_report(second, card)
-        assert httpx.get("http://metabase:3000/api/card/" + card).status_code == 401
+            for account in (first, second):
+                page.context.clear_cookies()
+                page.context.add_cookies(
+                    [
+                        {
+                            "name": "metabase.SESSION",
+                            "value": account.headers["X-Metabase-Session"],
+                            "url": "http://reportproxy:3000",
+                            "httpOnly": True,
+                        }
+                    ]
+                )
+                page.goto("http://reportproxy:3000/question/" + card)
+                expect(
+                    page.get_by_text("Abgeschlossen", exact=True).first
+                ).to_be_visible(timeout=30000)
+            page.context.clear_cookies()
+        assert httpx.get("http://reportproxy:3000/api/card/" + card).status_code == 401
         assert (
             httpx.post(
-                "http://metabase:3000/api/card/" + card + "/query/csv"
+                "http://reportproxy:3000/api/card/" + card + "/query/csv"
             ).status_code
             == 401
         )
-        page.goto("http://metabase:3000/question/" + card)
+        page.goto("http://reportproxy:3000/question/" + card)
         page.wait_for_url("**/auth/login**", timeout=30000)
         expect(page.get_by_role("textbox").first).to_be_visible(timeout=10000)
 
