@@ -57,7 +57,7 @@ EXEC-032-A03,T24,Geführter Probelauf mit Browserübergabe und getrennter Schrei
 EXEC-032-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A04,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
 EXEC-032-A04,T12,Realer lokaler Zeitplan und Deployment-Auslöser mit zugewiesener Person,später,,offen,
-EXEC-032-A04,T16,Verbindungsverlust und Runner-Ausfall getrennt simulieren,MVP,,offen,
+EXEC-032-A04,T16,Verbindungsverlust und Runner-Ausfall getrennt simulieren,MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
 EXEC-032-A04,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A04,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A05,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,tests/test_T08.py,bestanden,.AGENTS/05-nachweise/T08.md
@@ -70,7 +70,7 @@ EXEC-032-A06,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A07,T26,"Technischer MCP-Start ohne Ansprechpartner, kein Sitzungszugang über MCP",später,,offen,
 EXEC-032-A07,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
 EXEC-032-A08,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
-EXEC-032-A08,T16,Verbindungsverlust und Runner-Ausfall getrennt simulieren,MVP,,offen,
+EXEC-032-A08,T16,Verbindungsverlust und Runner-Ausfall getrennt simulieren,MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
 EXEC-032-A08,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A08,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A09,T12,Sperre vor automatischem Login bis zur sicheren Freigabe,später,,offen,
@@ -85,20 +85,20 @@ EXEC-033-A01,T09,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP
 EXEC-033-A01,T10,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T10.py,bestanden,.AGENTS/05-nachweise/T10.md
 EXEC-033-A01,T11,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
 EXEC-033-A01,T12,ID-Bindung im integrierten Plan und bei erneuter Zustellung,später,,offen,
-EXEC-033-A01,T16,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
+EXEC-033-A01,T16,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
 EXEC-033-A01,T24,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
 EXEC-033-A01,T29,ID-Bindung im integrierten Plan und bei erneuter Zustellung,später,,offen,
 EXEC-033-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-033-A02,T11,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
 EXEC-033-A02,T12,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",später,,offen,
-EXEC-033-A02,T16,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,,offen,
+EXEC-033-A02,T16,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
 EXEC-033-A02,T17,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,,offen,
 EXEC-033-A02,T29,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",später,,offen,
 EXEC-033-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-033-A03,T10,"Blockierung am Graphen, Fristfall als Vertragstest",MVP,tests/test_T10.py,bestanden,.AGENTS/05-nachweise/T10.md
 EXEC-033-A03,T11,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
 EXEC-033-A03,T12,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",später,,offen,
-EXEC-033-A03,T16,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,,offen,
+EXEC-033-A03,T16,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
 EXEC-033-A03,T17,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,,offen,
 EXEC-033-A03,T29,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",später,,offen,
 EXEC-033-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
@@ -181,7 +181,7 @@ REPORT-009-A01,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
 REPORT-010-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-010-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-011-A01,T12,Zustände im integrierten Start- bzw. Ausfallpfad,später,,offen,
-REPORT-011-A01,T16,Zustände im integrierten Start- bzw. Ausfallpfad,MVP,,offen,
+REPORT-011-A01,T16,Zustände im integrierten Start- bzw. Ausfallpfad,MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
 REPORT-011-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-011-A02,T17,Abbruch und Blockierung getrennt auswerten. Kein doppelter Fehler,MVP,,offen,
 REPORT-011-A02,T20,Blockierte Varianten in beiden Abostufen ohne RF-Datei melden,später,,offen,
