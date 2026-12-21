@@ -367,3 +367,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 21.12.2026 22:56 · M05 · Automatische Vorführung
 
 - Stand 9361dad. Im Git-Archiv `python3 tools/dev.py verify M05`, bei Erfolg `python3 tools/dev.py demo M05`. Fortschritt über `tail -5 /tmp/aitf-M05.log`. Die Sichtprüfung bleibt offen.
+
+### 21.12.2026 23:28 · M05 · [Vorführung](M05.md)
+
+- Stand 49e43cf, `python3 tools/dev.py verify M05` und `python3 tools/dev.py demo M05`, beide Exit 0. [310 Testausführungen](M05.json) grün. Portalbereitschaft und Loopback-Port geprüft. Sichtprüfung offen. Nächster Befehl `python3 .AGENTS/tools/plan.py`.
