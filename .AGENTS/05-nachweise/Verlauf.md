@@ -392,3 +392,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 21.12.2026 23:38 · T21 · Prüfung unterbrochen
 
 - Stand b4732bf, `python3 tools/dev.py check T21` Exit 1. [Bisherige Testereignisse](T21-Fehllauf-b4732bf.json). Kein grüner Abschluss. Nächster Schritt `tail -30 /tmp/aitf-T21.log`. Fehler prüfen, Originalprotokoll aufbewahren und nach der Korrektur den vollständigen Befehl im neuen Archiv wiederholen.
+
+### 21.12.2026 23:39 · M05 · Ressourcen für weitere Prüfungen freigegeben
+
+- Vorführung ohne Sitzung, Ausführung oder Validierung mit `python3 tools/dev.py stop M05` und Compose down ohne Entfernen der Volumes beendet. Die Daten und lokalen Schlüssel bleiben erhalten. Wiederstart im Archiv 49e43cf mit `python3 tools/dev.py demo M05`. Für die weitere Prüfung `tail -5 /tmp/aitf-fortsetzung.log` lesen.
