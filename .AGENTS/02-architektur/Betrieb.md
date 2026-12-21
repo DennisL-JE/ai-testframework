@@ -16,6 +16,10 @@ Implementiere ein plattformunabhängiges Python-Einstiegsskript `tools/dev.py` m
 
 M01 und T01 sind Beispiele. Unterstütze die weiteren Kennungen beim Ausbau. Standard-URL ist http://127.0.0.1:8080 für eine laufende Demo. Bei belegtem Port einen freien lokalen Port anzeigen. Keine ungefragte Veröffentlichung im Netzwerk. Pro Vorführung ein eigenes Compose-Projekt. Die aktiven Demo-Profile dürfen niemals auf reale Ziele, Geheimnisse oder Kundenbestände zurückfallen. Anwendungs- und Testdaten der menschlichen Vorführung von automatischen Tests trennen.
 
+## Entwicklungsumgebung ohne Installation auf dem Rechner
+
+Auf dem Entwicklungsrechner werden keine Pakete installiert. Voraussetzung sind Docker mit Compose, Git und Python ab 3.9. `tools/dev.py` nutzt nur die Standardbibliothek und läuft mit dem vorhandenen Python. Sämtliche Werkzeuge (Python 3.12 mit uv, Node mit pnpm, Linter, Typprüfer, Testläufer, Browser für Oberflächentests) laufen in Werkzeug-Containern mit festgelegten Image-Versionen. Der Projektordner wird eingebunden, Zwischenspeicher (uv, pnpm, Browser) liegen in benannten Volumes. `python3 tools/dev.py doctor` prüft Docker, Compose, Git, Host-Python, Speicher, Ports und die Werkzeug-Images und zeigt konkrete Abhilfe. Alle Images entstehen für arm64 und amd64. Die Prüfung der Container-Isolation wird zusätzlich auf einem Linux-Host wiederholt, weil Docker Desktop abweicht.
+
 ## Durchgängige Beispieldaten
 
 - Testkonten Admin, Fachanwender mit SAP und Fachanwender mit SAP und Salesforce. Lokal erzeugte Anmeldedaten über den lokalen Geheimnisspeicher zugänglich machen. Keine Passwörter im Repository oder im Prüfprotokoll.
@@ -53,4 +57,4 @@ Ab T04 zwei Demo-Anmeldungen anbieten. Ohne MFA läuft der Test automatisch. Im 
 
 ## Metabase und Entwicklungsumgebung
 
-Das Planwerkzeug benötigt Python ab 3.10 mit Standardbibliothek. Compose enthält verpflichtend Metabase und dessen persistente Anwendungsdatenbank. Die Reporting-Datenbankverbindung verwendet ausschließlich bereinigte Sichten. Vorführungen ab M02 liefern denselben Beispielreport für alle angemeldeten Konten. Ab M05 den internen Metabase-MCP-Endpunkt über einen authentifizierten Funktionsaufruf prüfen. Ab M07 eine Frage und eine Folgefrage mit zwei Portalrollen gegen die gleichen Referenzdaten testen. Für die automatisierte Prüfung echte lokale Metabase-Daten mit simuliertem Modell kombinieren. Die Berichtsabfrage darf keine externe Aktion auslösen.
+Das Planwerkzeug benötigt Python ab 3.9 mit Standardbibliothek. Compose enthält verpflichtend Metabase und dessen persistente Anwendungsdatenbank. Die Reporting-Datenbankverbindung verwendet ausschließlich bereinigte Sichten. Vorführungen ab M02 liefern denselben Beispielreport für alle angemeldeten Konten. Ab M05 den internen Metabase-MCP-Endpunkt über einen authentifizierten Funktionsaufruf prüfen. Ab M07 eine Frage und eine Folgefrage mit zwei Portalrollen gegen die gleichen Referenzdaten testen. Für die automatisierte Prüfung echte lokale Metabase-Daten mit simuliertem Modell kombinieren. Die Berichtsabfrage darf keine externe Aktion auslösen.

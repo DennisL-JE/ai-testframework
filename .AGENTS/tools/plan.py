@@ -1,4 +1,4 @@
-"""Leseprüfung des Testframework-Plans. Keine Abhängigkeiten außer Python 3.10+."""
+"""Leseprüfung des Testframework-Plans. Keine Abhängigkeiten außer Python 3.9+."""
 from pathlib import Path
 import csv, json, re, sys
 
@@ -26,7 +26,7 @@ def check():
     require(set(milestones) == {f"M{i:02}" for i in range(1,9)}, "Meilensteine")
     spec = (BASE / "01-soll/Anforderungen.md").read_text(encoding="utf-8")
     criteria = re.findall(r"^\| (?:[A-Z]+-\d{3}|↳) \| [^|]+ \| ([A-Z]+-\d{3}-A\d+) \|", spec, re.M)
-    require(len(criteria) == len(set(criteria)) == 200, "Register der Fachvorgaben prüfen")
+    require(len(criteria) == len(set(criteria)) == 204, "Register der Fachvorgaben prüfen")
     expected = {c.rsplit("-",1)[0] for c in criteria}
     scenarios = {}
     definitions = set()
@@ -41,7 +41,7 @@ def check():
         require(case.rsplit("-",1)[0] == current, f"Zuordnung {case}")
         scenarios[case] = [given, action, result]
     require(definitions == expected,"Anforderungsregister")
-    owners, done, blocked, ready, active = {}, set(), [], [], []
+    owners = {}
     first, repeat, ancestors = {}, set(), {}
     for i, (key, node) in enumerate(plan.items()):
         deps = node["requires"]
@@ -70,23 +70,15 @@ def check():
             owners[r] = key
         entry = tasks[key]
         state = entry["status"]
-        require(state in {"offen","aktiv","lokal_ok","blockiert"}, f"{key} Status")
-        if state in {"aktiv","lokal_ok"}:
-            require(set(deps)<=done, f"{key} Vorgänger nicht abgeschlossen")
-        if state=="lokal_ok":
+        require(state in {"offen","aktiv","lokal_ok","mvp_ok","blockiert"}, f"{key} Status")
+        if state in {"lokal_ok","mvp_ok"}:
             require(evidence(entry["evidence"]), f"{key} Nachweisdatei fehlt")
-            done.add(key)
-        elif state=="blockiert":
+        if state=="blockiert":
             require(entry["reason"].strip(), f"{key} Grund fehlt")
-            blocked.append(key)
-        elif state=="aktiv":
-            active.append(key)
-        elif set(deps)<=done:
-            ready.append(key)
     require(set(owners)==expected and len(owners)==124, "Anforderungszuordnung")
     with (BASE / "05-nachweise/Kriterien.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
-    require(len(rows)==200 and {r["Kriterium"] for r in rows}==set(criteria), "CSV unvollständig")
+    require(len(rows)==204 and {r["Kriterium"] for r in rows}==set(criteria), "CSV unvollständig")
     require(set(first)==set(criteria),"Erstprüfungen unvollständig")
     require(set(plan["T32"]["repeat"])==set(criteria)-set(plan["T32"]["first"]), "Gesamtprüfung unvollständig")
     require(first["EXEC-032-A06"]=="T21" and first["EXEC-032-A07"]=="T12","EXEC-032 zu früh")
@@ -106,14 +98,43 @@ def check():
         for i in indexes:
             for t in targets:
                 require((f"{group}-A{i:02}",t) in repeat,f"{group} Wiederholung fehlt in {t}")
-    require(len(repeat)==298,"Anzahl der Wiederholungen prüfen")
+    require(len(repeat)==306,"Anzahl der Wiederholungen prüfen")
     for name in ["Vertraege","Technische_Architektur"]:
         require("Vue 3, TypeScript, Vite" in (BASE / f"02-architektur/{name}.md").read_text(encoding="utf-8"),"Web-Stack prüfen")
     for case, target in {"REPORT-004-A02":"T08","REPORT-005-A02":"T18","REPORT-005-A03":"T25","REPORT-005-A04":"T25","REPORT-005-A05":"T25"}.items():
         require(first[case]==target and (case,"T29") in repeat and (case,"T32") in repeat, f"{case} Metabase-Prüfung fehlt")
+    stufe = {r["Kriterium"]: r["Stufe"] for r in rows}
+    require(set(stufe.values()) <= {"MVP","teilweise","später"}, "Stufe ungültig")
+    mvp_text = (BASE / "01-soll/MVP.md").read_text(encoding="utf-8")
+    def mvp_ids(title):
+        m = re.search(r"^## " + re.escape(title) + r"\n(.*?)(?=^## |\Z)", mvp_text, re.S | re.M)
+        require(m, f"MVP-Abschnitt fehlt: {title}")
+        return set(re.findall(r"\b[A-Z]+-\d{3}-A\d{2}\b", m.group(1)))
+    require(mvp_ids("Abnahmekriterien, die im MVP nicht verlangt werden") == {c for c,v in stufe.items() if v=="später"}, "MVP-Liste später weicht vom Register ab")
+    require(mvp_ids("Kriterien mit eingeschränktem Umfang im MVP") == {c for c,v in stufe.items() if v=="teilweise"}, "MVP-Liste teilweise weicht vom Register ab")
+    states = {k: tasks[k]["status"] for k in plan}
+    due = {k: set(plan[k]["first"]) | {c for c,t in repeat if t==k} for k in plan}
+    with (BASE / "05-nachweise/Wiederholungen.csv").open(encoding="utf-8-sig",newline="") as f:
+        stufe_rep = {(r["Kriterium"],r["Teilziel"]): r["Stufe"] for r in csv.DictReader(f)}
+    require(set(stufe_rep.values()) <= {"MVP","später"}, "Stufe der Wiederholung ungültig")
+    require(all(v=="später" for (c,t),v in stufe_rep.items() if stufe[c]=="später"), "Wiederholung ohne MVP-Kriterium")
+    mvp_due = {k: {c for c in plan[k]["first"] if stufe[c]!="später"} | {c for (c,t),v in stufe_rep.items() if t==k and v!="später"} for k in plan}
+    skipped = {k for k in plan if not mvp_due[k]}
+    done = {k for k in plan if states[k]=="lokal_ok"}
+    mvp_done = done | {k for k in plan if states[k]=="mvp_ok"} | skipped
+    for k in plan:
+        deps = set(plan[k]["requires"])
+        if states[k]=="lokal_ok":
+            require(deps<=done, f"{k} Vorgänger nicht abgeschlossen")
+        elif states[k] in {"aktiv","mvp_ok"}:
+            require(deps<=mvp_done, f"{k} Vorgänger nicht abgeschlossen")
+    blocked = [k for k in plan if states[k]=="blockiert"]
+    active = [k for k in plan if states[k]=="aktiv"]
+    ready_mvp = [k for k in plan if states[k]=="offen" and k not in mvp_done and set(plan[k]["requires"])<=mvp_done]
+    ready_full = [k for k in plan if states[k] in {"offen","mvp_ok"} and k not in done and set(plan[k]["requires"])<=done]
     def proof(row):
         k,c=row["Teilziel"],row["Kriterium"]
-        if k not in done:
+        if not (k in done or (states[k]=="mvp_ok" and row["Stufe"]!="später")):
             return
         msg=f"{k} {c} lokaler Nachweis fehlt"
         require(row["Lokal"]=="bestanden" and evidence(row["Testpfad"]) and evidence(row["Beleg"]),msg)
@@ -131,20 +152,32 @@ def check():
         require(row["Prüfkontext"].strip(),"Prüfkontext fehlt")
         proof(row)
     print(f"{len(repeat)} Pflichtwiederholungen zugeordnet.")
-    print(f"Plan konsistent. 32 Teilziele, 8 Meilensteine, 124 Anforderungen, 200 Kriterien. Lokal abgeschlossen: {len(done)}.")
+    print(f"Plan konsistent. 32 Teilziele, 8 Meilensteine, 124 Anforderungen, 204 Kriterien. Lokal abgeschlossen: {len(done)}.")
+    mvp_tasks = [k for k in plan if k not in skipped]
+    mvp_open = [k for k in mvp_tasks if k not in mvp_done]
+    passed = sum(1 for r in rows if r["Stufe"]!="später" and r["Lokal"]=="bestanden") + sum(1 for r in checks if r["Stufe"]!="später" and r["Lokal"]=="bestanden")
+    total = sum(1 for r in rows if r["Stufe"]!="später") + sum(1 for r in checks if r["Stufe"]!="später")
+    print(f"MVP: {len(mvp_tasks)-len(mvp_open)} von {len(mvp_tasks)} Teilzielen abgeschlossen, {len(skipped)} entfallen vollständig ({', '.join(sorted(skipped)) or 'keine'}). MVP-Prüfungen bestanden: {passed} von {total}.")
     for m in sorted(milestones):
         require((BASE / f"04-meilensteine/{m}.md").is_file(),m)
-        possible = all(k in done for k,v in plan.items() if v["milestone"]<=m)
+        possible = all(k in mvp_done for k,v in plan.items() if v["milestone"]<=m)
         entry = milestones[m]
         if entry["demo"]=="bestanden":
             require(possible and evidence(entry["evidence"]), f"{m} Demo ohne Grundlage")
         elif possible:
-            print("Vorführung prüfen:",m)
+            print("Vorführung prüfen (MVP-Umfang, Schritte mit später-Funktionen entfallen):",m)
     print("Blockiert:",", ".join(blocked) or "keine")
-    print("Verfügbar:",", ".join(active+ready) or "keine")
-    if active or ready:
-        key=(active+ready)[0]
-        print("Weiter mit", key, plan[key]["title"], f"(.AGENTS/03-teilziele/{key}.md)")
+    mvp_next = active + [k for k in ready_mvp if k not in active]
+    full_next = [k for k in ready_full if k not in active]
+    print("Verfügbar:",", ".join(mvp_next if mvp_open else full_next) or "keine")
+    if mvp_next:
+        key = mvp_next[0]
+        print("Weiter mit (MVP)", key, plan[key]["title"], f"(.AGENTS/03-teilziele/{key}.md)")
+    elif mvp_open:
+        print("Blockaden prüfen und unabhängige Arbeiten fortführen.")
+    elif full_next:
+        key = full_next[0]
+        print("MVP vollständig. Weiter mit (Vollausbau)", key, plan[key]["title"], f"(.AGENTS/03-teilziele/{key}.md)")
     elif len(done)<len(plan):
         print("Blockaden prüfen und unabhängige Arbeiten fortführen.")
     else:

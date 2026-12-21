@@ -1,7 +1,6 @@
 # Technische Architektur für das Testframework
 
-**Architekturstand 2.8 · 21. Dezember 2026**  
-Grundlage ist [Anforderungen 2.8](../01-soll/Anforderungen.md) mit 124 Anforderungen und 200 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Agentenpakets 2.6. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
+Grundlage ist [Anforderungen](../01-soll/Anforderungen.md) mit 124 Anforderungen und 204 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Plans. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
 
 ## 1. Empfehlung
 
@@ -51,7 +50,7 @@ Die beiden Puffer liegen außerhalb der kurzlebigen Testcontainer. Die Pfeile ze
 | Scope-Bibliothek | Python-Paket im Test-Repository oder aus demselben Checkout installierbar | Abhängigkeiten prüfen, Varianten bilden, Felder zuordnen und Startentscheidungen berechnen |
 | Hintergrundprozesse | Python-Worker aus demselben Backend-Quellstand | Zeitplanung, Auftragsvergabe, Import, Benachrichtigung, Bereinigung und Analyse mit getrennten Warteschlangen |
 | Datenhaltung | PostgreSQL, optional pgvector | Transaktionen, Reservierungen, Aufträge, Ergebnisindex, Verlauf und semantische Suche [3, 7] |
-| Artefakte | Vorhandener lokaler S3-kompatibler Speicher, alternativ dedizierter interner Dateispeicher | Geschützte Ergebnisdateien, Screenshots, Logs und Belege mit Löschfristen |
+| Artefakte | Verschlüsseltes Dateisystem-Volume hinter einer Speicherschnittstelle, ein S3-kompatibler Dienst ist später über einen Adapter möglich | Geschützte Ergebnisdateien, Screenshots, Logs und Belege mit Löschfristen |
 | Runner | Getrennter Host-Starter und isolierte Testcontainer | Ein RF-Aufruf je gestarteter Ausführung |
 | Auswertung | RF-Ausgaben, Rebot und lokales Metabase | Native Testdetails und frei konfigurierbare historische Auswertungen über SQL-Lesesichten [1, 2, 5] |
 | Geheimnisse | Bestehende interne Geheimnisverwaltung, bei Bedarf lokaler OpenBao-Dienst | Technische Identitäten, befristete Zugänge und isolierte Bereitstellung je Auftrag |
@@ -313,9 +312,9 @@ Keiner dieser Punkte setzt eine Änderung des RF-Kerns voraus. Es sind technisch
 7. [pgvector](https://github.com/pgvector/pgvector) – optionale Vektorsuche in PostgreSQL.
 8. [Amber Search – API-Verzeichnis](https://developers.ambersearch.de/llms.txt) – Suche, Authentifizierung und KI-Schnittstellen.
 
-## Datenverträge und Integrationsgrenzen 2.5
+## Datenverträge und Integrationsgrenzen
 
-Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „Datenverträge und Integrationsgrenzen 2.5“. Er wird hier nicht wiederholt.
+Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „Datenverträge und Integrationsgrenzen“. Er wird hier nicht wiederholt.
 
 ### RF-Konvention für fachliche Schritte
 
