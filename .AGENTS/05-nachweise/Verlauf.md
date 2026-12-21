@@ -237,3 +237,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - [T16](T16.md) · `python3 tools/dev.py check T16` in .local/t16-51722e3 endete mit Exit 0. 81 Tests grün. Zwei Erstprüfungen und sechs Wiederholungen im MVP-Umfang belegt.
 - M04 auf demselben Quellstand 51722e3 in .local/m04-51722e3. `python3 tools/dev.py verify M04` mit vier aufeinanderfolgenden Docker-Projekten, bei Erfolg anschließend `python3 tools/dev.py demo M04`. Bei Wiederaufnahme zuerst Prozessstatus und `tail -5 /tmp/aitf-verify-M04.log /tmp/aitf-demo-M04.log` prüfen. Für die kumulative T17-Prüfung danach c8ca439 übernehmen. Vor T21 die Positivliste in tools/evidence.py um die beiden festen pytest-Parameter True und False ergänzen.
+
+### 21.12.2026 · M04 – Wiederholung erforderlich
+
+- [Erster Lauf](M04-erster-Lauf.json) von `python3 tools/dev.py verify M04` aus .local/m04-51722e3 endete mit Exit 1. 25 und 43 bestandene Tests, dann 68 bestanden und ein Fehler im T09-Variantenfall. Für Variante A waren Parameterstand, SAP-Zuordnung und Nummer 4711 richtig. Das RF-Ergebnis war FAIL. Die gesamte Messung einschließlich Start dauerte 5,203 s, kürzer als die beiden Wartezeiten der erfolgreichen RF-Suite. Während der Prüfung sprang die beobachtete Rechnerzeit von 20:02 auf 20:23. Ursache nicht gesichert. T09 war auf demselben Stand in check T16 grün. T09 und die Folgekette werden vor weiterer Abnahme auf Regression geprüft. M04 bleibt offen.
+- Unveränderte Wiederholung mit `python3 tools/dev.py verify M04` aus demselben Archiv. Nächste Prüfung `tail -5 /tmp/aitf-verify-M04b.log`. Bei Erfolg startet die lokale M04-Demo automatisch. Keine Prüffrist oder Erwartung geändert.
