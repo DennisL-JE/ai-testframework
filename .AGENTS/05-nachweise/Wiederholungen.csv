@@ -47,7 +47,7 @@ EXEC-032-A01,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und S
 EXEC-032-A01,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A01,T31,Parallele Beobachtung unter Last,später,,offen,
 EXEC-032-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-EXEC-032-A02,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,,offen,
+EXEC-032-A02,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,tests/test_T08.py,bestanden,.AGENTS/05-nachweise/T08.md
 EXEC-032-A02,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A02,T31,Parallele Beobachtung unter Last,später,,offen,
 EXEC-032-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
@@ -60,7 +60,7 @@ EXEC-032-A04,T12,Realer lokaler Zeitplan und Deployment-Auslöser mit zugewiesen
 EXEC-032-A04,T16,Verbindungsverlust und Runner-Ausfall getrennt simulieren,MVP,,offen,
 EXEC-032-A04,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A04,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-EXEC-032-A05,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,,offen,
+EXEC-032-A05,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,tests/test_T08.py,bestanden,.AGENTS/05-nachweise/T08.md
 EXEC-032-A05,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,,offen,
 EXEC-032-A05,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A05,T26,"Technischer MCP-Start ohne Ansprechpartner, kein Sitzungszugang über MCP",später,,offen,
@@ -297,7 +297,7 @@ EXEC-016-A04,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A11,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-004-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-025-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-EXEC-032-A12,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,,offen,
+EXEC-032-A12,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,tests/test_T08.py,bestanden,.AGENTS/05-nachweise/T08.md
 EXEC-032-A12,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,,offen,
 EXEC-032-A12,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A12,T26,"Technischer MCP-Start ohne Ansprechpartner, kein Sitzungszugang über MCP",später,,offen,

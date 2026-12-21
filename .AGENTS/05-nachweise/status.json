@@ -36,12 +36,12 @@
       "reason": ""
     },
     "T08": {
-      "status": "aktiv",
-      "evidence": "",
+      "status": "mvp_ok",
+      "evidence": ".AGENTS/05-nachweise/T08.md",
       "reason": ""
     },
     "T09": {
-      "status": "offen",
+      "status": "aktiv",
       "evidence": "",
       "reason": ""
     },

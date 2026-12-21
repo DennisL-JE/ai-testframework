@@ -104,3 +104,9 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - Nach der Probe gegen die Metabase-Berechtigungsgruppen zusätzliche Sperre im veröffentlichten Berichtsportal ergänzt. Caddy prüft für die API jede Sitzung beim internen Kontodienst. Ein Test fordert auch mit der privilegierten Verwaltersitzung eine harmlose Abfrage an. Der Start muss bei ausbleibender Sperre fehlschlagen. Integrationsprüfung um Änderung der indirekten Ressource und tatsächliche Anzeige mit zwei persönlichen Sitzungen ergänzt. Stand 57bca68 wird noch separat geprüft. Danach erneut `python3 tools/dev.py check T08` für den aktualisierten Stand ausführen.
 
 - [Vollständige Vorprobe](T08-Vorprobe.json) auf 57bca68 mit `python3 tools/dev.py check T08`, Exit 0, 43 Tests in 173,18 Sekunden. Der Browser-Proxy des beendeten Testprojekts war wegen des Compose-Profils noch aktiv. Mit dem expliziten Profil browser ausschließlich im eigenen Prüfprojekt beendet. Stopp und Aufräumen berücksichtigen dieses Profil ab 3ada9f1. Caddy-Konfiguration mit caddy validate geprüft. Erneute Gesamtprüfung auf 3ada9f1 gestartet. Beleg erst nach bestandener Prüfung abschließen.
+
+- [T08 im lokalen MVP bestanden](T08.md). Stand 3ada9f1, Exit 0, 43 Tests inklusive der neuen Browser- und Zugriffstests. Über git archive in .local/m02-3ada9f1 isoliert. Von dort `python3 tools/dev.py verify M02` und bei Erfolg `python3 tools/dev.py demo M02` ausführen. Status der Vorführung nach Auswertung nachtragen. Menschliche Sichtprüfung und externe Belege offen.
+
+## 2026-12-21 · M03 / T09 aktiv
+
+- Voraussetzungen erfüllt. Erstprüfungen EXEC-017-A01, EXEC-017-A02, EXEC-018-A01, EXEC-019-A01 und EXEC-022-A01 für Web. EXEC-020-A01 folgt später. Wiederholungen EXEC-033-A01 und ACCESS-002-A02. Nächste Arbeit ist das versionierte Umgebungs- und Variantenmodell mit genau einer Kombination je Start. Nächster Gesamtbefehl nach Einbindung `python3 tools/dev.py check T09`.
