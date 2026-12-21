@@ -196,3 +196,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 21.12.2026 · T13 im MVP abgeschlossen
 
 - [T13](T13.md) · `python3 tools/dev.py check T13` in .local/t13-3c2f1f8 mit Exit 0. Alle 73 Tests in 427,80 Sekunden bestanden. Einschließlich unveränderter MFA-Wiederverbindung. Vier Erstprüfungen und eine Wiederholung belegt. Nur örtliche Simulatoren.
+
+### 21.12.2026 · T14 aktiv
+
+- Vorentwurf 53f20b5 übernommen. Erstprüfungen EXEC-027-A01 im MVP-Teilumfang sowie A02 und A03 fällig. Keine Wiederholungen. EXEC-026 folgt im Vollausbau. Nächste Gesamtprüfung mit `python3 tools/dev.py check T14` aus dem neuen Git-Archiv. Fortschritt in /tmp/aitf-T14.log.
