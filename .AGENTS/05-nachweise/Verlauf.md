@@ -50,3 +50,13 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - T02-Snapshot 529a0b7. Neun Erstprüfungen, repeat leer. check T03 Exit 0. Native Auswahl und Ergebnis-API, installierbares Paket, Git-Referenz und versionierte JSON-Verträge. Browser erhält explizit den Chromium-Pfad des fixierten Werkzeugimages. Kein Browserdownload zur Laufzeit.
 - Weiter T04. Erstprüfungen EXEC-032-A01 bis A05, A08, A09, A12, A13, CREATE-011-A02, REPORT-006-A01, REPORT-008-A01, REPORT-011-A01 und A03. Wiederholung EXEC-033-A01. Echter M365-Spike ohne Zieladresse und Testkonto offen. Kein externer Schreibzugriff.
+
+## 2026-12-21 · M01 / T04 in Arbeit
+
+- T03-Snapshot a9bdd71. Migration 003, Webauftrag mit Git-Abgleich, Worker über private Docker-Exec-Verbindung, separater CLI-Starter und sitzungsbezogener Unix-Socket. Nur der Starter konstruiert den Docker-Aufruf aus festem Profil und Image-ID. Kein Runtime-Socket im Container. Netzwerk none, lokaler QS-A-Prozess im isolierten Netzwerk-Namensraum. Temporärer Versuchsaufbau aitf-check-1234abc0, getrennt von aitf-m01.
+- Bei direkter Probe erst zu früher Navigationsbeginn und Namenskollision Sleep im Login-Keyword. Dienstbereitschaft und Import korrigiert. Lokaler API-Versuch ergab HTTP 202, zwei Listener-Schritte, zwölf erfolgreiche Livebildabrufe und PASS. Anschließend von Einzelbildern auf CDP-Screencast umgestellt. Neuer Teststand noch offen.
+- Wiederaufnahme mit `python3 tools/dev.py check T04`. UI, MFA, Kontrolle, Isolation, Fehler und Wiederzustellung belegen. Vorführung erst nach erfolgreicher Regression. M365-Ziel, QS-Testkonto und separater Linux-Host noch offen.
+
+- CDP-Bildweg im isolierten Browser geprüft. Bei parallelem Image-Wechsel konnte ein älteres Testprojekt den vormals gebundenen Digest nicht mehr starten. Testlauf meldete drei Fehler. Je Projekt jetzt ein eigenes Image-Tag zur Aufbewahrung des gebundenen Stands. Temporären Versuchsaufbau nach Auswertung entfernt. [Gesammelte Fragen](Offene-Fragen.md).
+
+- Die ersten beiden vollständigen T04-Läufe erreichten jeweils 23 von 24 Tests. Der API-Ablauf mit 13 Sekunden MFA-Wartezeit und 12 Sekunden RF-Testtimeout bestand. Der Browser-Klick nach erneutem Öffnen traf den außerhalb des sichtbaren Bereichs liegenden Simulator nicht. Feste Bildproportion, Scrollen vor dem Klick und gesonderte Tab-Probe ergänzt. Auswirkungen der Bildposition und Regression mit check T04 weiter prüfen. Noch keine Freigabe des Meilensteins.

@@ -23,7 +23,7 @@ onMounted(check)
     <button v-if="failed" @click="check">Erneut versuchen</button>
   </section>
   <template v-else>
-    <Portal/>
+    <Portal :timezone="health.timezone"/>
     <footer>Version {{health.version}} · {{health.timezone}} <span>● Betriebsbereit</span></footer>
   </template>
 </main>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import {onMounted,ref} from 'vue'
 import {request,type User} from './client'
+import Runs from './Runs.vue'
 import Accounts from './Accounts.vue'
+defineProps<{timezone:string}>()
 const user=ref<User>()
 const name=ref('')
 const password=ref('')
@@ -49,6 +51,6 @@ async function logout(){
     <button class="secondary" @click="logout">Abmelden</button>
   </nav>
   <Accounts v-if="admin" :actor="user"/>
-  <section v-else><h1>Testläufe</h1><p>Es liegen noch keine Testläufe vor.</p></section>
+  <Runs v-else :user="user" :timezone="timezone"/>
 </template>
 </template>

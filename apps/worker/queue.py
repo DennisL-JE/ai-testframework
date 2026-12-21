@@ -1,0 +1,208 @@
+"""Ein serieller Dispatcher. Die private Standardausgabe gehört dem Starter."""
+
+import json
+import sys
+import time
+from datetime import UTC, datetime
+
+from leitstand_rf.plan import Plan, manifest
+from leitstand_rf.state import State
+from psycopg.types.json import Jsonb
+from robot.api import ExecutionResult
+
+from apps.api.executions import ROOT, event, move, release
+from apps.api.storage import connect
+
+
+def claim(db):
+    row = db.execute(
+        "select *,deadline<=now() as expired from execution where state='Wartend' order by ready limit 1 for update skip locked"
+    ).fetchone()
+    if not row:
+        return None
+    key = row["execution_id"]
+    if row["expired"]:
+        move(db, key, State.MISSED, "Startfenster abgelaufen")
+        return None
+    if not db.execute(
+        "select 1 from account where active and role='Admin' and name=%s",
+        (row["actor"],),
+    ).fetchone():
+        move(db, key, State.ABORTED, "Rechte entzogen")
+        return None
+    plan = Plan.model_validate(row["plan"])
+    if plan.entries[0].execution_id != key or row["run_id"] != plan.run_id:
+        raise ValueError("Planbezug")
+    (ROOT / str(key)).mkdir(mode=0o700, exist_ok=True)
+    move(db, key, State.RUNNING)
+    return row
+
+
+def monitor(db, key, folder):
+    row = db.execute(
+        "select *,control_until<=now() as expired from execution where execution_id=%s for update",
+        (key,),
+    ).fetchone()
+    if row["stop_requested"]:
+        (folder / "cancel").touch()
+    if row["controller"]:
+        valid = db.execute(
+            "select 1 from account join portal_session using(name) where account.name=%s and active and expires>now() and digest=%s and (role='Admin' or ('SAP'=any(apps) and name=%s))",
+            (row["controller"], row["control_session"], row["actor"]),
+        ).fetchone()
+        if not valid or row["expired"]:
+            release(db, key)
+    if (folder / "started").exists() and not row["rf_calls"]:
+        db.execute("update execution set rf_calls=1 where execution_id=%s", (key,))
+    if (folder / "phase").exists():
+        phase = (folder / "phase").read_text()
+        if (
+            phase == "login"
+            and not db.execute(
+                "select 1 from account where active and name=%s and role='Admin'",
+                (row["actor"],),
+            ).fetchone()
+        ):
+            (folder / "cancel").touch()
+        if row["phase"] != phase:
+            release(db, key)
+            if phase == "login":
+                deadline = datetime.fromtimestamp(
+                    float((folder / "deadline").read_text()), UTC
+                )
+                db.execute(
+                    "update execution set login_at=now(),login_deadline=%s where execution_id=%s",
+                    (deadline, key),
+                )
+            if row["phase"] == "login":
+                db.execute(
+                    "update execution set login_end=now() where execution_id=%s", (key,)
+                )
+            db.execute(
+                "update execution set phase=%s where execution_id=%s", (phase, key)
+            )
+            event(db, key, "browser", phase)
+    if (folder / "steps").exists():
+        count = db.execute(
+            "select count(*) as n from event where execution_id=%s and kind='step'",
+            (key,),
+        ).fetchone()["n"]
+        for step in (folder / "steps").read_text().splitlines()[count:]:
+            if step in {"Nummer prüfen", "Auskunft prüfen"}:
+                event(db, key, "step", step)
+
+
+def native(path):
+    suite = ExecutionResult(path).suite
+    return [
+        {
+            "name": test.name,
+            "status": test.status,
+            "tags": list(test.tags),
+            "steps": [
+                {"name": item.name, "status": item.status}
+                for item in test.body
+                if item.type == "KEYWORD"
+            ],
+        }
+        for test in suite.all_tests
+    ]
+
+
+def receive(db, plan, folder):
+    key = plan.entries[0].execution_id
+    db.execute("select 1 from execution where execution_id=%s for update", (key,))
+    package = manifest(plan, plan.entries[0], folder, "Robot beendet", "web")
+    existing = db.execute(
+        "select checksum from outcome where execution_id=%s", (key,)
+    ).fetchone()
+    if existing:
+        if existing["checksum"] != package.checksum():
+            raise ValueError("Widersprüchliches Ergebnis")
+    else:
+        tests = native(folder / "output.xml")
+        db.execute(
+            "insert into outcome values(%s,%s,%s,%s)",
+            (
+                key,
+                Jsonb(package.model_dump(mode="json")),
+                package.checksum(),
+                Jsonb(tests),
+            ),
+        )
+    db.execute(
+        "insert into transfer(execution_id,attempt,status) select %s,count(*)+1,'bestätigt' from transfer where execution_id=%s",
+        (key, key),
+    )
+
+
+def finish(db, row, folder, ok):
+    key = row["execution_id"]
+    monitor(db, key, folder)
+    state = db.execute(
+        "select phase,stop_requested from execution where execution_id=%s", (key,)
+    ).fetchone()
+    reason = {
+        "timeout": "Anmeldefrist abgelaufen",
+        "cancelled": "Anmeldung abgebrochen",
+    }.get(state["phase"])
+    if state["stop_requested"]:
+        reason = "Manueller Abbruch"
+    if ok and (folder / "output.xml").is_file():
+        receive(db, Plan.model_validate(row["plan"]), folder)
+    else:
+        reason = reason or "Runner ohne Ergebnis"
+    move(db, key, State.ABORTED if reason else State.FINISHED, reason)
+
+
+def main():
+    with connect() as db:
+        db.autocommit = True
+        if not db.execute("select pg_try_advisory_lock(15315) as acquired").fetchone()[
+            "acquired"
+        ]:
+            return
+        with db.transaction():
+            for row in db.execute(
+                "select execution_id from execution where state='Laufend' for update"
+            ):
+                move(
+                    db, row["execution_id"], State.ABORTED, "Runner-Verbindung verloren"
+                )
+        while True:
+            with db.transaction():
+                row = claim(db)
+            if not row:
+                time.sleep(0.25)
+                continue
+            key = row["execution_id"]
+            folder = ROOT / str(key)
+            print(
+                json.dumps(
+                    {
+                        "execution": str(key),
+                        "scenario": row["scenario"],
+                        "profile": "demo",
+                        "image": sys.argv[1],
+                    }
+                ),
+                flush=True,
+            )
+            import select
+
+            while not select.select([sys.stdin], [], [], 0.1)[0]:
+                with db.transaction():
+                    monitor(db, key, folder)
+            status = sys.stdin.readline().strip()
+            try:
+                with db.transaction():
+                    finish(db, row, folder, status == "ok")
+            except Exception:  # noqa: BLE001 - Fremdergebnisse isolieren
+                with db.transaction():
+                    move(db, key, State.ABORTED, "Ergebnis unlesbar")
+            if not status:
+                return
+
+
+if __name__ == "__main__":
+    main()

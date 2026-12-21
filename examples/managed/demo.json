@@ -1,0 +1,1 @@
+{"suiteId":"order-demo","tests":[{"testId":"order-web","steps":[{"id":"S01","keyword":"Nummer prüfen","expect":"UI.Auftragsnummer gleich 4711","exclusive":[]},{"id":"S02","keyword":"Auskunft prüfen","expect":"REST.Nummer gleich S01.Auftragsnummer","exclusive":[]}]}]}

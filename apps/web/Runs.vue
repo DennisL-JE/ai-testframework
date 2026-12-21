@@ -1,0 +1,175 @@
+<script setup lang="ts">
+import {ref,onMounted,onUnmounted,computed} from 'vue'
+import {request,type User} from './client'
+const props=defineProps<{user:User,timezone:string}>()
+type Test={status:string,name:string,tags:string[],steps:{name:string,status:string}[]}
+type Run={
+ execution_id:string,run_id:string,session_id:string,scenario:string,actor:string,state:string,
+ ready:string,phase:string,reason:string,controller:string,login_deadline:string,manual:boolean,
+ events:{sequence:number,detail:string,kind:string}[],result?:{tests:Test[]},
+ influence:{actor:string,started:string,ended:string}[]
+}
+const options:Record<string,string>={normal:'Ohne MFA',missing:'Fehlendes Feld',mfa:'MFA erforderlich'}
+const runs=ref<Run[]>([])
+const selected=ref<Run>()
+const scenario=ref('normal')
+const busy=ref(false)
+const message=ref('')
+const live=ref(false)
+const control=ref(false)
+const frame=ref('')
+const timer=ref(0)
+function uuid(){
+  const bytes=crypto.getRandomValues(new Uint8Array(16))
+  bytes[6]=(bytes[6]&15)|64
+  bytes[8]=(bytes[8]&63)|128
+  return Array.from(bytes,(b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('')
+}
+const connection=uuid()
+const isAdmin=props.user.role==='Admin'
+const permitted=isAdmin||props.user.apps.includes('SAP')
+const remaining=computed(()=>Math.max(0,Math.ceil((Date.parse(selected.value?.login_deadline||'')-timer.value)/1000)))
+const format=(value:string)=>new Intl.DateTimeFormat('de-DE',{timeZone:props.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'shortOffset'}).format(new Date(value))
+function clearFrame(){
+  URL.revokeObjectURL(frame.value)
+  frame.value=''
+}
+async function command(action:string,command?:unknown){
+  const run=selected.value
+  if(!run)return
+  const response=await fetch('/api/v1/runs/'+run.execution_id+'/live/'+run.session_id,{
+    method:'POST',headers:{'X-Portal':'1','Content-Type':'application/json'},body:JSON.stringify({action,connection,command})
+  })
+  if(!response.ok){
+    if(response.status===401)window.dispatchEvent(new Event('signed-out'))
+    if(action==='frame'){clearFrame();control.value=false}
+    else message.value=(await response.json()).detail
+    return
+  }
+  if(action==='frame'){
+    const image=await response.blob()
+    if(!live.value||selected.value?.session_id!==run.session_id||selected.value?.phase!==run.phase)return
+    clearFrame()
+    frame.value=URL.createObjectURL(image)
+    control.value=response.headers.get('X-Mode')==='control'
+  }else if(action==='release'){control.value=false;clearFrame()}
+  else if(action!=='input'){message.value='';live.value=true;control.value=true}
+}
+async function close(){
+  live.value=false
+  clearFrame()
+  if(control.value)await command('release')
+  control.value=false
+}
+async function show(id:string){
+  if(selected.value?.execution_id!==id)await close()
+  const run=await request<Run>('runs/'+id)
+  if(selected.value?.phase!==run.phase){control.value=false;clearFrame()}
+  selected.value=run
+  if(run.state!=='Laufend') live.value=false
+  location.hash=id
+}
+async function refresh(){
+  timer.value=Date.now()
+  runs.value=await request<Run[]>('runs')
+  const id=location.hash.slice(1)||runs.value[0]?.execution_id
+  if(id && runs.value.some(r=>r.execution_id===id))await show(id)
+}
+let refreshTimer:number,frameTimer:number,disposed=false
+async function poll(){
+  try {if(!busy.value)await refresh()}
+  catch{message.value='Laufdaten nicht verfügbar'}
+  if(!disposed)refreshTimer=window.setTimeout(poll,500)
+}
+async function stream(){
+  try{if(live.value)await command('frame')}catch{clearFrame()}
+  if(!disposed)frameTimer=window.setTimeout(stream,200)
+}
+function disconnect(){
+  if(!control.value||!selected.value)return
+  const run=selected.value
+  fetch('/api/v1/runs/'+run.execution_id+'/live/'+run.session_id,{method:'POST',keepalive:true,headers:{'X-Portal':'1','Content-Type':'application/json'},body:JSON.stringify({action:'release',connection})})
+}
+onMounted(()=>{window.addEventListener('pagehide',disconnect);poll();stream()})
+onUnmounted(()=>{window.removeEventListener('pagehide',disconnect);disposed=true;clearTimeout(refreshTimer);clearTimeout(frameTimer);close()})
+async function start(){
+  busy.value=true
+  message.value=''
+  try{
+    const response=await request<Run>('runs','POST',{request_id:uuid(),scenario:scenario.value})
+    await show(response.execution_id)
+    await refresh()
+  }catch(e){message.value=(e as Error).message}
+  finally{busy.value=false}
+}
+function send(action:string,values:object){
+  if(control.value)command('input',{action,...values,phase:selected.value?.phase,expires:0})
+}
+function click(event:MouseEvent){
+  const box=(event.currentTarget as HTMLImageElement).getBoundingClientRect()
+  send('click',{x:Math.floor(960*(event.clientX-box.left)/box.width),y:Math.floor(540*(event.clientY-box.top)/box.height)})
+}
+function type(e:KeyboardEvent){
+  if(control.value&&e.key.length===1&&!e.ctrlKey&&!e.metaKey&&!e.altKey){e.preventDefault();send('type',{text:e.key})}
+}
+</script>
+<template>
+<section>
+  <div class="row"><h1>Auftrag prüfen</h1>
+    <div v-if="isAdmin" class="row">
+      <select v-model="scenario" aria-label="Szenario"><option v-for="(label,value) in options" :key="value" :value="value">{{label}}</option></select>
+      <button :disabled="busy" @click="start">{{busy?'Startet …':'Test starten'}}</button>
+    </div>
+    <span v-else>Der Demo-Start erfordert Admin-Rechte.</span>
+  </div>
+  <p v-if="message" role="alert">{{message}}</p>
+  <p v-if="!runs.length">Es liegen noch keine Testläufe vor.</p>
+  <template v-if="selected">
+    <div class="summary">
+      <div class="row"><b>{{options[selected.scenario]}} · {{selected.state}}</b><span>{{format(selected.ready)}}</span></div>
+      <p>Ausführung {{selected.execution_id}}</p>
+      <p v-if="selected.session_id">Browsersitzung {{selected.session_id}}</p>
+      <p v-if="selected.manual"><b>Manuell beeinflusst</b></p>
+      <p v-for="entry in selected.influence" :key="entry.started">{{entry.actor}} · {{format(entry.started)}} – {{entry.ended?format(entry.ended):'jetzt'}}</p>
+      <strong v-if="selected.reason">{{selected.reason}}</strong>
+      <p v-if="selected.phase==='starting'">Browser startet …</p>
+      <div v-if="selected.phase==='login'">Anmeldung erforderlich · QS-A · noch {{remaining}} Sekunden</div>
+      <div v-if="selected.state==='Laufend'" class="row">
+        <button v-if="permitted&&!live&&['view','login'].includes(selected.phase)" @click="live=true">Browser live öffnen</button>
+        <button v-if="selected.phase==='login'&&selected.actor===user.name&&!control" @click="command('login')">Jetzt anmelden</button>
+        <button v-if="selected.phase==='view'&&isAdmin&&!control" @click="command('take')">Steuerung übernehmen</button>
+        <button v-if="control" @click="command('release')">Zurückgeben</button>
+        <button v-if="live" class="secondary" @click="close">Ansicht schließen</button>
+        <button v-if="isAdmin" class="secondary" @click="request('runs/'+selected.execution_id+'/stop','POST')">Abbrechen</button>
+      </div>
+      <div v-if="live">
+        <p>{{control?'Steuerung aktiv · Der Test läuft weiter':'Schreibgeschützte Ansicht'}}</p>
+        <img v-if="frame" :src="frame" alt="Live-Browser" tabindex="0" draggable="false" @click="click" @keydown="type" @wheel.prevent="send('scroll',{delta:Math.sign($event.deltaY)*180})">
+        <p v-else>Geschützte Sitzung · Bild noch nicht freigegeben</p>
+      </div>
+      <p v-for="event in selected.events.filter(e=>e.kind==='step')" :key="event.sequence">Schritt · {{event.detail}}</p>
+      <template v-if="selected.result">
+        <details v-for="test in selected.result.tests" :key="test.name" open>
+          <summary><b>{{test.status}} · {{test.name}}</b></summary>
+          <p>{{test.tags.join(' · ')}}</p>
+          <p v-for="step in test.steps" :key="step.name">{{step.status}} · {{step.name}}</p>
+        </details>
+        <div class="row"><a v-for="file in ['report.html','log.html','output.xml']" :key="file" :href="'/api/v1/runs/'+selected.execution_id+'/files/'+file">{{file}}</a></div>
+      </template>
+    </div>
+    <h2>Letzte Testläufe</h2>
+    <button class="history row" v-for="run in runs" :key="run.execution_id" @click="show(run.execution_id)">
+      <span>{{format(run.ready)}} · {{run.actor}}</span><span>{{options[run.scenario]}}</span><b>{{run.state}}</b>
+    </button>
+  </template>
+</section>
+</template>
+<style scoped>
+.row select{width:auto;margin:0}
+.summary{padding:20px;background:#f1f6fa;border-radius:12px;margin:20px 0;overflow-wrap:anywhere}
+.summary .row{margin:12px 0}
+img{aspect-ratio:16/9;width:100%;display:block;border:1px solid #7995aa}
+.history{width:100%;padding:16px 4px;border-radius:0;border-top:1px solid #d7e1ea;background:white;color:#234760;font-weight:400}
+.history:hover{background:#edf8f5}
+h2{font-size:18px;margin:26px 0 12px}
+</style>

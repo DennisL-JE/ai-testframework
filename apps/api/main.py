@@ -7,6 +7,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from .executions import router as run_router
 from .identity import router, seed
 from .security import SafeLog
 from .storage import connect, migrate, settings
@@ -63,6 +64,7 @@ def health() -> Health:
 
 
 app.include_router(router)
+app.include_router(run_router)
 
 
 @app.middleware("http")
@@ -73,11 +75,17 @@ async def protect(request: Request, call_next):
         and request.headers.get("x-portal") != "1"
     ):
         return JSONResponse({"detail": "Ungültige Herkunft"}, 403)
+    origin = request.headers.get("origin")
+    if origin and origin not in (
+        "http://" + request.headers["host"],
+        "https://" + request.headers["host"],
+    ):
+        return JSONResponse({"detail": "Fremder Ursprung"}, 403)
     response = await call_next(request)
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["Content-Security-Policy"] = (
-        "default-src 'self'; object-src 'none'; frame-ancestors 'none'"
+        "default-src 'self'; img-src 'self' blob:; object-src 'none'; frame-ancestors 'none'"
     )
     return response
 

@@ -14,8 +14,8 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = Path.home() / ".aitf"
 IMAGES = {"tools": "Dockerfile", "web": "Webfile", "app": "Appfile"}
-TASKS = ["T01", "T02", "T03"]
-DEMOS: list[str] = []
+TASKS = ["T01", "T02", "T03", "T04"]
+DEMOS: list[str] = ["M01"]
 
 
 def run(*args, capture=False, **kwargs):
@@ -120,7 +120,24 @@ class Project:
             )
         else:
             self.port = free_port()
+        run("docker", "tag", "aitf-app:1", self.name + ":runner")
         self.compose("up", "-d", "--wait", "--wait-timeout", "240")
+        worker = self.compose("ps", "-q", "worker", capture=True)
+        image = run("docker", "inspect", worker, "--format", "{{.Image}}", capture=True)
+        with (self.vault / "starter.log").open("a") as log:
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    str(ROOT / "tools/starter.py"),
+                    self.name,
+                    worker,
+                    image,
+                ],
+                stdin=subprocess.DEVNULL,
+                stdout=log,
+                stderr=log,
+                start_new_session=True,
+            )
         url = f"http://127.0.0.1:{self.port}"
         with urlopen(url + "/api/v1/health", timeout=5) as r:
             assert json.load(r)["ready"]
@@ -153,7 +170,7 @@ def check(task):
             )
 
         before = identity()
-        project.compose("stop", "api", "db")
+        project.compose("stop", "worker", "api", "db")
         project.start()
         if not before or before != identity():
             raise RuntimeError("Installationskennung verändert")
@@ -181,8 +198,15 @@ def check(task):
             *[f"tests/test_{t}.py" for t in TASKS[: TASKS.index(task) + 1]],
         )
     finally:
+        # Nur die isolierten Läufe des gerade erzeugten Testprojekts beenden.
+        for name in run(
+            "docker", "ps", "--format", "{{.Names}}", capture=True
+        ).splitlines():
+            if name.startswith(project.name + "-rf-"):
+                run("docker", "stop", "-t", "2", name)
         project.compose("down", "-v")
         shutil.rmtree(project.vault)
+        run("docker", "image", "rm", project.name + ":runner")
 
 
 def main():

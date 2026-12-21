@@ -1,4 +1,6 @@
 FROM aitf-tools:1 AS schema
+COPY packages packages
+RUN uv pip install --system --offline --no-build-isolation --no-deps ./packages/rf
 COPY apps apps
 RUN python -c 'import json; from apps.api.main import app; print(json.dumps(app.openapi()))' > /openapi.json
 FROM aitf-web:1 AS web

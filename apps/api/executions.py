@@ -1,0 +1,298 @@
+import subprocess
+import time
+from datetime import UTC, datetime
+from hashlib import sha256
+from pathlib import Path
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
+
+import httpx
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
+from fastapi.responses import FileResponse
+from leitstand_rf.plan import Entry, Manifest, Plan
+from leitstand_rf.state import State, transition
+from psycopg.types.json import Jsonb
+from pydantic import BaseModel, ConfigDict
+
+from apps.runner.gateway import Input
+
+from .identity import User, admin, audit, current, digest
+from .storage import connect
+
+router = APIRouter(prefix="/api/v1/runs")
+Viewer = Annotated[User, Depends(current)]
+Operator = Annotated[User, Depends(admin)]
+ROOT = Path("/jobs")
+PUBLIC = """execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested"""
+
+
+class Order(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    request_id: UUID
+    scenario: Literal["normal", "mfa", "missing"]
+
+
+def event(db, key, kind, detail):
+    db.execute(
+        "insert into event(execution_id,sequence,kind,detail) select %s,coalesce(max(sequence),0)+1,%s,%s from event where execution_id=%s",
+        (key, kind, detail, key),
+    )
+
+
+def release(db, key):
+    db.execute(
+        "update intervention set ended=clock_timestamp() where execution_id=%s and ended is null",
+        (key,),
+    )
+    db.execute(
+        "update execution set controller=null,connection=null,control_session=null,control_until=null where execution_id=%s",
+        (key,),
+    )
+
+
+def move(db, key, target, reason=None):
+    row = db.execute(
+        "select state from execution where execution_id=%s for update", (key,)
+    ).fetchone()
+    state = transition(State(row["state"]), target)
+    db.execute(
+        "update execution set state=%s,reason=%s where execution_id=%s",
+        (state.value, reason, key),
+    )
+    if state == State.RUNNING:
+        db.execute(
+            "update execution set started=clock_timestamp(),session_id=%s,phase='starting' where execution_id=%s",
+            (uuid4(), key),
+        )
+    else:
+        release(db, key)
+        db.execute(
+            "update execution set ended=clock_timestamp(),phase='ended' where execution_id=%s",
+            (key,),
+        )
+    event(db, key, "state", state.value)
+
+
+def reference():
+    def git(*args):
+        return subprocess.check_output(["git", "--git-dir=/remote/orders.git", *args])
+
+    commit = git("rev-parse", "HEAD").decode().strip()
+    for path in Path("examples/managed").glob("*"):
+        if (
+            path.is_file()
+            and git("show", commit + ":managed/" + path.name) != path.read_bytes()
+        ):
+            raise HTTPException(409, "Referenzstand abweichend")
+    return commit
+
+
+@router.post("", status_code=202)
+def start(order: Order, user: Operator) -> dict:
+    with connect() as db:
+        db.execute("select pg_advisory_xact_lock(15314)")
+        existing = db.execute(
+            "select execution_id,run_id,scenario from execution where actor=%s and request_id=%s",
+            (user.name, order.request_id),
+        ).fetchone()
+        if existing:
+            if existing["scenario"] != order.scenario:
+                raise HTTPException(409, "Startschlüssel bereits vergeben")
+            return existing
+        entry = Entry(suite_id="order-demo")
+        plan = Plan(entries=(entry,), commit=reference())
+        db.execute(
+            "insert into execution(execution_id,run_id,suite_id,variant_id,actor,scenario,request_id,plan,state) values(%s,%s,%s,%s,%s,%s,%s,%s,'Wartend')",
+            (
+                entry.execution_id,
+                plan.run_id,
+                entry.suite_id,
+                entry.variant_id,
+                user.name,
+                order.scenario,
+                order.request_id,
+                Jsonb(plan.model_dump(mode="json")),
+            ),
+        )
+        event(db, entry.execution_id, "state", "Wartend")
+        audit(db, user.name, "Start", str(entry.execution_id))
+        return {
+            "execution_id": entry.execution_id,
+            "run_id": plan.run_id,
+            "scenario": order.scenario,
+        }
+
+
+@router.get("")
+def runs(user: Viewer) -> list[dict]:
+    with connect() as db:
+        return list(
+            db.execute(
+                "select " + PUBLIC + " from execution order by ready desc limit 50"
+            )
+        )
+
+
+@router.get("/{key}")
+def details(key: UUID, user: Viewer, after: int = 0) -> dict:
+    with connect() as db:
+        row = db.execute(
+            "select " + PUBLIC + " from execution where execution_id=%s", (key,)
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Unbekannte Ausführung")
+        row["events"] = list(
+            db.execute(
+                "select sequence,at,kind,detail from event where execution_id=%s and sequence>%s order by sequence",
+                (key, after),
+            )
+        )
+        row["result"] = db.execute(
+            "select tests,manifest from outcome where execution_id=%s", (key,)
+        ).fetchone()
+        row["influence"] = list(
+            db.execute(
+                "select actor,started,ended from intervention where execution_id=%s",
+                (key,),
+            )
+        )
+        return row
+
+
+@router.post("/{key}/stop")
+def stop(key: UUID, user: Operator) -> dict:
+    with connect() as db:
+        row = db.execute(
+            "select state from execution where execution_id=%s for update", (key,)
+        ).fetchone()
+        if not row or row["state"] not in ("Wartend", "Laufend"):
+            raise HTTPException(409, "Lauf beendet")
+        if row["state"] == "Wartend":
+            move(db, key, State.ABORTED, "Manueller Abbruch")
+        else:
+            db.execute(
+                "update execution set stop_requested=true where execution_id=%s", (key,)
+            )
+            release(db, key)
+        audit(db, user.name, "Abbruch", str(key))
+    return {"accepted": True}
+
+
+@router.get("/{key}/files/{name}")
+def artifact(
+    key: UUID, name: Literal["report.html", "log.html", "output.xml"], user: Viewer
+):
+    with connect() as db:
+        row = db.execute(
+            "select manifest from outcome where execution_id=%s", (key,)
+        ).fetchone()
+        if not row:
+            raise HTTPException(404, "Kein Ergebnis")
+        file = next(
+            (
+                a
+                for a in Manifest.model_validate(row["manifest"]).artifacts
+                if a.path == name
+            ),
+            None,
+        )
+        if not file or file.expires <= datetime.now(UTC):
+            raise HTTPException(410, "Frist abgelaufen")
+        path = ROOT / str(key) / name
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or sha256(path.read_bytes()).hexdigest() != file.digest
+        ):
+            raise HTTPException(409, "Beleg beschädigt")
+        audit(db, user.name, "Belegabruf", str(key))
+    return FileResponse(ROOT / str(key) / name, filename=name)
+
+
+class Control(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    action: Literal["login", "take", "release", "frame", "input"]
+    connection: UUID
+    command: Input | None = None
+
+
+@router.post("/{key}/live/{session}")
+def live(key: UUID, session: UUID, body: Control, request: Request, user: Viewer):
+    with connect() as db:
+        row = db.execute(
+            "select *,control_until>clock_timestamp() as valid from execution where execution_id=%s and session_id=%s and state='Laufend' and not stop_requested for update",
+            (key, session),
+        ).fetchone()
+        if not row or not user.allowed(["SAP"]):
+            raise HTTPException(403, "Kein Livezugriff")
+        phase = row["phase"]
+        auth = digest(request.cookies["session"])
+        mine = (
+            row["connection"] == body.connection
+            and row["control_session"] == auth
+            and row["controller"] == user.name
+            and row["valid"]
+        )
+        if body.action == "release" and mine:
+            release(db, key)
+            audit(db, user.name, "Rückgabe", str(key))
+            return {"accepted": True}
+        if phase not in ("login", "view"):
+            raise HTTPException(409, "Browser nicht bereit")
+        if body.action in ("login", "take"):
+            login = body.action == "login"
+            if login != (phase == "login") or (
+                row["actor"] != user.name and (login or user.role != "Admin")
+            ):
+                raise HTTPException(403, "Keine Steuerberechtigung")
+            if login and row["login_deadline"] <= datetime.now(UTC):
+                raise HTTPException(409, "Anmeldefrist abgelaufen")
+            if row["valid"]:
+                raise HTTPException(409, "Steuerung bereits vergeben")
+            release(db, key)
+            db.execute(
+                "update execution set controller=%s,connection=%s,control_session=%s,control_until=case when phase='login' then login_deadline else clock_timestamp()+interval '15 minutes' end,manual=manual or phase='view' where execution_id=%s",
+                (user.name, body.connection, auth, key),
+            )
+            if not login:
+                db.execute(
+                    "insert into intervention(execution_id,actor) values(%s,%s)",
+                    (key, user.name),
+                )
+            audit(db, user.name, body.action, str(key))
+            return {"accepted": True}
+        if (phase == "login" or body.action != "frame") and not mine:
+            raise HTTPException(403, "Geschützte Sitzung")
+        try:
+            with httpx.Client(
+                transport=httpx.HTTPTransport(uds=str(ROOT / str(key) / "live.sock")),
+                base_url="http://localhost",
+                timeout=1.5,
+            ) as client:
+                if body.action == "frame":
+                    answer = client.get("/frame/" + phase)
+                    answer.raise_for_status()
+                    return Response(
+                        answer.content,
+                        media_type="image/jpeg",
+                        headers={
+                            "X-Captured": answer.headers["X-Captured"],
+                            "X-Tabs": answer.headers["X-Tabs"],
+                            "X-Mode": "control" if mine else "view",
+                        },
+                    )
+                if (
+                    not body.command
+                    or body.command.phase != phase
+                    or body.action != "input"
+                ):
+                    raise HTTPException(422, "Ungültige Eingabe")
+                command = body.command.model_dump()
+                command["expires"] = min(
+                    row["control_until"].timestamp(), time.time() + 0.5
+                )
+                answer = client.post("/input", json=command)
+                answer.raise_for_status()
+                return {"accepted": True}
+        except httpx.HTTPError:
+            raise HTTPException(409, "Sitzung wechselt") from None

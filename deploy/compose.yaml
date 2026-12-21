@@ -55,8 +55,16 @@ services:
     image: aitf-app:1
     user: "0"
     command: sh demo/seed.sh
-    volumes: [git:/remote]
+    volumes: [git:/remote,jobs:/jobs]
     network_mode: none
+  worker:
+    image: aitf-app:1
+    command: sleep infinity
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    volumes: [jobs:/jobs]
+    secrets: [db]
   proxy:
     image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
     command: caddy reverse-proxy --from :8000 --to api:8000
@@ -76,7 +84,7 @@ services:
     depends_on:
       db: {condition: service_healthy}
       seed: {condition: service_completed_successfully}
-    volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote:ro"]
+    volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote:ro","jobs:/jobs:ro"]
     secrets: [db, admin, sap, team]
     healthcheck:
       test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health')"]
@@ -94,7 +102,7 @@ services:
     image: aitf-app:1
     networks: [default, simulation, reports]
     secrets: [db, admin, sap, team]
-    volumes: ["git:/remote:ro"]
+    volumes: ["git:/remote:ro","jobs:/jobs:ro"]
     shm_size: 1gb
 secrets:
   admin: {file: "${VAULT}/admin"}
@@ -108,6 +116,7 @@ volumes:
   data:
   metadata:
   git:
+  jobs:
 networks:
   default: {internal: true}
   simulation: {internal: true}
