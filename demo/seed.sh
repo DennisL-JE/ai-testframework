@@ -28,7 +28,8 @@ if ! git --git-dir=/remote/orders.git cat-file -e HEAD:managed 2>/dev/null; then
   git -C /tmp/managed push -q origin main
 fi
 
-if [ "$(git --git-dir=/remote/orders.git show main:managed/demo.robot | sha256sum | cut -d' ' -f1)" = "622a078ee71a720450a52cc02a5b18c0919d7c1e702d891fb97f73d144db7a2e" ]; then
+managed_hash=$(git --git-dir=/remote/orders.git show main:managed/demo.robot | sha256sum | cut -d' ' -f1)
+if [ "$managed_hash" = "622a078ee71a720450a52cc02a5b18c0919d7c1e702d891fb97f73d144db7a2e" ] || [ "$managed_hash" = "003b8133ae6daa08030fa15371b86b1f5f7986b9ed357c3cf0e4441612093a38" ]; then
   update=$(mktemp -d)
   git clone -q --branch main /remote/orders.git "$update"
   cp /src/examples/managed/demo.robot "$update/managed/demo.robot"
@@ -70,9 +71,21 @@ fi
 if [ -f resources/v2/auftrag.resource ] && [ "$(sha256sum resources/v2/auftrag.resource | cut -d' ' -f1)" = "61031d7b762d8b574813b4681c0ab65876513647100f6f43b1168e4ecd8b31cf" ]; then
   cp /src/examples/resources/v2/auftrag.resource resources/v2/auftrag.resource
 fi
+if [ "$(sha256sum resources/kunden.resource | cut -d' ' -f1)" = "19fd4799db7513c8cf9f6b4dbb1b354c3715607a4de18b2d44b0ca7f4d0ddf14" ]; then
+  cp /src/examples/resources/kunden.resource resources/kunden.resource
+fi
 if ! git diff --quiet -- resources; then
   git add resources
   git -c user.name=Demo -c user.email=demo@localhost commit -qm Sollwerte
   git push -q origin catalog
+fi
+if ! git --git-dir=/remote/orders.git show-ref --verify --quiet refs/heads/settings; then
+  settings=$(mktemp -d)
+  git init -q -b settings "$settings"
+  cp /src/examples/settings.json "$settings/"
+  git -C "$settings" add settings.json
+  git -C "$settings" -c user.name=Demo -c user.email=demo@localhost commit -qm Umgebungen
+  git -C "$settings" push -q /remote/orders.git settings
+  rm -rf "$settings"
 fi
 chown -R 1000:1000 /remote/orders.git

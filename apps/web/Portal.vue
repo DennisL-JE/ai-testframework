@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {onMounted,ref} from 'vue'
 import {request,type User} from './client'
+import Parameters from "./Parameters.vue"
 import Drafts from "./Drafts.vue"
 import Catalog from "./Catalog.vue"
 import Runs from './Runs.vue'
@@ -11,10 +12,11 @@ const name=ref('')
 const password=ref('')
 const error=ref('')
 const admin=ref(false)
+const settings=ref(false)
 const drafts=ref(false)
 const catalog=ref(false)
 const busy=ref(true)
-window.addEventListener('signed-out',()=>{user.value=undefined;admin.value=false;catalog.value=false;drafts.value=false})
+window.addEventListener('signed-out',()=>{user.value=undefined;admin.value=false;catalog.value=false;drafts.value=false;settings.value=false})
 onMounted(async()=>{
   try {user.value=await request<User>('session')}
   catch {user.value=undefined}
@@ -28,7 +30,7 @@ async function login(){
   finally{busy.value=false;password.value=''}
 }
 async function logout(){
-  try{await request('session','DELETE');user.value=undefined;admin.value=false;catalog.value=false;drafts.value=false}
+  try{await request('session','DELETE');user.value=undefined;admin.value=false;catalog.value=false;drafts.value=false;settings.value=false}
   catch(e){error.value=(e as Error).message}
 }
 </script>
@@ -51,12 +53,14 @@ async function logout(){
 <template v-else>
   <nav class="row">
     <b>{{user.name}} · {{user.role}}</b>
-    <button class="secondary" @click="catalog=!catalog;admin=false;drafts=false">{{catalog?'Testläufe':'Testkatalog'}}</button>
-    <button class="secondary" @click="drafts=!drafts;admin=false;catalog=false">{{drafts?'Zur Laufansicht':'Entwürfe'}}</button>
-    <button v-if="user.role==='Admin'" @click="admin=!admin;catalog=false;drafts=false">{{admin?'Zur Übersicht':'Benutzer verwalten'}}</button>
+    <button class="secondary" @click="settings=false;catalog=!catalog;admin=false;drafts=false">{{catalog?'Testläufe':'Testkatalog'}}</button>
+    <button class="secondary" @click="settings=false;drafts=!drafts;admin=false;catalog=false">{{drafts?'Zur Laufansicht':'Entwürfe'}}</button>
+    <button v-if="user.role==='Admin'" @click="settings=false;admin=!admin;catalog=false;drafts=false">{{admin?'Zur Übersicht':'Benutzer verwalten'}}</button>
+    <button class="secondary" v-if="user.role==='Admin'" @click="settings=!settings;admin=catalog=drafts=false">{{settings?'Zu Testläufen':'Parameter verwalten'}}</button>
     <button class="secondary" @click="logout">Abmelden</button>
   </nav>
-  <Accounts v-if="admin" :actor="user"/>
+  <Parameters v-if="settings"/>
+  <Accounts v-else-if="admin" :actor="user"/>
   <Drafts v-else-if="drafts" :user="user"/>
   <Catalog v-else-if="catalog" :admin="user.role==='Admin'"/>
   <Runs v-else :user="user" :timezone="timezone"/>

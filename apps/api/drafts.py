@@ -64,7 +64,7 @@ def apps_for(suite):
     apps = set()
     for test in suite["tests"]:
         tags = {tag[4:] for tag in test["tags"] if tag.startswith("app:")}
-        if not tags or not tags <= {"SAP", "Salesforce"}:
+        if not tags:
             return {"unbekannt"}
         apps.update(tags)
     return apps or {"unbekannt"}

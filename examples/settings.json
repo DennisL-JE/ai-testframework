@@ -1,0 +1,145 @@
+{
+  "rows": [
+    {
+      "kind": "app",
+      "key": "SAP",
+      "title": "SAP",
+      "version": "demo-1"
+    },
+    {
+      "kind": "app",
+      "key": "Salesforce",
+      "title": "Salesforce",
+      "version": "demo-1"
+    },
+    {
+      "kind": "environment",
+      "key": "QS-A",
+      "title": "Simulation A",
+      "site": "QS-A"
+    },
+    {
+      "kind": "connection",
+      "key": "SAP-A",
+      "title": "SAP QS-A",
+      "environment": "QS-A",
+      "app": "SAP",
+      "target": "http://qs-a:8000"
+    },
+    {
+      "kind": "login",
+      "key": "Login-SAP-A",
+      "title": "Anmeldung SAP-A",
+      "app": "SAP",
+      "environment": "QS-A",
+      "connection": "SAP-A",
+      "reference": "sim-A",
+      "identity": "http://qs-a:8000",
+      "method": "manuell",
+      "signal": "Testkonto QS-A",
+      "seconds": 20
+    },
+    {
+      "kind": "connection",
+      "key": "Salesforce-A",
+      "title": "Salesforce QS-A",
+      "environment": "QS-A",
+      "app": "Salesforce",
+      "target": "http://qs-a:8000"
+    },
+    {
+      "kind": "login",
+      "key": "Login-Salesforce-A",
+      "title": "Anmeldung Salesforce-A",
+      "app": "Salesforce",
+      "environment": "QS-A",
+      "connection": "Salesforce-A",
+      "reference": "sim-A",
+      "identity": "http://qs-a:8000",
+      "method": "manuell",
+      "signal": "Testkonto QS-A",
+      "seconds": 20
+    },
+    {
+      "kind": "mapping",
+      "key": "Auswahl-A",
+      "title": "Vertrieb A",
+      "environment": "QS-A",
+      "company": "1000",
+      "organization": "1100",
+      "channel": "01",
+      "division": "00",
+      "number": "4711",
+      "customer": "K-4711",
+      "product": "P-4711"
+    },
+    {
+      "kind": "environment",
+      "key": "QS-B",
+      "title": "Simulation B",
+      "site": "QS-B"
+    },
+    {
+      "kind": "connection",
+      "key": "SAP-B",
+      "title": "SAP QS-B",
+      "environment": "QS-B",
+      "app": "SAP",
+      "target": "http://qs-b:8000"
+    },
+    {
+      "kind": "login",
+      "key": "Login-SAP-B",
+      "title": "Anmeldung SAP-B",
+      "app": "SAP",
+      "environment": "QS-B",
+      "connection": "SAP-B",
+      "reference": "sim-B",
+      "identity": "http://qs-b:8000",
+      "method": "manuell",
+      "signal": "Testkonto QS-B",
+      "seconds": 20
+    },
+    {
+      "kind": "connection",
+      "key": "Salesforce-B",
+      "title": "Salesforce QS-B",
+      "environment": "QS-B",
+      "app": "Salesforce",
+      "target": "http://qs-b:8000"
+    },
+    {
+      "kind": "login",
+      "key": "Login-Salesforce-B",
+      "title": "Anmeldung Salesforce-B",
+      "app": "Salesforce",
+      "environment": "QS-B",
+      "connection": "Salesforce-B",
+      "reference": "sim-B",
+      "identity": "http://qs-b:8000",
+      "method": "manuell",
+      "signal": "Testkonto QS-B",
+      "seconds": 20
+    },
+    {
+      "kind": "mapping",
+      "key": "Auswahl-B",
+      "title": "Vertrieb B",
+      "environment": "QS-B",
+      "company": "1000",
+      "organization": "2000",
+      "channel": "02",
+      "division": "00",
+      "number": "8123",
+      "customer": "K-8123",
+      "product": "P-8123"
+    },
+    {
+      "kind": "parameter",
+      "key": "Region",
+      "title": "Vertriebsregion",
+      "app": "SAP",
+      "value": "Nord"
+    }
+  ]
+}

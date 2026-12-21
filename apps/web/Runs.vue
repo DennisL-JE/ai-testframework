@@ -3,7 +3,10 @@ import {ref,onMounted,onUnmounted,computed} from 'vue'
 import {request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
 type Test={status:string,name:string,tags:string[],steps:{name:string,status:string}[]}
+type Choice={environment:string,company:string,organization:string,channel:string,division:string}
+type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:string,customer:string,product:string}
 type Run={
+ variant?:Mapping,settings_revision?:string,
  suite_id:string,apps:string[],revision:string,execution_id:string,run_id:string,session_id:string,scenario:string,actor:string,state:string,
  ready:string,phase:string,reason:string,controller:string,login_deadline:string,manual:boolean,
  events:{sequence:number,detail:string,kind:string}[],result?:{tests:Test[]},
@@ -32,8 +35,30 @@ const own=computed(()=>selected.value?.actor===props.user.name&&permitted.value)
 const versions=ref<{suite:string,revision:string,enabled:boolean,permitted:boolean,seq:number}[]>([])
 const suite=ref('order-demo')
 const allowed=computed(()=>versions.value.filter(v=>v.permitted&&v.enabled))
+const revision=ref('')
+const optionsData=ref<Mapping[]>([])
+const environment=ref('')
+const search=ref('')
+const company=ref('')
+const area=ref('')
+const environments=computed(()=>optionsData.value.filter(x=>x.kind==='environment'&&x.enabled))
+const mappings=computed(()=>optionsData.value.filter(x=>x.kind==='mapping'&&x.enabled&&x.environment===environment.value))
+const companies=computed(()=>[...new Map(mappings.value.filter(x=>(x.company+' '+x.title).toLowerCase().includes(search.value.toLowerCase())).map(x=>[x.company,x.title])).entries()])
+const areas=computed(()=>mappings.value.filter(m=>m.company===company.value))
+const variant=computed(()=>areas.value.find(x=>x.key===area.value))
+function chooseArea(){area.value=areas.value.length===1?areas.value[0].key:''}
+function chooseCompany(){company.value=companies.value.length===1?companies.value[0][0]:'';chooseArea()}
+function reset(){search.value='';chooseCompany()}
+function selection(v:Mapping):Choice{
+  return {environment:v.environment,company:v.company,organization:v.organization,channel:v.channel,division:v.division}
+}
 const report=ref<{url:string,email:string}>()
 async function load(){
+  const config=await request<{revision:string,rows:Mapping[]}>('parameters')
+  revision.value=config.revision
+  optionsData.value=config.rows
+  environment.value=environments.value[0]?.key||''
+  reset()
   const data=await request<{versions:typeof versions.value}>('releases')
   versions.value=data.versions
   if(!allowed.value.some(v=>v.suite===suite.value))suite.value=allowed.value[0]?.suite||''
@@ -104,10 +129,11 @@ function disconnect(){
 onMounted(()=>{load().catch(e=>message.value=e.message);window.addEventListener('pagehide',disconnect);poll();stream()})
 onUnmounted(()=>{window.removeEventListener('pagehide',disconnect);disposed=true;clearTimeout(refreshTimer);clearTimeout(frameTimer);close()})
 async function start(){
+  if(!variant.value)return
   busy.value=true
   message.value=''
   try{
-    const response=await request<Run>('runs','POST',{request_id:uuid(),scenario:suite.value==='order-demo'?scenario.value:'normal',suite_id:suite.value})
+    const response=await request<Run>('runs','POST',{request_id:uuid(),scenario:suite.value==='order-demo'?scenario.value:'normal',suite_id:suite.value,selection:selection(variant.value),settings_revision:revision.value})
     await show(response.execution_id)
     await refresh()
   }catch(e){message.value=(e as Error).message}
@@ -130,10 +156,21 @@ function type(e:KeyboardEvent){
     <div v-if="allowed.length" class="row">
       <label>Aktive Suite<select v-model="suite" aria-label="Aktive Suite"><option v-for="v in allowed" :key="v.suite" :value="v.suite">{{v.suite}} · {{v.revision.slice(0,10)}}</option></select></label>
       <select v-if="suite==='order-demo'" v-model="scenario" aria-label="Szenario"><option v-for="(label,value) in options" :key="value" :value="value">{{label}}</option></select>
-      <button :disabled="busy" @click="start">{{busy?'Startet …':'Test starten'}}</button>
+      <button :disabled="busy||!variant" @click="start">{{busy?'Startet …':'Test starten'}}</button>
     </div>
     <span v-else>Keine aktive Suite mit passender Zuordnung.</span>
   </div>
+  <fieldset v-if="allowed.length">
+    <legend>Testdaten</legend>
+    <div class="row">
+      <label>Umgebung<select v-model="environment" @change="reset"><option v-for="env in environments" :key="env.key" :value="env.key">{{env.key}} · {{env.title}}</option></select></label>
+      <label>Kennung oder Bezeichnung<input v-model="search" type="search" @input="chooseCompany"></label>
+      <label>Buchungskreis<select v-model="company" @change="chooseArea"><option disabled value="">Bitte auswählen</option><option v-for="[id,title] in companies" :key="id" :value="id">{{id}} · {{title}}</option></select></label>
+      <label>Vertriebsbereich<select v-model="area"><option disabled value="">Bitte auswählen</option><option v-for="a in areas" :key="a.key" :value="a.key">{{a.organization}} / {{a.channel}} / {{a.division}}</option></select></label>
+    </div>
+    <p v-if="variant">1 Ausführung · {{variant.customer}} · {{variant.product}} · Parameterstand {{revision.slice(0,10)}}</p>
+    <p v-else>{{areas.length?'Vertriebsbereich auswählen.':'Keine passende Zuordnung.'}}</p>
+  </fieldset>
   <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
   <p v-if="message" role="alert">{{message}}</p>
   <p v-if="!runs.length">Es liegen noch keine Testläufe vor.</p>
@@ -141,13 +178,14 @@ function type(e:KeyboardEvent){
     <div class="summary">
       <div class="row"><b>{{options[selected.scenario]}} · {{selected.state}}</b><span>{{format(selected.ready)}}</span></div>
       <p>{{selected.suite_id}} · Git {{selected.revision}}</p>
+      <p v-if="selected.variant">{{selected.variant.environment}} · {{selected.variant.company}} · {{selected.variant.organization}} / {{selected.variant.channel}} / {{selected.variant.division}} · {{selected.variant.customer}} · {{selected.variant.product}} · {{selected.settings_revision?.slice(0,10)}}</p>
       <p>Ausführung {{selected.execution_id}}</p>
       <p v-if="selected.session_id">Browsersitzung {{selected.session_id}}</p>
       <p v-if="selected.manual"><b>Manuell beeinflusst</b></p>
       <p v-for="entry in selected.influence" :key="entry.started">{{entry.actor}} · {{format(entry.started)}} – {{entry.ended?format(entry.ended):'jetzt'}}</p>
       <strong v-if="selected.reason">{{selected.reason}}</strong>
       <p v-if="selected.phase==='starting'">Browser startet …</p>
-      <div v-if="selected.phase==='login'">Anmeldung erforderlich · QS-A · noch {{remaining}} Sekunden</div>
+      <div v-if="selected.phase==='login'">Anmeldung erforderlich · {{selected.variant?.environment}} · noch {{remaining}} Sekunden</div>
       <div v-if="selected.state==='Laufend'" class="row">
         <button v-if="permitted&&!live&&['view','login'].includes(selected.phase)" @click="live=true">Browser live öffnen</button>
         <button v-if="selected.phase==='login'&&selected.actor===user.name&&!control" @click="command('login')">Jetzt anmelden</button>

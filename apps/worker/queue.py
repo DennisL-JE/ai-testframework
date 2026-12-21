@@ -1,4 +1,5 @@
 import re
+from hashlib import sha256
 
 """Ein serieller Dispatcher. Die private Standardausgabe gehört dem Starter."""
 
@@ -39,25 +40,31 @@ def claim(db):
     if plan.entries[0].execution_id != key or row["run_id"] != plan.run_id:
         raise ValueError("Planbezug")
     (ROOT / str(key)).mkdir(mode=0o700, exist_ok=True)
-    if row["suite_id"] != DEMO:
-        try:
-            decision = db.execute(
-                "select manifest,revision,suite from decision where seq=%s",
-                (row["decision_id"],),
-            ).fetchone()
-            if (
-                decision["revision"] != plan.commit
-                or decision["suite"] != row["suite_id"]
-            ):
-                raise ValueError("Falscher Stand")
-            with checkout(plan.commit) as tree:
-                target = ROOT / str(key) / "source"
+    if plan.inputs:
+        (ROOT / str(key) / "inputs.json").write_text(plan.inputs.model_dump_json())
+    try:
+        decision = db.execute(
+            "select manifest,revision,suite from decision where seq=%s",
+            (row["decision_id"],),
+        ).fetchone()
+        if decision["revision"] != plan.commit or decision["suite"] != row["suite_id"]:
+            raise ValueError("Falscher Stand")
+        with checkout(plan.commit) as tree:
+            target = ROOT / str(key) / "source"
+            if row["suite_id"] == DEMO:
+                target.mkdir()
+                for name, digest in decision["manifest"]["resources"].items():
+                    file = tree / "managed" / name
+                    if sha256(file.read_bytes()).hexdigest() != digest:
+                        raise ValueError("Fassung geändert")
+                    shutil.copyfile(file, target / name)
+            else:
                 for name in ("catalog", "resources", "suites"):
                     shutil.copytree(tree / name, target / name)
                 (target / "suite").write_text(decision["manifest"]["path"])
-        except Exception:  # noqa: BLE001
-            move(db, key, State.ABORTED, "Git-Stand nicht verfügbar")
-            return None
+    except Exception:  # noqa: BLE001
+        move(db, key, State.ABORTED, "Git-Stand nicht verfügbar")
+        return None
     move(db, key, State.RUNNING)
     return row
 

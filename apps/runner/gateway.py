@@ -11,6 +11,7 @@ from typing import Literal
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Response
+from leitstand_rf.variants import Inputs
 from playwright.async_api import async_playwright
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -39,7 +40,7 @@ async def permitted(phase):
     return (
         phase == "view"
         and page.url in {BASE + "/home", BASE + "/detail"}
-        and await page.locator("#account").text_content(timeout=300) == "Testkonto QS-A"
+        and await page.locator("#account").text_content(timeout=300) == app.state.signal
     )
 
 
@@ -99,6 +100,9 @@ def phase(value):
 
 
 async def main():
+    inputs = Inputs.model_validate_json((WORK / "inputs.json").read_bytes())
+    os.environ["SITE"] = inputs.site
+    app.state.signal = inputs.profiles[0].signal
     scenario = os.environ["SCENARIO"]
     target = await asyncio.create_subprocess_exec(
         *[
@@ -164,14 +168,15 @@ async def main():
             "/src/apps/runner/listener.py",
             "--outputdir",
             "/work",
-            "/src/examples/managed/demo.robot",
+            *inputs.arguments(),
+            "/work/source/demo.robot",
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
         )
         (WORK / "started").touch()
         await page.goto(BASE + ("/login" if scenario == "mfa" else "/home"))
         if scenario == "mfa":
-            app.state.deadline = time.time() + float(os.environ["LOGIN_SECONDS"])
+            app.state.deadline = time.time() + min(p.seconds for p in inputs.profiles)
             (WORK / "deadline").write_text(str(app.state.deadline))
             phase("login")
         while True:
@@ -183,7 +188,7 @@ async def main():
                 break
             if (
                 page.url == BASE + "/home"
-                and await page.locator("#account").text_content() == "Testkonto QS-A"
+                and await page.locator("#account").text_content() == app.state.signal
             ):
                 phase("view")
                 Path("/tmp/ready").touch()

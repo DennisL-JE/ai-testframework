@@ -32,7 +32,7 @@ class User(BaseModel):
     name: str = Field(pattern="^[a-z][a-z0-9_-]{1,39}$")
     role: Literal["Admin", "Fachanwender"]
     active: bool
-    apps: list[Literal["SAP", "Salesforce"]] = Field(max_length=2)
+    apps: list[str] = Field(max_length=100)
 
     def allowed(self, apps):
         return self.active and (self.role == "Admin" or set(apps) <= set(self.apps))
@@ -180,6 +180,10 @@ def save(change: Change, actor: Annotated[User, Depends(admin)]) -> User:
             raise HTTPException(409, "Konto bereits vorhanden")
         if not row and not change.password:
             raise HTTPException(422, "Passwort für neues Konto erforderlich")
+        from .parameters import read
+
+        if set(change.apps) - {r.key for r in read()[1].rows if r.kind == "app"}:
+            raise HTTPException(422, "Unbekannte Anwendung")
         if len(set(change.apps)) != len(change.apps):
             raise HTTPException(422, "Doppelte Anwendung")
         if row:

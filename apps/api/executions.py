@@ -10,12 +10,15 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from leitstand_rf.plan import Entry, Manifest, Plan
 from leitstand_rf.state import State, transition
+from leitstand_rf.variants import Choice, select
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict
 
 from apps.runner.gateway import Input
 
+from .catalog import SHA
 from .identity import User, admin, audit, current, digest
+from .parameters import read
 from .releases import DEMO, active
 from .storage import connect
 
@@ -23,13 +26,15 @@ router = APIRouter(prefix="/api/v1/runs")
 Viewer = Annotated[User, Depends(current)]
 Operator = Annotated[User, Depends(admin)]
 ROOT = Path("/jobs")
-PUBLIC = """execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,plan->>'commit' as revision"""
+PUBLIC = """execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,plan->>'commit' as revision,plan->'inputs'->'mapping' as variant,plan->'inputs'->>'revision' as settings_revision"""
 
 
 class Order(BaseModel):
     model_config = ConfigDict(extra="forbid")
     request_id: UUID
     suite_id: str = DEMO
+    selection: Choice | None = None
+    settings_revision: SHA | None = None
     scenario: Literal["normal", "mfa", "missing"]
 
 
@@ -79,13 +84,16 @@ def move(db, key, target, reason=None):
 def start(order: Order, user: Viewer) -> dict:
     with connect() as db:
         db.execute("select pg_advisory_xact_lock(15314)")
+        requested = order.selection.model_dump(mode="json") if order.selection else None
         existing = db.execute(
-            "select execution_id,run_id,scenario,suite_id from execution where actor=%s and request_id=%s",
+            "select execution_id,run_id,scenario,suite_id,selection,requested_revision from execution where actor=%s and request_id=%s",
             (user.name, order.request_id),
         ).fetchone()
         if existing:
             if (
-                existing["scenario"] != order.scenario
+                existing.pop("selection") != requested
+                or existing.pop("requested_revision") != order.settings_revision
+                or existing["scenario"] != order.scenario
                 or existing.pop("suite_id") != order.suite_id
             ):
                 raise HTTPException(409, "Startschlüssel bereits vergeben")
@@ -96,10 +104,25 @@ def start(order: Order, user: Viewer) -> dict:
             raise HTTPException(403, "Nicht alle Anwendungen zugeordnet")
         if order.suite_id != DEMO and order.scenario != "normal":
             raise HTTPException(422, "Szenario nur für Auftragsprüfung verfügbar")
-        entry = Entry(suite_id=order.suite_id)
-        plan = Plan(entries=(entry,), commit=release["revision"])
+        db.execute("select pg_advisory_xact_lock(15320)")
+        revision, config = read()
+        if order.settings_revision and revision != order.settings_revision:
+            raise HTTPException(409, "Parameterstand geändert. Bitte neu laden.")
+        choice = order.selection or Choice(
+            environment="QS-B" if order.suite_id == "customers" else "QS-A",
+            company="1000",
+            organization="2000" if order.suite_id == "customers" else "1100",
+            channel="02" if order.suite_id == "customers" else "01",
+            division="00",
+        )
+        try:
+            inputs = select(config, revision, choice, apps)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from None
+        entry = Entry(suite_id=order.suite_id, variant_id=choice.identity)
+        plan = Plan(entries=(entry,), commit=release["revision"], inputs=inputs)
         db.execute(
-            "insert into execution(execution_id,run_id,suite_id,variant_id,actor,scenario,request_id,plan,state,apps,decision_id) values(%s,%s,%s,%s,%s,%s,%s,%s,'Wartend',%s,%s)",
+            "insert into execution(execution_id,run_id,suite_id,variant_id,actor,scenario,request_id,plan,state,apps,decision_id,selection,requested_revision) values(%s,%s,%s,%s,%s,%s,%s,%s,'Wartend',%s,%s,%s,%s)",
             (
                 entry.execution_id,
                 plan.run_id,
@@ -111,6 +134,8 @@ def start(order: Order, user: Viewer) -> dict:
                 Jsonb(plan.model_dump(mode="json")),
                 apps,
                 release["seq"],
+                Jsonb(requested) if requested else None,
+                order.settings_revision,
             ),
         )
         event(db, entry.execution_id, "state", "Wartend")

@@ -3,6 +3,7 @@ import {ref,onMounted} from 'vue'
 import {request,type User} from './client'
 const props=defineProps<{actor:User}>()
 const users=ref<User[]>([])
+const applications=ref<string[]>([])
 const selected=ref<User>()
 const password=ref('')
 const creating=ref(false)
@@ -17,6 +18,8 @@ async function issue(name:string){
   finally{busy.value=false}
 }
 async function load(){
+  const data=await request<{rows:{kind:string,key:string}[]}>('parameters')
+  applications.value=data.rows.filter(r=>r.kind==='app').map(r=>r.key)
   users.value=await request<User[]>('users')
 }
 function edit(user?:User){
@@ -52,7 +55,7 @@ onMounted(()=>load().catch(e=>message.value=e.message))
     <label v-if="creating">Passwort (mindestens 12 Zeichen)<input v-model="password" type="password" autocomplete="new-password" required minlength="12"></label>
     <label>Rolle<select v-model="selected.role"><option>Fachanwender</option><option>Admin</option></select></label>
     <fieldset><legend>Anwendungen</legend>
-      <label v-for="app in ['SAP','Salesforce']" :key="app"><input v-model="selected.apps" type="checkbox" :value="app">{{app}}</label>
+      <label v-for="app in applications" :key="app"><input v-model="selected.apps" type="checkbox" :value="app">{{app}}</label>
     </fieldset>
     <label><input v-model="selected.active" type="checkbox"> Aktiv</label>
     <div class="row"><button :disabled="busy">{{busy?'Speichert …':'Speichern'}}</button>

@@ -2,14 +2,16 @@
 
 from fastapi.responses import HTMLResponse
 
-from .target import app
+from .target import app, order, site
 
 HEAD = """<!doctype html><html lang="de"><meta charset="utf-8"><style>
 body{font:22px system-ui;padding:42px;background:#ecf7fd;color:#153851}
 button,input{padding:14px;font:inherit;border-radius:8px;border:1px solid #abc}
 button{background:#006955;color:white}
 </style><p>QS-A · Lokale Simulation</p><time id="clock"></time>
-<script>setInterval(()=>clock.innerText=new Date().toISOString(),100)</script>"""
+<script>setInterval(()=>clock.innerText=new Date().toISOString(),100)</script>""".replace(
+    "QS-A", site
+)
 
 
 @app.get("/login", response_class=HTMLResponse)
@@ -25,7 +27,9 @@ def login():
 def home():
     return (
         HEAD
-        + """<h1 id="account">Testkonto QS-A</h1>
+        + """<h1 id="account">Testkonto """
+        + site
+        + """</h1>
     <button id="open" onclick="location.href='/detail'">Auftrag öffnen</button>
     <label>Notiz <input autocomplete="off"></label>
     <button style="position:absolute;left:50px;top:380px" onclick="window.open('/home','_blank')">In neuem Tab öffnen</button>"""
@@ -36,15 +40,19 @@ def home():
 def detail():
     import os
 
-    field = "" if os.environ.get("SCENARIO") == "missing" else '<b id="number">4711</b>'
+    field = (
+        "" if os.environ.get("SCENARIO") == "missing" else f'<b id="number">{order}</b>'
+    )
     return (
         HEAD
-        + '<h1 id="account">Testkonto QS-A</h1><p>Auftrag '
+        + '<h1 id="account">Testkonto '
+        + site
+        + "</h1><p>Auftrag "
         + field
         + '</p><label>Notiz <input autocomplete="off"></label>'
     )
 
 
-@app.get("/salesforce/customers/K-4711")
+@app.get("/salesforce/customers/K-" + order)
 def customer():
-    return {"id": "K-4711"}
+    return {"id": "K-" + order}

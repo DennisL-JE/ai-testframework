@@ -8,6 +8,8 @@ from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from .variants import Inputs
+
 
 class Contract(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, str_min_length=1)
@@ -39,10 +41,15 @@ class Plan(Contract):
     schema_version: Literal[1] = 1
     run_id: UUID = Field(default_factory=uuid4)
     commit: str = Field(pattern="^[0-9a-f]{40}$")
+    inputs: Inputs | None = None
     entries: tuple[Entry, ...] = Field(min_length=1)
 
     @model_validator(mode="after")
     def unique(self) -> Self:
+        if self.inputs and any(
+            e.variant_id != self.inputs.mapping.choice().identity for e in self.entries
+        ):
+            raise ValueError("Abweichende Variantenkennung")
         if len({e.execution_id for e in self.entries}) != len(self.entries) or len(
             {(e.suite_id, e.variant_id) for e in self.entries}
         ) != len(self.entries):

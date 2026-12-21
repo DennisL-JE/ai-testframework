@@ -5,6 +5,10 @@ Library    handoff.py
 Suite Setup    Sitzung verbinden
 Test Timeout    12 seconds
 
+*** Variables ***
+${NUMBER}    4711
+${CUSTOMER}    K-4711
+
 *** Test Cases ***
 Auftrag prüfen
     [Documentation]    Nummer im Browser und in der Auftragsauskunft vergleichen.
@@ -24,12 +28,12 @@ Nummer prüfen
     Click    id=open
     Sleep    3s
     ${value}=    Get Text    id=number
-    Should Be Equal    ${value}    4711
+    Should Be Equal    ${value}    ${NUMBER}
     Set Test Variable    ${ACTUAL}    ${value}
 
 Auskunft prüfen
     [Arguments]    ${step}
     ${response}=    GET    http://127.0.0.1:8090/orders/${ACTUAL}    expected_status=200
     Should Be Equal    ${response.json()}[number]    ${ACTUAL}
-    ${customer}=    GET    http://127.0.0.1:8090/salesforce/customers/K-4711    expected_status=200
+    ${customer}=    GET    http://127.0.0.1:8090/salesforce/customers/${CUSTOMER}    expected_status=200
     Should Be Equal    ${customer.json()}[id]    ${response.json()}[customer]
