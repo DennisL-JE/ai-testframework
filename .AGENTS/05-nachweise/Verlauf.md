@@ -455,3 +455,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T24` im Archiv 11bed13, Exit 0. [110 Tests](T24.json) in 604,63 Sekunden. 9 Erstprüfungen und 13 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach M06.
+
+### 22.12.2026 00:43 · M06 · Automatische Vorführung
+
+- Stand 45f7efe. Im Git-Archiv `python3 tools/dev.py verify M06`, bei Erfolg `python3 tools/dev.py demo M06`. Fortschritt über `tail -5 /tmp/aitf-M06.log`. Die Sichtprüfung bleibt offen.
