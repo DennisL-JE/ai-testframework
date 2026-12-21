@@ -31,6 +31,10 @@ def sweep(db, root, now=None, force=False):
         ).fetchone()
     ):
         return None
+    db.execute(
+        "update finding set details=null where details is not null and report_until<=%s",
+        (now,),
+    )
     total = 0
     for row in db.execute(
         """select * from expiry where raw_at<=%s or detail_at<=%s or overview_at<=%s or cause_at<=%s
@@ -38,6 +42,10 @@ def sweep(db, root, now=None, force=False):
         (now, now, now, now),
     ):
         key = row["execution_id"]
+        if min(row["cause_at"], row["overview_at"]) <= now:
+            db.execute("delete from finding where execution_id=%s", (key,))
+        elif row["detail_at"] <= now:
+            db.execute("update finding set details=null where execution_id=%s", (key,))
         if row["raw_at"] <= now or row["overview_at"] <= now or row["detail_at"] <= now:
             # Auch bei bereits gesetzter Sperre erneut prüfen, falls Dateien aus einem Backup zurückkamen.
             erase(root, key)

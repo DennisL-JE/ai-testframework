@@ -13,6 +13,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Response
 from leitstand_rf.plan import Limits
 from leitstand_rf.variants import Inputs
+from playwright.async_api import Error as BrowserError
 from playwright.async_api import async_playwright
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -173,6 +174,20 @@ async def main():
 
             new.on("close", closed)
 
+        async def capture_detail():
+            try:
+                if page.url != BASE + "/detail" or not await permitted("view"):
+                    return
+                field = page.locator("main dl")
+                if await field.locator("input,textarea,[contenteditable]").count():
+                    return
+                cropped = await field.screenshot(timeout=1200)
+                if page.url == BASE + "/detail" and await permitted("view"):
+                    (WORK / "detail.png").write_bytes(cropped)
+            except BrowserError:
+                return
+
+        page.on("load", capture_detail)
         context.on("page", follow)
         server = uvicorn.Server(
             uvicorn.Config(

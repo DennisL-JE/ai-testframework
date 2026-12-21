@@ -53,6 +53,10 @@ def edit(kind: str, change: Change, user: Admin) -> list[dict]:
           overview_at=case when not overview_removed and overview_at>now() then e.ended+keep_for('overview') else overview_at end,
           cause_at=case when not cause_removed and cause_at>now() then e.ended+keep_for('cause') else cause_at end
           from execution e where e.execution_id=x.execution_id""")
+        if kind == "analysis":
+            db.execute(
+                "update finding set report_until=created+keep_for('analysis') where report_until>now() and details is not null"
+            )
         audit(db, user.name, "Aufbewahrung geändert", f"{kind} {change.amount}")
         return policy(db)
 

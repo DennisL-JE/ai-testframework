@@ -9,6 +9,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from .analysis import router as analysis_router
 from .authoring import router as authoring_router
 from .catalog import router as catalog_router
 from .drafts import router as drafts_router
@@ -84,6 +85,7 @@ def health() -> Health:
 
 
 app.include_router(router)
+app.include_router(analysis_router)
 app.include_router(insights_router)
 app.include_router(authoring_router)
 app.include_router(retention_router)

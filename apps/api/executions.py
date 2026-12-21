@@ -108,7 +108,10 @@ def move(db, key, target, reason=None, ready=None):
             (key,),
         ).fetchall()
         if all("native_id" in test for row in rows for test in row["tests"] or []):
+            from apps.ai.diagnosis import enqueue
+
             report = summarize(rows)
+            enqueue(db, key, state.value, reason, row["channel"], report["causes"])
             if report["verdict"]:
                 db.execute(
                     "insert into run_verdict values(%s,%s,%s) on conflict do nothing",

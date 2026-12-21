@@ -41,3 +41,15 @@ def confluence(page: str, req: Request):
         "version": {"number": 3},
         "body": {"storage": {"representation": "storage", "value": body}},
     }
+
+
+@app.get("/lab/salesforce/metadata/Customer")
+def metadata(req: Request):
+    if not compare_digest(req.headers.get("authorization", ""), "Bearer " + reader):
+        raise HTTPException(401)
+    return {
+        "object": "Customer",
+        "field": "Externe Nummer",
+        "required": True,
+        "version": "demo-1",
+    }

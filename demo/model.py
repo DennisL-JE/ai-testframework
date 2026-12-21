@@ -92,9 +92,38 @@ def chat(req: Request, body: dict):
             ensure_ascii=False,
         )
     if isinstance(data, dict) and data.get("Antwortformat"):
-        query = data["Frage"]
+        query = data.get("Frage", "")
         folded = query.casefold()
-        if data["Auftrag"] == "Bericht":
+        if data["Auftrag"] == "Fehleranalyse":
+            if model == "slow-local":
+                time.sleep(1.1)
+            facts = " ".join(data["Fakten"])
+            conflict = bool(data["Konflikte"])
+            mismatch = "Antwortnummer 0000" in facts and not conflict
+            content = json.dumps(
+                {
+                    "category": "Fachlicher Fehler"
+                    if mismatch
+                    else "Unbekannte Ursache",
+                    "interpretation": "Die CPI-Auskunft liefert eine abweichende Auftragsnummer."
+                    if mismatch
+                    else "Die Belege erlauben keine sichere Unterscheidung zwischen Test- und Anwendungsfehler.",
+                    "uncertainty": "mittel" if mismatch else "hoch",
+                    "contrary": ["Gleichrangige Regeln widersprechen sich."]
+                    if conflict
+                    else [],
+                    "recommendation": "Auftragsreferenz, CPI-Antwort und Sollwert vergleichen.",
+                    "rule": {
+                        "scope": "Global",
+                        "priority": 50,
+                        "contains": "Antwortnummer 0000",
+                        "category": "Fachlicher Fehler",
+                    }
+                    if mismatch
+                    else None,
+                }
+            )
+        elif data["Auftrag"] == "Bericht":
             metric = None
             if "abdeckung" in folded:
                 metric = "Abdeckung"

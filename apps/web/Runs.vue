@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import HistoryQuestion from './HistoryQuestion.vue'
+import Findings from './Findings.vue'
 import Profiles from "./Profiles.vue"
 import Thresholds from "./Thresholds.vue"
 import Authoring from "./Authoring.vue"
@@ -18,7 +19,7 @@ type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:
 type Run={
  expiry?:{raw_expired:boolean,details_expired:boolean,raw_at:string},retained?:{verdict:string,causes:number},
  summary?:{verdict:string|null,counts:{skipped:number,exit:number,blocked:number,missed:number,aborted:number,passed:number,native_fail:number},causes:{cause_id:string,execution_id:string,suite_id:string,kind:string,source:string,label:string}[]},
- channel:string,
+ channel:string,ended?:string,
  operation?:{business_key:string,target:string,action:string,check_ref:string,effect:string,attempts:number,recorded:string,checked?:string},
  siblings:{execution_id:string,suite_id:string,state:string,blocked_by?:string,reason?:string}[],
  bindings:{target:string,value:string,source_id?:string,field?:string}[],
@@ -249,6 +250,7 @@ function type(e:KeyboardEvent){
         <small>Erfasst {{format(selected.operation.recorded)}} <span v-if="selected.operation.checked">· Geprüft {{format(selected.operation.checked)}}</span></small>
         <p>„Suite neu starten“ prüft dieselbe Referenz. „Test starten“ erzeugt eine neue Schreibabsicht.</p>
       </section>
+      <Findings v-if="selected.channel==='web'&&selected.ended" :key="selected.execution_id" :execution="selected.execution_id" :admin="isAdmin"/>
       <section v-if="selected.summary" class="process-report" aria-label="Prozessbericht">
         <h3>Gesamtergebnis · {{selected.summary.verdict||'Noch offen'}}</h3>
         <p>Ursachen {{selected.summary.causes.length}} · Abbruchfolgen {{selected.summary.counts.exit}} · Übersprungen {{selected.summary.counts.skipped}}</p>
