@@ -36,6 +36,7 @@ def login():
     return (
         HEAD
         + """<h1>Anmeldung erforderlich</h1><p>Zweiter Faktor ausstehend</p>
+    <label style="position:absolute;left:460px;top:200px">Testcode <input autocomplete="off" type="password"></label>
     <button style="position:absolute;left:60px;top:260px;width:340px;height:64px" onclick="location.href='/home'">Bestätigung simulieren</button></main>"""
     )
 

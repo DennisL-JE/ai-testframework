@@ -34,6 +34,7 @@ TASKS = [
     "T17",
     "T18",
     "T19",
+    "T21",
 ]
 DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05"]
 
@@ -128,6 +129,7 @@ class Project:
                 PORT=str(self.port),
                 MB_PORT=str(self.mb_port),
                 VAULT=str(self.vault),
+                CHECK_REQUESTS="1" if self.name.startswith("aitf-check-") else "0",
             ),
             **kwargs,
         )
@@ -136,6 +138,7 @@ class Project:
         for key in [
             "db",
             "mb",
+            "model_key",
             "mb_admin",
             "mb_reader",
             "reporting",

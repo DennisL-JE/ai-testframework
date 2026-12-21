@@ -1,0 +1,91 @@
+"""Lokaler Protokollsimulator. Anfragen nur knapp im Arbeitsspeicher halten."""
+
+import hmac
+import os
+import time
+from collections import deque
+from pathlib import Path
+
+from fastapi import APIRouter, FastAPI, HTTPException, Request
+
+app = FastAPI(docs_url=None, redoc_url=None)
+router = APIRouter()
+trace: deque = deque(maxlen=32)
+available = True
+models = ("text-local", "vision-local", "search-local", "slow-local")
+key = Path("/run/secrets/model_key").read_text().strip()
+
+
+def auth(req):
+    if not hmac.compare_digest(req.headers.get("authorization", ""), "Bearer " + key):
+        raise HTTPException(401)
+
+
+@app.get("/status")
+def status():
+    return {"online": available}
+
+
+@app.put("/status")
+def switch(req: Request, online: bool):
+    global available
+    auth(req)
+    available = online
+    return status()
+
+
+@app.get("/trace")
+def requests(req: Request):
+    auth(req)
+    return [r for t, r in trace if t > time.monotonic() - 120]
+
+
+@router.get("/models")
+def listed(req: Request):
+    auth(req)
+    if not available:
+        raise HTTPException(503)
+    return {
+        "object": "list",
+        "data": [
+            {"id": name, "object": "model", "created": 1, "owned_by": "demo"}
+            for name in models
+        ],
+    }
+
+
+@router.post("/chat/completions")
+def chat(req: Request, body: dict):
+    auth(req)
+    if os.environ.get("CHECK_REQUESTS") == "1":
+        trace.append((time.monotonic(), {"path": req.url.path, "body": body}))
+    if not available:
+        raise HTTPException(503)
+    model = body["model"]
+    if model not in models or model == "search-local" or "tools" in body:
+        raise HTTPException(400)
+    if model == "slow-local":
+        time.sleep(0.65)
+    parts = body["messages"][-1]["content"]
+    image = any(x["type"] == "image_url" for x in parts)
+    if image and model != "vision-local":
+        raise HTTPException(400)
+    content = "BLAU" if image else "BEREIT"
+    return {
+        "id": "chatcmpl-demo",
+        "object": "chat.completion",
+        "model": model,
+        "created": int(time.time()),
+        "choices": [
+            {
+                "index": 0,
+                "message": {"role": "assistant", "content": content},
+                "finish_reason": "stop",
+            }
+        ],
+        "usage": {"prompt_tokens": 24, "completion_tokens": 3, "total_tokens": 27},
+    }
+
+
+for prefix in ("/v1", "/api/beta/openai/v1"):
+    app.include_router(router, prefix=prefix)

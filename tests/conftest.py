@@ -4,7 +4,15 @@ import pytest
 from playwright.sync_api import sync_playwright
 
 
+@pytest.hookimpl(tryfirst=True)
 def pytest_runtest_logreport(report):
+    if report.failed:
+        from apps.api.security import vault
+
+        report.longrepr = vault.clean(str(report.longrepr))
+        report.sections = [
+            (title, vault.clean(body)) for title, body in report.sections
+        ]
     if report.when == "call" or report.failed:
         print(
             json.dumps(

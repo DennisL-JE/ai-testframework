@@ -2,6 +2,7 @@
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import Profiles from "./Profiles.vue"
 import Thresholds from "./Thresholds.vue"
+import Models from "./Models.vue"
 import Retention from "./Retention.vue"
 import Scopes from "./Scopes.vue"
 import {uuid,request,type User} from './client'
@@ -209,6 +210,7 @@ function type(e:KeyboardEvent){
   </fieldset>
   <Profiles v-if="isAdmin"/>
   <Thresholds v-if="isAdmin"/>
+  <Models v-if="isAdmin"/>
   <Retention v-if="isAdmin"/>
   <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
   <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
