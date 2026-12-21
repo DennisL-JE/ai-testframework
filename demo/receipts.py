@@ -34,7 +34,27 @@ def database():
     db.execute("""create table if not exists booking(
         reference text primary key, creator text, effect text not null, attempts integer not null,
         available real not null, created real not null)""")
+    db.execute("""create table if not exists object_record(
+        application text not null, identifier text not null, creator text not null, created real not null,
+        primary key(application,identifier))""")
+    # Bei der Übernahme eines T14-Bestands nur tatsächlich bestätigte Anlagen übernehmen.
+    for app, prefix in (("SAP", "AU-"), ("Salesforce", "SF-")):
+        db.execute(
+            """insert or ignore into object_record
+                    select ?,? || substr(reference,5),creator,created from booking where effect='confirmed'""",
+            (app, prefix),
+        )
+    db.commit()
     return db
+
+
+def generated(site):
+    if not path(site).is_file():
+        return []
+    with closing(sqlite3.connect(path(site).as_uri() + "?mode=ro", uri=True)) as db:
+        return db.execute(
+            "select application,identifier,creator,created from object_record"
+        ).fetchall()
 
 
 def lookup(db, key):
@@ -96,10 +116,19 @@ def post(order: Booking):
                 now,
             ),
         )
+        if effect == "confirmed":
+            for app, prefix in (("SAP", "AU-"), ("Salesforce", "SF-")):
+                db.execute(
+                    "insert into object_record values(?,?,?,?)",
+                    (app, prefix + order.business_key[4:], str(order.execution), now),
+                )
     if effect == "rejected":
         raise HTTPException(422, "Fachlich abgelehnt")
     if effect == "absent":
         raise HTTPException(503, "Nachweislich nicht ausgeführt")
+    if mode == "delayed":
+        # Die Transaktion ist abgeschlossen. Auch bei einem Abbruch des Aufrufers bleibt die Anlage erhalten.
+        time.sleep(3)
     if mode in ("lost", "uncertain", "delayed"):
         raise HTTPException(504, "Antwort im Simulator verloren")
     return {"reference": order.business_key, "state": "confirmed"}

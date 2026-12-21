@@ -1,7 +1,23 @@
 <script setup lang="ts">
 import {onMounted,ref,computed,onBeforeUnmount} from 'vue'
-import {request,type User} from './client'
+import {uuid,request,type User} from './client'
 import Source from './Source.vue'
+const emit=defineEmits<{probe:[id:string]}>()
+type Mapping={key:string,kind:string,enabled:boolean,environment:string,company:string,organization:string,channel:string,division:string}
+const choices=ref<Mapping[]>([])
+const target=ref('')
+const settings=ref('')
+async function probe(){
+  await action(async()=>{
+    const map=choices.value.find(c=>c.key===target.value)!
+    const {environment,company,organization,channel,division}=map
+    const result=await request<{execution_id:string}>('probes','POST',{
+      request_id:uuid(),draft_id:doc.value!.id,revision:doc.value!.revision,
+      settings_revision:settings.value,selection:{environment,company,organization,channel,division}
+    })
+    emit('probe',result.execution_id)
+  })
+}
 const props=defineProps<{user:User}>()
 type Summary={id:string|null,author:string,revision:string,suite:string,submitted?:string}
 type Entry={test:string,step:string,label:string,value:string,pattern:string}
@@ -58,6 +74,10 @@ async function action(work:()=>Promise<void>){
   finally{busy.value=false}
 }
 async function refresh(){
+  const config=await request<{revision:string,rows:Mapping[]}>('parameters')
+  choices.value=config.rows.filter(r=>r.kind==='mapping'&&r.enabled)
+  settings.value=config.revision
+  target.value=''
   const snapshot=await request<{commit:string,suites:{id:string}[]}>('catalog')
   head.value=snapshot.commit
   suites.value=snapshot.suites
@@ -151,6 +171,15 @@ onMounted(()=>action(refresh))
       <h3>Änderungen zur Basis</h3><pre>{{doc.diff||'Keine Abweichung'}}</pre>
       <p>Bearbeitet von {{doc.contributors.map(c=>c.actor+' · '+c.revision.slice(0,10)).join(', ')}}</p>
       <div class="row">
+        <fieldset v-if="passed&&!changed&&!doc.problem">
+          <legend>Lesende Probe im Simulator</legend>
+          <p>Die Probe reserviert keine Daten. Sie kann laufende Tests stören.</p>
+          <label>Testumgebung für Probe<select v-model="target">
+            <option value="" disabled>Bitte auswählen</option>
+            <option v-for="c in choices" :key="c.key" :value="c.key">{{c.environment}} · {{c.company}} · {{c.organization}}/{{c.channel}}/{{c.division}}</option>
+          </select></label>
+          <button :disabled="busy||!target" @click="probe">Probe starten</button>
+        </fieldset>
         <button :disabled="busy||changed" @click="transition('validate')">Stand prüfen</button>
         <button v-if="doc.author===user.name&&!doc.submitted" :disabled="busy||changed||!passed||!!doc.problem" @click="transition('submit')">Beim Admin einreichen</button>
         <template v-if="admin">

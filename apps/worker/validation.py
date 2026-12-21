@@ -7,6 +7,8 @@ from apps.api.catalog import checkout
 from apps.api.executions import ROOT
 from apps.api.storage import connect
 
+from .queue import State, claim, dispatch, move
+
 
 def main():
     with connect() as db:
@@ -18,7 +20,26 @@ def main():
         db.execute(
             "update validation set status='error',finished=now() where status='running'"
         )
+        with db.transaction():
+            for lost in db.execute(
+                "select execution_id from execution where state='Laufend' and channel='probe' for update"
+            ):
+                move(
+                    db,
+                    lost["execution_id"],
+                    State.ABORTED,
+                    "Runner-Verbindung verloren",
+                )
         while True:
+            with db.transaction():
+                first = db.execute("""select execution_id from execution where state='Wartend' and channel='probe'
+                    and earliest<=clock_timestamp() and not exists(select 1 from validation where status='queued' and requested<execution.ready)
+                    limit 1""").fetchone()
+                probe = claim(db, "probe") if first else None
+            if probe:
+                if not dispatch(db, probe):
+                    return
+                continue
             row = db.execute(
                 "update validation set status='running' where validation_id=(select validation_id from validation where status='queued' order by requested limit 1 for update skip locked) returning *"
             ).fetchone()

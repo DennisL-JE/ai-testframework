@@ -36,6 +36,8 @@ def page(scenario: Literal["normal", "missing", "error"] = "normal"):
 
 
 if "SIM_STORE" in os.environ:
-    from .receipts import router
+    from .receipts import database, router
+
+    database().close()
 
     app.include_router(router)

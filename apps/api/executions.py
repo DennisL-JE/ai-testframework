@@ -28,7 +28,7 @@ router = APIRouter(prefix="/api/v1/runs")
 Viewer = Annotated[User, Depends(current)]
 Operator = Annotated[User, Depends(admin)]
 ROOT = Path("/jobs")
-PUBLIC = """accepted,earliest,deadline,duration_seconds,window_seconds,process_at,error_class,execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,blocked_by,coalesce((select revision from decision where seq=execution.decision_id),plan->>'commit') as revision,plan->'inputs'->'mapping' as variant,plan->'inputs'->>'revision' as settings_revision"""
+PUBLIC = """channel,accepted,earliest,deadline,duration_seconds,window_seconds,process_at,error_class,execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,blocked_by,coalesce((select revision from decision where seq=execution.decision_id),plan->>'commit') as revision,plan->'inputs'->'mapping' as variant,plan->'inputs'->>'revision' as settings_revision"""
 
 
 class Order(BaseModel):
@@ -116,11 +116,14 @@ def submit(order, user, parent=None):
             raise HTTPException(409, "Startschlüssel bereits vergeben")
         requested = order.selection.model_dump(mode="json") if order.selection else None
         existing = db.execute(
-            "select execution_id,run_id,scenario,suite_id,selection,requested_revision from execution where actor=%s and request_id=%s",
+            "select execution_id,run_id,scenario,suite_id,selection,requested_revision,channel from execution where actor=%s and request_id=%s",
             (user.name, order.request_id),
         ).fetchone()
         if existing:
-            if existing["suite_id"] != order.suite_id:
+            if (
+                existing.pop("channel") != "web"
+                or existing["suite_id"] != order.suite_id
+            ):
                 raise HTTPException(409, "Startschlüssel bereits vergeben")
             if order.suite_id == operations.CREATE:
                 intent = operations.journal(db, existing["execution_id"])
@@ -268,7 +271,7 @@ def stop(key: UUID, user: Viewer) -> dict:
             and user.role != "Admin"
             and (
                 row["actor"] != user.name
-                or row["channel"] != "web"
+                or row["channel"] not in ("web", "probe")
                 or not user.allowed(row["apps"])
             )
         ):
@@ -421,6 +424,8 @@ def restart(key: UUID, data: Restart, user: Viewer) -> dict:
         ).fetchone()
         if not row:
             raise HTTPException(404, "Ausführung nicht gefunden")
+        if row["channel"] == "probe":
+            raise HTTPException(409, "Probe erneut im Entwurf prüfen und starten")
         if not user.allowed(row["apps"]) or (
             row["actor"] != user.name and user.role != "Admin"
         ):
@@ -472,7 +477,7 @@ def stop_all(key: UUID, user: Viewer) -> dict:
         for row in rows:
             if user.role != "Admin" and (
                 row["actor"] != user.name
-                or row["channel"] != "web"
+                or row["channel"] not in ("web", "probe")
                 or not user.allowed(row["apps"])
             ):
                 raise HTTPException(403, "Kein Abbruchrecht")

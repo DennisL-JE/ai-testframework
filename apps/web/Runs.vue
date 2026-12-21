@@ -2,13 +2,14 @@
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import Profiles from "./Profiles.vue"
 import Scopes from "./Scopes.vue"
-import {request,type User} from './client'
+import {uuid,request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
 type Measured={invocation?:number,name:string,status:string,id?:string,expected?:string,reaction_ms?:number,duration_ms:number,source?:string,observed?:string}
 type Test={status:string,name:string,tags:string[],steps:Measured[]}
 type Choice={environment:string,company:string,organization:string,channel:string,division:string}
 type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:string,customer:string,product:string}
 type Run={
+ channel:string,
  operation?:{business_key:string,target:string,action:string,check_ref:string,effect:string,attempts:number,recorded:string,checked?:string},
  siblings:{execution_id:string,suite_id:string,state:string,blocked_by?:string,reason?:string}[],
  bindings:{target:string,value:string,source_id?:string,field?:string}[],
@@ -30,12 +31,6 @@ const live=ref(false)
 const control=ref(false)
 const frame=ref('')
 const timer=ref(0)
-function uuid(){
-  const bytes=crypto.getRandomValues(new Uint8Array(16))
-  bytes[6]=(bytes[6]&15)|64
-  bytes[8]=(bytes[8]&63)|128
-  return Array.from(bytes,(b,i)=>([4,6,8,10].includes(i)?'-':'')+b.toString(16).padStart(2,'0')).join('')
-}
 const connection=uuid()
 const isAdmin=props.user.role==='Admin'
 const permitted=computed(()=>isAdmin||selected.value?.apps.every(a=>props.user.apps.some(app=>a===app)))
@@ -216,7 +211,7 @@ function type(e:KeyboardEvent){
   <template v-if="selected">
     <div class="summary">
       <div class="row"><b>{{options[selected.scenario]}} · {{selected.state}}</b><span>{{format(selected.ready||selected.accepted)}}</span></div>
-      <p>{{selected.suite_id}} · Git {{selected.revision}}</p>
+      <p><b v-if="selected.channel==='probe'">Probe · </b>{{selected.suite_id}} · Git {{selected.revision}}</p>
       <p v-if="selected.variant">{{selected.variant.environment}} · {{selected.variant.company}} · {{selected.variant.organization}} / {{selected.variant.channel}} / {{selected.variant.division}} · {{selected.variant.customer}} · {{selected.variant.product}} · {{selected.settings_revision?.slice(0,10)}}</p>
       <p>Ausführung {{selected.execution_id}}</p>
       <section v-if="selected.operation" class="operation">
@@ -230,7 +225,7 @@ function type(e:KeyboardEvent){
       <p v-if="selected.ready&&selected.deadline">Bereit {{format(selected.ready)}} · Start vor {{format(selected.deadline)}}</p>
       <strong v-if="selected.error_class">{{selected.error_class}} · </strong>
       <template v-if="isAdmin||own">
-        <button v-if="!['Geplant','Wartend','Laufend'].includes(selected.run_state)" :disabled="busy" @click="runAction('restart')">{{selected.siblings.length>1?'Scope neu starten':'Suite neu starten'}}</button>
+        <button v-if="selected.channel!=='probe'&&!['Geplant','Wartend','Laufend'].includes(selected.run_state)" :disabled="busy" @click="runAction('restart')">{{selected.siblings.length>1?'Scope neu starten':'Suite neu starten'}}</button>
         <button v-else-if="selected.siblings.length>1" :disabled="busy" class="secondary" @click="runAction('stop-all')">Gesamten Lauf abbrechen</button>
       </template>
       <template v-if="selected.siblings?.length>1">
@@ -280,7 +275,7 @@ function type(e:KeyboardEvent){
     </div>
     <h2>Letzte Testläufe</h2>
     <button class="history row" v-for="run in runs" :key="run.execution_id" @click="show(run.execution_id)">
-      <span>{{format(run.ready||run.accepted)}} · {{run.actor}}</span><span>{{options[run.scenario]}}</span><b>{{run.state}}</b>
+      <span>{{format(run.ready||run.accepted)}} · {{run.actor}}</span><span>{{run.channel==='probe'?'Probe · '+run.suite_id:options[run.scenario]}}</span><b>{{run.state}}</b>
     </button>
   </template>
 </section>

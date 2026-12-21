@@ -124,7 +124,8 @@ def main(project, worker, image, mode):
     ) as channel:
         assert channel.stdout and channel.stdin
         for raw in channel.stdout:
-            if mode == "validation":
+            job = json.loads(raw)
+            if mode == "validation" and job.get("profile") == "validation":
                 args = validation_command(project, image, json.loads(raw))
                 try:
                     proc = subprocess.run(
@@ -146,7 +147,8 @@ def main(project, worker, image, mode):
                 channel.stdin.write(verdict + "\n")
                 channel.stdin.flush()
                 continue
-            job = json.loads(raw)
+            if mode == "validation" and job.get("profile") != "catalog":
+                raise ValueError("Unbekanntes Probenprofil")
             budget = job.pop("budget")
             if type(budget) is not int or not 1 <= budget <= 691200:
                 raise ValueError("Unzulässige Dauer")

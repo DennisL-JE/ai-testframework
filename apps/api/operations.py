@@ -51,12 +51,32 @@ def journal(db, key):
     ).fetchone()
 
 
+def collect(db):
+    # Unabhängig von Runner und RF-Ergebnis, auch nach Verbindungsabbruch.
+    from demo.receipts import generated
+
+    for site in ("QS-A", "QS-B"):
+        try:
+            records = generated(site)
+        except sqlite3.Error:
+            continue
+        for app, identifier, creator, created in records:
+            db.execute(
+                """insert into produced_record(execution_id,target,application,identifier,created)
+            select execution_id,target,%s,%s,to_timestamp(%s) from operation_journal
+            where execution_id=%s and target=%s and substr(business_key,5)=substr(%s,4)
+            on conflict(target,application,identifier) do nothing""",
+                (app, identifier, created, creator, site, identifier),
+            )
+
+
 def reconcile(db, key):
     from demo.receipts import snapshot
 
     operation = journal(db, key)
     if not operation:
         return
+    collect(db)
     try:
         receipt = snapshot(operation["target"], operation["business_key"])
         if receipt["effect"] == "unregistered":

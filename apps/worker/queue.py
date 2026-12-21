@@ -27,10 +27,11 @@ from apps.api.storage import connect
 from .scopes import expire
 
 
-def claim(db):
+def claim(db, channel="web"):
     expire(db)
     row = db.execute(
-        "select *,deadline<=now() as expired from execution where state='Wartend' and earliest<=clock_timestamp() order by ready,suite_id,execution_id limit 1 for update skip locked"
+        "select *,deadline<=now() as expired from execution where channel=%s and state='Wartend' and earliest<=clock_timestamp() order by ready,suite_id,execution_id limit 1 for update skip locked",
+        (channel,),
     ).fetchone()
     if not row:
         return None
@@ -65,10 +66,20 @@ def claim(db):
         if row["omit_output"]:
             (ROOT / str(key) / "omit").touch()
     try:
-        decision = db.execute(
-            "select manifest,revision,suite from decision where seq=%s",
-            (row["decision_id"],),
-        ).fetchone()
+        if channel == "probe":
+            decision = db.execute(
+                """select p.document as manifest,v.revision,p.document->>'id' as suite
+            from probe p join validation v using(validation_id)
+            where p.execution_id=%s and v.draft_id=p.draft_id and v.status='passed'""",
+                (key,),
+            ).fetchone()
+            if row["suite_id"] in MANAGED:
+                raise ValueError("Schreibende Probe gesperrt")
+        else:
+            decision = db.execute(
+                "select manifest,revision,suite from decision where seq=%s",
+                (row["decision_id"],),
+            ).fetchone()
         if (
             decision["revision"] != (entry.commit or plan.commit)
             or decision["suite"] != row["suite_id"]
@@ -227,8 +238,10 @@ def definition(folder, entry):
 def receive(db, plan, folder):
     entry = next(e for e in plan.entries if str(e.execution_id) == folder.name)
     key = entry.execution_id
-    db.execute("select 1 from execution where execution_id=%s for update", (key,))
-    package = manifest(plan, entry, folder, "Robot beendet", "web")
+    channel = db.execute(
+        "select channel from execution where execution_id=%s for update", (key,)
+    ).fetchone()["channel"]
+    package = manifest(plan, entry, folder, "Robot beendet", channel)
     existing = db.execute(
         "select checksum from outcome where execution_id=%s", (key,)
     ).fetchone()
@@ -310,6 +323,43 @@ def finish(db, row, folder, ok):
     move(db, key, State.ABORTED if reason else State.FINISHED, reason)
 
 
+def dispatch(db, row):
+    key = row["execution_id"]
+    folder = ROOT / str(key)
+    print(
+        json.dumps(
+            {
+                "execution": str(key),
+                "budget": row["duration_seconds"] + row["login_seconds"],
+                "scenario": "normal"
+                if row["suite_id"] == operations.CREATE
+                else row["scenario"],
+                "profile": "booking"
+                if row["suite_id"] == operations.CREATE
+                else "demo"
+                if row["suite_id"] in MANAGED
+                else "catalog",
+                "image": sys.argv[1],
+            }
+        ),
+        flush=True,
+    )
+    import select
+
+    while not select.select([sys.stdin], [], [], 0.1)[0]:
+        with db.transaction():
+            expire(db)
+            monitor(db, key, folder)
+    status = sys.stdin.readline().strip()
+    try:
+        with db.transaction():
+            finish(db, row, folder, status == "ok")
+    except Exception:  # noqa: BLE001 - Fremdergebnisse isolieren
+        with db.transaction():
+            move(db, key, State.ABORTED, "Ergebnis unlesbar")
+    return bool(status)
+
+
 def main():
     with connect() as db:
         db.autocommit = True
@@ -319,52 +369,23 @@ def main():
             return
         with db.transaction():
             for row in db.execute(
-                "select execution_id from execution where state='Laufend' for update"
+                "select execution_id from execution where state='Laufend' and channel='web' for update"
             ):
                 operations.reconcile(db, row["execution_id"])
                 move(
                     db, row["execution_id"], State.ABORTED, "Runner-Verbindung verloren"
                 )
+        next_collection = 0.0
         while True:
             with db.transaction():
+                if time.monotonic() >= next_collection:
+                    operations.collect(db)
+                    next_collection = time.monotonic() + 10
                 row = claim(db)
             if not row:
                 time.sleep(0.25)
                 continue
-            key = row["execution_id"]
-            folder = ROOT / str(key)
-            print(
-                json.dumps(
-                    {
-                        "execution": str(key),
-                        "budget": row["duration_seconds"] + row["login_seconds"],
-                        "scenario": "normal"
-                        if row["suite_id"] == operations.CREATE
-                        else row["scenario"],
-                        "profile": "booking"
-                        if row["suite_id"] == operations.CREATE
-                        else "demo"
-                        if row["suite_id"] in MANAGED
-                        else "catalog",
-                        "image": sys.argv[1],
-                    }
-                ),
-                flush=True,
-            )
-            import select
-
-            while not select.select([sys.stdin], [], [], 0.1)[0]:
-                with db.transaction():
-                    expire(db)
-                    monitor(db, key, folder)
-            status = sys.stdin.readline().strip()
-            try:
-                with db.transaction():
-                    finish(db, row, folder, status == "ok")
-            except Exception:  # noqa: BLE001 - Fremdergebnisse isolieren
-                with db.transaction():
-                    move(db, key, State.ABORTED, "Ergebnis unlesbar")
-            if not status:
+            if not dispatch(db, row):
                 return
 
 
