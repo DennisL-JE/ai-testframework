@@ -9,6 +9,7 @@ import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import FileResponse
 from leitstand_rf.plan import Entry, Manifest, Plan
+from leitstand_rf.results import summarize
 from leitstand_rf.state import State, aggregate, transition
 from leitstand_rf.variants import Choice, select
 from psycopg.types.json import Jsonb
@@ -231,6 +232,17 @@ def details(key: UUID, user: Viewer, after: int = 0) -> dict:
             )
         )
         row["run_state"] = aggregate(s["state"] for s in row["siblings"])
+        records = db.execute(
+            """select e.execution_id,e.suite_id,e.state,o.tests from execution e
+             left join outcome o using(execution_id) where e.run_id=%s order by e.suite_id,e.variant_id""",
+            (row["run_id"],),
+        ).fetchall()
+        if all(
+            "native_id" in test for record in records for test in record["tests"] or []
+        ):
+            row["summary"] = summarize(records)
+        else:
+            row["summary"] = None
         row["bindings"] = (
             list(
                 db.execute(

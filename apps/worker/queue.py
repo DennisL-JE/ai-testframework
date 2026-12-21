@@ -12,6 +12,7 @@ from datetime import UTC, datetime
 
 from leitstand_rf.measurements import step_record
 from leitstand_rf.plan import Plan, manifest
+from leitstand_rf.results import facts
 from leitstand_rf.source import read_source
 from leitstand_rf.state import State
 from psycopg.types.json import Jsonb
@@ -213,6 +214,7 @@ def native(path, metadata=None):
             {
                 "name": test.name,
                 "test_id": key,
+                **facts(test),
                 "status": test.status,
                 "tags": list(test.tags),
                 "steps": steps,

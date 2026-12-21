@@ -9,6 +9,7 @@ type Test={status:string,name:string,tags:string[],steps:Measured[]}
 type Choice={environment:string,company:string,organization:string,channel:string,division:string}
 type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:string,customer:string,product:string}
 type Run={
+ summary?:{verdict:string|null,counts:{skipped:number,exit:number,blocked:number,missed:number,aborted:number,passed:number,native_fail:number},causes:{cause_id:string,execution_id:string,suite_id:string,kind:string,source:string,label:string}[]},
  channel:string,
  operation?:{business_key:string,target:string,action:string,check_ref:string,effect:string,attempts:number,recorded:string,checked?:string},
  siblings:{execution_id:string,suite_id:string,state:string,blocked_by?:string,reason?:string}[],
@@ -221,6 +222,18 @@ function type(e:KeyboardEvent){
         <small>Erfasst {{format(selected.operation.recorded)}} <span v-if="selected.operation.checked">· Geprüft {{format(selected.operation.checked)}}</span></small>
         <p>„Suite neu starten“ prüft dieselbe Referenz. „Test starten“ erzeugt eine neue Schreibabsicht.</p>
       </section>
+      <section v-if="selected.summary" class="process-report" aria-label="Prozessbericht">
+        <h3>Gesamtergebnis · {{selected.summary.verdict||'Noch offen'}}</h3>
+        <p>Ursachen {{selected.summary.causes.length}} · Abbruchfolgen {{selected.summary.counts.exit}} · Übersprungen {{selected.summary.counts.skipped}}</p>
+        <p>Blockiert {{selected.summary.counts.blocked}} · Verpasst {{selected.summary.counts.missed}} · Abgebrochen {{selected.summary.counts.aborted}}</p>
+        <p>Robot Framework · PASS {{selected.summary.counts.passed}} · FAIL {{selected.summary.counts.native_fail}} · SKIP {{selected.summary.counts.skipped}}</p>
+        <div class="row">
+          <button v-for="cause in selected.summary.causes" :key="cause.cause_id" class="secondary" @click="show(cause.execution_id)">
+            {{cause.kind}} · {{cause.label}} · {{cause.source}}
+          </button>
+        </div>
+      </section>
+      <p v-else>Älterer Ergebnisstand ohne belegte Ursachen.</p>
       <p>Laufzustand · {{selected.run_state}} · Laufdauergrenze {{selected.duration_seconds}} s</p>
       <p v-if="selected.ready&&selected.deadline">Bereit {{format(selected.ready)}} · Start vor {{format(selected.deadline)}}</p>
       <strong v-if="selected.error_class">{{selected.error_class}} · </strong>
