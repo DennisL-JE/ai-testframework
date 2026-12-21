@@ -80,7 +80,7 @@ EXEC-032-A09,T24,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,,o
 EXEC-032-A09,T31,Sperre vor automatischem Login bis zur sicheren Freigabe,später,,offen,
 EXEC-032-A09,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A10,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
-EXEC-033-A01,T04,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
+EXEC-033-A01,T04,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T04.py,bestanden,.AGENTS/05-nachweise/T04.md
 EXEC-033-A01,T09,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
 EXEC-033-A01,T10,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
 EXEC-033-A01,T11,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,

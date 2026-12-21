@@ -62,3 +62,14 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - Die ersten beiden vollständigen T04-Läufe erreichten jeweils 23 von 24 Tests. Der API-Ablauf mit 13 Sekunden MFA-Wartezeit und 12 Sekunden RF-Testtimeout bestand. Der Browser-Klick nach erneutem Öffnen traf den außerhalb des sichtbaren Bereichs liegenden Simulator nicht. Feste Bildproportion, Scrollen vor dem Klick und gesonderte Tab-Probe ergänzt. Auswirkungen der Bildposition und Regression mit check T04 weiter prüfen. Noch keine Freigabe des Meilensteins.
 
 - Zwischenstand a79f9ca. UI-MFA nach Scrollen in der Einzelprobe erfolgreich. Neuer Tab mit sofortiger Detailnavigation veränderte den Robot-Ablauf (Timeout beim Öffnen). Neuen Tab deshalb auf der Auftragsauswahl beginnen lassen. Übernahme und Tabwechsel bestanden in der Einzelprobe. Bei mehreren großen parallelen Prüfprojekten weitere Zeitüberschreitungen. Den Teststand jetzt projektweit per Tag festhalten und vollständige Läufe nacheinander auswerten. T04 bleibt bis zur fehlerfreien Regression aktiv.
+
+- [T04 lokal im MVP bestanden](T04.md). Snapshot 2f2fe1c, check T04 Exit 0, 25 Tests. Den ersten fehlgeschlagenen verify-Lauf durch eigene Wiederholung am Snapshot überprüfen. Echter Spike bleibt offen.
+
+## 2026-12-21 · M02 / T05 aktiv
+
+- Direkte Voraussetzungen T02 und T03 erfüllt. Erstprüfungen MANAGE-001-A01, MANAGE-002-A01, MANAGE-008-A01 und MANAGE-009-A01, keine Wiederholung. Katalog und Git-Adapter begonnen, noch nicht eingebunden. Nächster Befehl nach Ergänzung der UI und Tests `python3 tools/dev.py check T05`.
+
+### [M01 automatisch bestanden](M01.md)
+
+- Separater Snapshot 2f2fe1c. verify M01 Exit 0 mit 25 bestandenen Tests. demo M01 Exit 0, Health auf Port 8080 bereit. Sichtprüfung offen. Das Prüfprojekt wurde getrennt entfernt.
+- T05 erste Teilprobe erkannte eine doppelte Keyword-Definition in v2 und mehrdeutige Beschriftungen. Gemeinsame Implementierung in basis.resource extrahiert, Versionen separat gebunden und eindeutige Formularrollen gewählt. Neue Komplettprüfung ausstehend.

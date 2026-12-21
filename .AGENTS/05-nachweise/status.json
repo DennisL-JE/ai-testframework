@@ -16,12 +16,12 @@
       "reason": ""
     },
     "T04": {
-      "status": "aktiv",
-      "evidence": "",
+      "status": "mvp_ok",
+      "evidence": ".AGENTS/05-nachweise/T04.md",
       "reason": ""
     },
     "T05": {
-      "status": "offen",
+      "status": "aktiv",
       "evidence": "",
       "reason": ""
     },
@@ -163,9 +163,9 @@
   },
   "milestones": {
     "M01": {
-      "demo": "offen",
+      "demo": "bestanden",
       "sicht": "offen",
-      "evidence": ""
+      "evidence": ".AGENTS/05-nachweise/M01.md"
     },
     "M02": {
       "demo": "offen",
