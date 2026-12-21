@@ -41,12 +41,12 @@
       "reason": ""
     },
     "T09": {
-      "status": "aktiv",
-      "evidence": "",
+      "status": "mvp_ok",
+      "evidence": ".AGENTS/05-nachweise/T09.md",
       "reason": ""
     },
     "T10": {
-      "status": "offen",
+      "status": "aktiv",
       "evidence": "",
       "reason": ""
     },

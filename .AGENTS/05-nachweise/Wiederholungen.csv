@@ -81,7 +81,7 @@ EXEC-032-A09,T31,Sperre vor automatischem Login bis zur sicheren Freigabe,späte
 EXEC-032-A09,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A10,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
 EXEC-033-A01,T04,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T04.py,bestanden,.AGENTS/05-nachweise/T04.md
-EXEC-033-A01,T09,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
+EXEC-033-A01,T09,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T09.py,bestanden,.AGENTS/05-nachweise/T09.md
 EXEC-033-A01,T10,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
 EXEC-033-A01,T11,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
 EXEC-033-A01,T12,ID-Bindung im integrierten Plan und bei erneuter Zustellung,später,,offen,
@@ -206,7 +206,7 @@ REPORT-020-A01,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
 ACCESS-001-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-001-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-002-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-ACCESS-002-A02,T09,Admin-Parameterpflege zusätzlich prüfen,MVP,,offen,
+ACCESS-002-A02,T09,Admin-Parameterpflege zusätzlich prüfen,MVP,tests/test_T09.py,bestanden,.AGENTS/05-nachweise/T09.md
 ACCESS-002-A02,T22,Skill-Pflege und Zuweisung zusätzlich prüfen,MVP,,offen,
 ACCESS-002-A02,T24,Rechte im geführten Probelauf mit regulärem Start vergleichen,MVP,,offen,
 ACCESS-002-A02,T26,Administration technischer Zugänge ohne dritte Rolle,später,,offen,

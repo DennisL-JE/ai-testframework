@@ -117,3 +117,9 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - 3ada9f1. verify M02 und demo M02 mit Exit 0. Zwei getrennte Prüfprojekte mit 25 und 43 Tests. Portal auf 60808, Berichtsportal auf 3000. Sichtprüfung offen.
 - Die gleichzeitig angelaufene T09-Prüfung auf 08edbaa scheiterte bei der späteren Portbindung des Berichtsportals, weil beide Projekte vor dessen Start Port 3000 gewählt hatten. Das Prüfprojekt wurde abgeräumt, die Vorführung blieb erhalten. Prüfprojekte verwenden jetzt für beide lokalen Zugänge getrennte dynamische Ports. Nächster Befehl `python3 tools/dev.py check T09`.
+
+- [T09 bestanden](T09.md). Prüfung auf 7b360f3 mit 47 Tests und Exit 0. Git-Upgrade und PostgreSQL-Teilrücksicherung separat dokumentiert. Beide laufenden Vorführungen blieben erreichbar. CLI-Probe im gebundenen Prüfimage lieferte für QS-B die getrennten Kennungen 1000, 2000, 02 und 00. Der erste Aufruf gegen ein altes, anders getaggtes Image kannte das neue Modul noch nicht.
+
+## 2026-12-21 · M03 / T10 aktiv
+
+- Voraussetzungen erfüllt. first mit EXEC-004-A01, EXEC-005-A01 bis A05, EXEC-007-A01, EXEC-015-A01, EXEC-016-A01 und A02, repeat mit EXEC-033-A01 und A03 geprüft. Nächster Schritt ist die Entscheidungsfunktion für Start, Warten und endgültige Blockierung. Danach Git-Editor und reale Weitergabe im Lauf. Gesamtbefehl `python3 tools/dev.py check T10`.
