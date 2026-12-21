@@ -28,7 +28,7 @@ Federführung zählt die primär betreuten Anforderungen. Für den Abschluss zä
 |---|---|---:|---:|---:|
 | [T09 · Umgebungen und Varianten](03-teilziele/T09.md) | T08 | 5 | 6 | 2 |
 | [T10 · Scope-Graph und Übergaben](03-teilziele/T10.md) | T09 | 5 | 10 | 2 |
-| [T11 · Disposition und Prozessgrenzen](03-teilziele/T11.md) | T10 | 6 | 12 | 7 |
+| [T11 · Disposition und Prozessgrenzen](03-teilziele/T11.md) | T10 | 6 | 13 | 7 |
 | [T12 · Unabhängige CI und Auslöser](03-teilziele/T12.md) | T11 | 3 | 10 | 7 |
 
 ## [M04 · Sichere Geschäftsvorgänge und Ausfall](04-meilensteine/M04.md)
@@ -74,6 +74,6 @@ Federführung zählt die primär betreuten Anforderungen. Für den Abschluss zä
 | [T29 · Sicherung und Wiederherstellung](03-teilziele/T29.md) | T19, T28 | 3 | 5 | 17 |
 | [T30 · Überwachung und Skalierung](03-teilziele/T30.md) | T16, T18 | 4 | 5 | 0 |
 | [T31 · Last und Antwortzeiten](03-teilziele/T31.md) | T28, T30 | 2 | 3 | 3 |
-| [T32 · Update, Rückkehr und Gesamtprüfung](03-teilziele/T32.md) | T29, T31 | 2 | 2 | 197 |
+| [T32 · Update, Rückkehr und Gesamtprüfung](03-teilziele/T32.md) | T29, T31 | 2 | 2 | 198 |
 
-**Summe** · 32 Teilziele, 8 Meilensteine, 124 Anforderungen und 199 Abnahmekriterien. [Status und Belege](05-nachweise/Verlauf.md) · [Zurück zum Auftrag](../AGENTS.md)
+**Summe** · 32 Teilziele, 8 Meilensteine, 124 Anforderungen und 200 Abnahmekriterien. [Status und Belege](05-nachweise/Verlauf.md) · [Zurück zum Auftrag](../AGENTS.md)

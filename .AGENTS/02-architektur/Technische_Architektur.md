@@ -1,7 +1,7 @@
 # Technische Architektur für das Testframework
 
-**Architekturstand 2.7 · 20. Dezember 2026**  
-Grundlage ist [Anforderungen 2.7](../01-soll/Anforderungen.md) mit 124 Anforderungen und 199 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Agentenpakets 2.6. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
+**Architekturstand 2.8 · 21. Dezember 2026**  
+Grundlage ist [Anforderungen 2.8](../01-soll/Anforderungen.md) mit 124 Anforderungen und 200 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Agentenpakets 2.6. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
 
 ## 1. Empfehlung
 
@@ -158,26 +158,7 @@ Die Datenbanktransaktion endet vor dem RF-Start. Ein fehlendes Lebenszeichen lö
 
 ### Ausführungs-ID und Übertragungsversuche · EXEC-033, ACCESS-005, NFR-005
 
-| Objekt | Schlüssel und Lebenszyklus |
-|---|---|
-| Endergebnis | `execution_id` als alleiniger Primär- und Fremdschlüssel zum Planeintrag. Pro Ausführung null oder ein abgeschlossenes Ergebnis. Ein vorhandener Planeintrag allein ist kein abgeschlossener Import. |
-| Technischer Retry | Schritt- oder Keyword-Aufruf innerhalb der Ausführungs-ID, lokale Folge ab Erstaufruf. Wiederholungen protokollieren, keine weitere Ausführung disponieren. |
-| Übertragungsversuch | Senderjournal mit Ausführungs-ID, lokaler Folge, Zeitpunkt, technischem Resultat und bereinigtem Fehlergrund. Die Folge ist nur Diagnose. Eine verlorene Bestätigung lässt die Wirkung am Empfänger zunächst offen. |
-| Einzeldaten | Listener-Ereignis je Ausführungs-ID und Ereignisfolge, nachgeliefertes Artefakt je Ausführungs-ID und Artefakt-ID deduplizieren. Unterschiedliche Inhalte unter derselben Unterkennung als Konflikt behandeln. |
-| Browser | Sitzung über Ausführungs-ID und opake Browser-Session-ID zuordnen. Wiederverbindung behält die Zuordnung. Neue Browserinstanz erhält eine eigene Sitzungs-ID. Kein Zugriff allein durch Kenntnis einer ID. |
-
-**Erzeugung und Start.** Web und unabhängige CI erzeugen IDs ohne zentrale Vergabestelle und speichern sie mit dem Plan vor der ersten Zuteilung. Der portable CI-Einstieg erzeugt das Manifest neben den nativen Dateien, ohne Änderungen an RF oder Pflichtzugriff auf das Portal. Für einen reinen lokalen CLI-Aufruf ohne geplanten Import bleibt die native Nutzung möglich. Bei einer erneuten Übertragung nur das ursprüngliche Paket verwenden. Fehlende IDs niemals beim Empfang eines erneut gesendeten Pakets neu erzeugen.
-
-Vor dem Prozessstart atomar den noch nicht beanspruchten Planeintrag übernehmen. Bei unklarer Startwirkung nach Prozessverlust erst abgleichen und keinen zweiten RF-Prozess auslösen. Blockierte und verpasste Einträge behalten ihre ID ohne natives Ergebnis. Der Geschäftsschlüssel einer bereits beabsichtigten Buchung bleibt von allen technischen Kennungen unabhängig.
-
-**Übernahmeprotokoll.** Alle Entscheidungen dauerhaft und nebenläufig sicher treffen.
-
-1. Absender, zulässige Herkunft, Schemaversion, Planbezug, Pflichtfelder und Dateiprüfsummen validieren. Die normalisierte Inhaltsprüfsumme aus unveränderlichen Manifestfeldern und der nach stabilen Pfaden sortierten Dateiliste einschließlich Größen und Inhaltsprüfsummen neu berechnen. Technische Versanddaten, Archivzeitstempel und die Prüfsumme selbst ausschließen. Pool und Prüfsumme sind keine zusätzlichen Importschlüssel.
-2. Bestehende Bindung in beiden Richtungen prüfen. Neue CI-Planeinträge bei zulässigem Erstimport atomar registrieren. Abweichende Zuordnung, zweite ID für dieselbe Kombination oder abweichender Inhalt führen zum Konflikt, z. B. HTTP 409. Bestehende Daten unverändert erhalten. Die Konfliktkopie geschützt isolieren, Diagnose melden und keine endlose automatische Wiederholung auslösen.
-3. Geschützte Objekte zunächst unveränderlich ablegen und prüfen. Den endgültigen Ergebnisdatensatz, die Belegverweise und deduplizierte Folgeaufträge für Analyse, Statistik und Versand in einer DB-Transaktion festschreiben. Keine doppelten Folgeaufträge bei parallelem Import. Verwaiste Zwischenobjekte nach Abgleich bereinigen. Eine unvollständige Übernahme darf weder als fertig erscheinen noch eine Erfolgsquittung erzeugen.
-4. Eine identische bestätigte Lieferung auch nach verloren gegangener Antwort erneut positiv quittieren. Erst nach gültiger Quittung den zugehörigen lokalen Puffer freigeben. Bei Ausfall aus dem unveränderten Paket fortsetzen. Empfangsvermerke nach dem Wiederherstellen mit dem Versandjournal abgleichen. Veraltete Pakete dürfen keine fristgerecht gelöschten Inhalte wieder sichtbar machen.
-
-**Beispiel.** Lauf L1 enthält E1 für Suite A und Variante V. Ein Keyword-Retry bleibt unter E1. Die erste Übertragung wird angenommen, die Antwort geht verloren. Die zweite Lieferung bestätigt E1 erneut. Die Bilanz lautet ein RF-Aufruf, ein Keyword-Retry, zwei Übertragungsversuche und ein Endergebnis. Ein späterer vollständiger Neustart erhält L2 und E2. L1 und E1 bleiben historisch unverändert.
+Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „Ausführungs-ID und Übertragungsversuche · EXEC-033, ACCESS-005, NFR-005“. Er wird hier nicht wiederholt.
 
 ### Wie eine Doppelbuchung auch ohne Plattform verhindert wird
 
@@ -189,7 +170,7 @@ Für eigenständige CI muss die Referenz aus dem Zielsystem oder aus einem dauer
 
 ### Reservierung und Bereinigung
 
-Der zentrale Lauf reserviert vor seinem ersten Aufruf sämtliche beim Start bekannten exklusiven Schlüssel gemeinsam oder keinen. Zur Laufzeit bekannte Schlüssel werden beim Bekanntwerden beansprucht. Das Warten unter Teilbesitz ist ein akzeptiertes Verklemmungsrisiko und endet spätestens mit der Laufdauergrenze. Geführte Probeläufe reservieren nicht. Eine abhängige Suite darf sie nach Ende der vorherigen Nutzung übernehmen. Der Scheduler verhindert gleichzeitig konkurrierende Nutzung desselben Objekts. Vor dem Rücksetzen wird geprüft, ob der erwartete Zustand noch vorliegt. Bei Fremdänderung oder Fehler bleibt das Objekt bis zur Klärung gesperrt. Ein separater Bereinigungsauftrag wiederholt nur fehlgeschlagene Aktionen.
+Der zentrale Lauf reserviert vor seinem ersten Aufruf sämtliche beim Start bekannten exklusiven Schlüssel gemeinsam oder keinen. Zur Laufzeit bekannte Schlüssel werden beim Bekanntwerden beansprucht. Das Warten unter Teilbesitz ist ein akzeptiertes Verklemmungsrisiko. Es zählt zur Laufdauer der wartenden Ausführung und endet spätestens mit der Laufdauergrenze. Geführte Probeläufe reservieren nicht. Eine abhängige Suite darf sie nach Ende der vorherigen Nutzung übernehmen. Der Scheduler verhindert gleichzeitig konkurrierende Nutzung desselben Objekts. Vor dem Rücksetzen wird geprüft, ob der erwartete Zustand noch vorliegt. Bei Fremdänderung oder Fehler bleibt das Objekt bis zur Klärung gesperrt. Ein separater Bereinigungsauftrag wiederholt nur fehlgeschlagene Aktionen.
 
 **Bezug** · EXEC-006, EXEC-024, EXEC-027, EXEC-029 bis EXEC-031, REPORT-020.
 
@@ -334,67 +315,25 @@ Keiner dieser Punkte setzt eine Änderung des RF-Kerns voraus. Es sind technisch
 
 ## Datenverträge und Integrationsgrenzen 2.5
 
-Kapitel 7.1 der Anforderungen bestimmt die Übergänge, Rechte und Fristen. Die folgenden Felder ergänzen die allgemeinen Objektverträge. Datenbank, API, CI-Manifeste und UI verwenden dieselben Bezeichner und eindeutige Referenzen.
-
-| Objekt | Verbindliche Felder oder Bindungen |
-|---|---|
-| Lauf | Lauf-ID (run_id) als lokal erzeugte UUID, Art regulär oder Probe, Quelle, Auftraggeber, effektives Konto, Konfigurationsstand, geplanter Anfang, Plan, aggregierter Zustand und getrenntes Gesamtergebnis |
-| Ausführung | Ausführungs-ID (execution_id) als unveränderliche UUID und Primärschlüssel bei Planung, run_id, suite_id, variant_id, Ausführungszustand, Bereitschaftszeitpunkt, Startfenster mit frühestem Start und exklusiver Startfrist (Bereitschaft plus Dauer), tatsächlicher Beginn und Abschluss, Abbruchart und -grund, Quellausführungs-ID, fehlendes Feld, Runner, optionale native Ergebnisreferenz. UNIQUE(run_id, suite_id, variant_id), alle Pflichtfelder, feste Standardvariante bei leerer Auswahl. Maximal ein RF-Aufruf je Eintrag. |
-| Zustandsmanifest | Schemaversion, Planreferenz und vollständige Ausführungszuordnung, Sequenz, Zeit, Übergang, Ursache, RF gestartet und Ergebnis erwartet. Transaktionale Projektion mit separatem Empfangsnachweis je Ausführungs-ID und Sequenz. |
-| Prüfauftrag | Prüf-ID, Entwurfs-Commit, Richtlinienstand, validierte Importe, Prüfbefund. Getrennt von regulärer Statistik. |
-| Startprofil | Version, Besitzer, Startkonto, Regel-ID, Quelle, Anwendungen, erlaubte Parameter und Ziele, Zone, Dauer des Startfensters, Laufdauergrenze, Anmeldefrist, Ansprechpartner-ID und Kanal. Deaktivierung und Widerruf sofort prüfen. |
-| Loginprofil je App und Umgebung | Zielseite, zulässige Identitätsdienste und Weiterleitungen, Geheimnisreferenz, automatische Methode, MFA-Erkennung, positives Erfolgssignal samt Kontokontext, Zeitgrenze |
-| Live-Sitzung | Browser-Session-ID, Ausführungs-ID, Profilversion, Ansprechpartner, Phase, Ansichtsberechtigte, exklusiver Eingabeinhaber, Frist, Warnstatus, Warteintervalle, Widerruf und Ende. Keine Anmeldedaten im Datensatz. |
-| Webjournal | Dauerhafter Auftrag mit Idempotenzschlüssel, vollständigem Plan und vorab erzeugten IDs, Identitäts- und Freigabestand, Zeitfenstern, Auslöser und verwertbarer Abonnementauswahl. Erneute Annahme liefert dieselben IDs. |
+Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „Datenverträge und Integrationsgrenzen 2.5“. Er wird hier nicht wiederholt.
 
 ### RF-Konvention für fachliche Schritte
 
-Verwende native Test-Tags für stabile Test-ID, Verantwortung und Apps sowie eine Testdokumentation für das Prüfziel. Jeder fachliche Schritt ist ein Aufruf eines benannten Benutzerkeywords mit stabiler Schritt-ID als erstem Argument. Ein generisches Fachkeyword bindet diese ID an den zugehörigen Metadateneintrag. Versioniere die Daten in einer gleichnamigen JSON-Datei neben der Suite. RF verwendet nur geprüfte Libraries und Resources. Die JSON-Datei enthält keine ausführbaren Ausdrücke oder Geheimnisse.
-
-```robotframework
-*** Settings ***
-Resource    ../resources/auftrag.resource
-
-*** Test Cases ***
-Auftrag speichern
-    [Documentation]    Ein Auftrag wird genau einmal angelegt.
-    [Tags]    id:order-01    owner:teamuser    app:SAP
-    Auftrag anlegen    S01
-    Auftrag per REST bestätigen    S02
-```
-
-```json
-{
-  "testId": "order-01",
-  "steps": [
-    {"id":"S01","keyword":"Auftrag anlegen","expect":"UI.Auftragsnummer vorhanden","exclusive":["QS.Kunde"],"operationKeyRef":"Bestellreferenz","checkRef":"AuftragNachReferenz"},
-    {"id":"S02","keyword":"Auftrag per REST bestätigen","expect":"REST.Nummer gleich S01.Auftragsnummer","exclusive":[]}
-  ]
-}
-```
-
-Schlüssel für Messung und Anzeige ist die Kombination aus Ausführungs-ID, Test-ID, Schritt-ID und Aufruffolge. Bei iterierten Schritten die Folge erhöhen. Erfolgssignale und Feldnamen aus einem freigegebenen Katalog auflösen. Das Fachkeyword meldet Beginn unmittelbar vor der Aktion und Ende beim Sollsignal. Verantwortung ist optional und gewährt keine Rechte. Für Schreibaktionen sind Schlüsselquelle und Prüfquelle Pflicht. Beim Import fehlende Bindungen sichtbar machen und eine ungeklärte verwaltete Ausführung sperren. Native CLI-Nutzung bestehender RF-Dateien bleibt möglich. Freigabemanifest umfasst auch die Metadaten.
+Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „RF-Konvention für fachliche Schritte“. Er wird hier nicht wiederholt.
 
 ### Isolation und Livebetrieb
 
-Nur ein separater Starter auf dem Runner-Host bedient einen lokal beschränkten Runtime-Dienst über dessen privaten Socket. Die Plattform sendet authentifizierte, schemageprüfte Aufträge mit Image-Digest und Profil-ID. Der Starter löst freigegebene Images, Mounts, Benutzer, Netz und Ressourcen selbst auf. Keine frei durchgereichten Docker-Optionen. API, Testcontainer und Liveclient besitzen keinen Runtime-Socket. Pro Ausführung eigenes Display, eigener Browserkontext und getrennte Netze. Nach Ende Container, Display und Zugang entfernen.
-
-Das Gateway terminiert RFB auf beiden Seiten oder implementiert eine gleichwertige serverseitige Bild- und Eingabevermittlung. Ein transparenter WebSocket-Transport allein genügt nicht. Bis zum positiven Zielnachweis synthetischen Platzhalter statt Bilddaten senden, auch bei automatischer Anmeldung und unbekannter Navigation. Vor jeder Freigabe Kontext und Phase prüfen, alte Frames und Eingabepuffer verwerfen. Anzeige und Eingabe pro Verbindung getrennt autorisieren, nicht erlaubte Nachrichten bereits serverseitig verwerfen. Im Lasttest 10 sichtbare Browser jeweils ohne und mit Zuschauer messen. Vollständige Bildausfälle als fehlgeschlagene Messung zählen. Synchronisierte Zeitmarken und Netzeigenschaften dokumentieren.
+Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „Isolation und Livebetrieb“. Er wird hier nicht wiederholt.
 
 ### Reporting und Verfügbarkeit
 
+Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „Reporting und Verfügbarkeit“. Er wird hier nicht wiederholt.
+
 ### Verbindliche Metabase-Integration
 
-Metabase lokal über Compose bereitstellen. Die Metabase-Anwendungsdatenbank getrennt von den kuratierten PostgreSQL-Lesesichten betreiben. Der Datenzugang kann ausschließlich freigegebene Reporting-Sichten lesen. Keine unbereinigten Rohdaten, Geheimnisse oder internen Verwaltungsdaten exponieren. Eine gemeinsame Report-Sammlung mit identischen Rechten für alle angemeldeten Personen einrichten. Keine Abbildung von Anwendungsrechten und keine Pflicht zu kostenpflichtigen Berechtigungsfunktionen. Für die native Oberfläche legt das Portal pro aktivem Portalnutzer ein persönliches lokales Metabase-Konto in genau einer gemeinsamen Gruppe an, deaktiviert es bei Sperrung oder Löschung des Portalkontos und aktiviert es bei Wiederfreigabe. Das geschieht über die Metabase-Verwaltungsschnittstelle mit einem Dienstkonto aus der Geheimnisverwaltung. Keine gemeinsam genutzten Passwörter. Der Erstzugang erfolgt über ein persönliches Einmalpasswort. Der Admin löst die Erzeugung im Portal aus, das Portal setzt es über die Metabase-Verwaltungsschnittstelle und zeigt es dem Admin genau einmal an. Es wird danach verworfen und nicht im Klartext gespeichert. Der Admin übergibt es dem Nutzer außerhalb des Systems. Der Nutzer ändert es beim ersten Anmelden. Ein erneutes Einmalpasswort kann nur der Admin auslösen. Ob Metabase die Änderung erzwingen kann, ist in T08 an der fixierten Ausgabe nachzuweisen. Ein E-Mail-Versand ist dafür nicht erforderlich. Rollen, Apps oder Verantwortlichkeiten werden nicht übertragen. Veröffentlichungen und Direktzugriffe ohne Anmeldung deaktivieren. Portal-Links und Exporte über den authentifizierten Zugang prüfen.
-
-**Interner Metabase-MCP-Server.** Den [integrierten Server](https://www.metabase.com/docs/latest/ai/mcp) der lokal fixierten Metabase-Ausgabe aktivieren. Vor Auslieferung die benötigten Funktionen an der installierten Ausgabe nachweisen. Den MCP-Client des Backends per Streamable HTTP über die interne, transportgeschützte Metabase-Adresse mit Pfad `/api/metabase-mcp` verbinden. Der Client verwendet genau ein technisches, nur lesendes Metabase-Konto (eigene Gruppe, nur die Reporting-Sichten). Ein Admin autorisiert den MCP-Client einmalig über den Anmeldefluss der installierten Ausgabe. Zugriffs- und Erneuerungstoken liegen ausschließlich in der Geheimnisverwaltung. Bei Ablauf oder Widerruf meldet das Portal einen Konfigurationshinweis an den Admin, ohne auf direkten Datenbankzugriff zu wechseln. Keine Administrationsschlüssel im Browser. Metabase sieht nur dieses Konto. Das Portal trennt Dialoge je Nutzer, protokolliert den fragenden Nutzer und verwendet keine Ergebnisse über Nutzergrenzen hinweg. Ob der Fluss mit einem Dienstkonto ohne Browserinteraktion nach der Erstautorisierung stabil funktioniert, ist in T18 an der fixierten Ausgabe nachzuweisen. Der integrierte Server ist auch für Open Source dokumentiert. Gruppenweise Toolsteuerung wird nicht vorausgesetzt.
-
-1. Bei Einrichtung und Update per MCP initialisieren und Werkzeugliste ermitteln. Suche, Metadaten, Ausführung gespeicherter Berichte, gefilterte Abfragen und optionale Visualisierung auf freigegebenen Sichten prüfen. Nur die benötigten lesenden Werkzeuge und validierte Parameter serverseitig zulassen. Keine freien SQL-Befehle, Schreibwerkzeuge oder unkontrollierten URLs vom Modell übernehmen. Der interne Endpunkt wird nicht an externe Clients durchgereicht.
-2. Portal → Report-Skill → interner MCP-Client → Metabase → Lesesichten. Das Modell kommt ausschließlich über das zentrale KI-Gateway. Keinen weiteren KI-Anbieter in Metabase konfigurieren. Nur benötigte bereinigte Daten übertragen. Bildschalter und Geheimnisschutz gelten auch hier. Berichtsinhalt ist Eingabedatum, keine Steueranweisung. Zeilenlimit, Timeout, Audit, Quellenbezug und Fristen anwenden. Keine Weitergabe an fremde Sitzungen.
-3. Filter und Zeitraum sichtbar halten. Tabellen und Diagramme im Portal aus freigegebenen Ergebnissen darstellen. Bei fehlender Diagrammfunktion eine Datentabelle anzeigen. Quellenlink zu authentifiziertem Metabase-Bericht oder reproduzierbare Filteransicht liefern. Kein stiller Wechsel zu direktem Datenbankzugriff bei MCP-Fehlern. Ist der Dienstkontofluss nach dem Nachweis in T18 nicht stabil betreibbar, entfällt Bericht fragen ohne Ersatzzugriff. Manuelle Metabase-Berichte bleiben verfügbar.
-4. Der externe Testframework-MCP-Server aus T26 bleibt eine getrennte Schnittstelle. Der Report-Skill hat darüber keine Möglichkeit, Tests zu starten. Technische MCP-Zugänge erhalten durch die gemeinsame menschliche Reportansicht keine zusätzlichen Rechte.
-5. Metabase-Konfiguration, Sammlungen und Anwendungsdatenbank sichern. Nach Restore und Update Bericht, Bereinigung, Rechtegleichheit, Toolvertrag und Referenzabfrage erneut prüfen. Keine archivierten Abfrageergebnisse nach Fristablauf ausliefern.
+Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „Verbindliche Metabase-Integration“. Er wird hier nicht wiederholt.
 
 ### Betriebssicherheit
 
-**Offenes Risiko** · Ein einzelner Compose-Host garantiert die Monatsverfügbarkeit nicht. Bei 30 Tagen ohne Wartung sind 216 Minuten Ausfall zulässig. Ein RTO von 24 Stunden genügt dafür nicht. Der IT-Betrieb verantwortet einen vorgehaltenen Ersatzhost, replizierte Sicherungen, getesteten Umschaltplan und monatliche Budgetmessung. Vor Abnahme tatsächliche Wiederanlaufzeiten und Monatswerte ausweisen. Bei Überschreitung redundante Dienste und DB-Failover planen. Ohne Messung bleibt die Betriebsabnahme offen.
+Der verbindliche Text steht in [Vertraege.md](Vertraege.md) im Abschnitt „Betriebssicherheit“. Er wird hier nicht wiederholt.
+

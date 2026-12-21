@@ -32,6 +32,7 @@ Für das fachliche Verhalten gelten die Anforderungen. Für technische Entscheid
 ## Orientierung
 
 - [Technische Architektur](.AGENTS/02-architektur/Technische_Architektur.md)
+- [Planrevision 2.8](.AGENTS/05-nachweise/Stand_2.8.md)
 - [Planrevision 2.7](.AGENTS/05-nachweise/Stand_2.7.md)
 - [Wiederholungsregister](.AGENTS/05-nachweise/Wiederholungen.csv)
 - [Alle 32 Teilziele und acht Vorführungen](.AGENTS/Plan.md)

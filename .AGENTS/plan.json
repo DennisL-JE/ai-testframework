@@ -265,7 +265,8 @@
       "REPORT-011-A02",
       "ACCESS-005-A04",
       "EXEC-016-A04",
-      "EXEC-032-A11"
+      "EXEC-032-A11",
+      "EXEC-025-A02"
     ],
     "repeat": [
       "EXEC-032-A01",
@@ -1051,7 +1052,8 @@
       "NFR-012-A03",
       "EXEC-016-A04",
       "EXEC-032-A11",
-      "REPORT-004-A03"
+      "REPORT-004-A03",
+      "EXEC-025-A02"
     ]
   }
 }
