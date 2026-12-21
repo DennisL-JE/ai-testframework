@@ -3,6 +3,7 @@ import re
 """Ein serieller Dispatcher. Die private Standardausgabe gehört dem Starter."""
 
 import json
+import shutil
 import sys
 import time
 from datetime import UTC, datetime
@@ -12,7 +13,9 @@ from leitstand_rf.state import State
 from psycopg.types.json import Jsonb
 from robot.api import ExecutionResult
 
+from apps.api.catalog import checkout
 from apps.api.executions import ROOT, event, move, release
+from apps.api.releases import DEMO
 from apps.api.storage import connect
 
 
@@ -27,8 +30,8 @@ def claim(db):
         move(db, key, State.MISSED, "Startfenster abgelaufen")
         return None
     if not db.execute(
-        "select 1 from account where active and role='Admin' and name=%s",
-        (row["actor"],),
+        "select 1 from account where active and (role='Admin' or apps @> %s) and name=%s",
+        (row["apps"], row["actor"]),
     ).fetchone():
         move(db, key, State.ABORTED, "Rechte entzogen")
         return None
@@ -36,6 +39,25 @@ def claim(db):
     if plan.entries[0].execution_id != key or row["run_id"] != plan.run_id:
         raise ValueError("Planbezug")
     (ROOT / str(key)).mkdir(mode=0o700, exist_ok=True)
+    if row["suite_id"] != DEMO:
+        try:
+            decision = db.execute(
+                "select manifest,revision,suite from decision where seq=%s",
+                (row["decision_id"],),
+            ).fetchone()
+            if (
+                decision["revision"] != plan.commit
+                or decision["suite"] != row["suite_id"]
+            ):
+                raise ValueError("Falscher Stand")
+            with checkout(plan.commit) as tree:
+                target = ROOT / str(key) / "source"
+                for name in ("catalog", "resources", "suites"):
+                    shutil.copytree(tree / name, target / name)
+                (target / "suite").write_text(decision["manifest"]["path"])
+        except Exception:  # noqa: BLE001
+            move(db, key, State.ABORTED, "Git-Stand nicht verfügbar")
+            return None
     move(db, key, State.RUNNING)
     return row
 
@@ -49,8 +71,8 @@ def monitor(db, key, folder):
         (folder / "cancel").touch()
     if row["controller"]:
         valid = db.execute(
-            "select 1 from account join portal_session using(name) where account.name=%s and active and expires>now() and digest=%s and (role='Admin' or ('SAP'=any(apps) and name=%s))",
-            (row["controller"], row["control_session"], row["actor"]),
+            "select 1 from account join portal_session using(name) where account.name=%s and active and expires>now() and digest=%s and (role='Admin' or (apps @> %s and name=%s))",
+            (row["controller"], row["control_session"], row["apps"], row["actor"]),
         ).fetchone()
         if not valid or row["expired"]:
             release(db, key)
@@ -61,8 +83,8 @@ def monitor(db, key, folder):
         if (
             phase == "login"
             and not db.execute(
-                "select 1 from account where active and name=%s and role='Admin'",
-                (row["actor"],),
+                "select 1 from account where active and (role='Admin' or apps @> %s) and name=%s",
+                (row["apps"], row["actor"]),
             ).fetchone()
         ):
             (folder / "cancel").touch()
@@ -191,7 +213,7 @@ def main():
                     {
                         "execution": str(key),
                         "scenario": row["scenario"],
-                        "profile": "demo",
+                        "profile": "demo" if row["suite_id"] == DEMO else "catalog",
                         "image": sys.argv[1],
                     }
                 ),

@@ -21,6 +21,7 @@ services:
     <<: *pg
     environment: {POSTGRES_USER: portal, POSTGRES_PASSWORD_FILE: /run/secrets/db}
     volumes: [data:/var/lib/postgresql]
+    networks: [default, reports]
     secrets: [db]
   mbdb:
     <<: *pg
@@ -45,12 +46,34 @@ services:
     secrets: [mb, encryption, session]
     entrypoint: ["/bin/sh","/start.sh"]
     volumes: ["./mb.sh:/start.sh:ro"]
-    networks: [reports]
+    networks: [reports, administration]
     healthcheck:
       test: ["CMD-SHELL","curl -fsS http://localhost:3000/api/health"]
       interval: 5s
       timeout: 5s
       retries: 35
+  accounts:
+    image: ${COMPOSE_PROJECT_NAME}:runner
+    command: uvicorn apps.accounts:app --host 0.0.0.0 --no-access-log
+    restart: unless-stopped
+    secrets: [mb_admin, mb_reader, reporting]
+    networks: [administration, provisioning]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+    depends_on:
+      metabase: {condition: service_healthy}
+  reportproxy:
+    profiles: [browser]
+    image: caddy@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    command: caddy reverse-proxy --from :3000 --to metabase:3000
+    ports: ["127.0.0.1:${MB_PORT:-3000}:3000"]
+    networks: [reports, ingress]
+    restart: unless-stopped
+    depends_on:
+      metabase: {condition: service_healthy}
   seed:
     image: ${COMPOSE_PROJECT_NAME}:runner
     user: "0"
@@ -87,7 +110,9 @@ services:
       db: {condition: service_healthy}
       seed: {condition: service_completed_successfully}
     volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote","jobs:/jobs:ro"]
-    secrets: [db, admin, sap, team]
+    secrets: [db, admin, sap, team, reporting]
+    networks: [default, provisioning]
+    environment: {MB_PORT: "${MB_PORT:-3000}"}
     healthcheck:
       test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/api/v1/health')"]
       interval: 3s
@@ -103,7 +128,7 @@ services:
     profiles: [check]
     image: ${COMPOSE_PROJECT_NAME}:runner
     networks: [default, simulation, reports]
-    secrets: [db, admin, sap, team]
+    secrets: [db, admin, sap, team, mb_reader]
     volumes: ["git:/remote:ro","jobs:/jobs:ro"]
     shm_size: 1gb
 secrets:
@@ -113,6 +138,9 @@ secrets:
   db: {file: "${VAULT}/db"}
   encryption: {file: "${VAULT}/encryption"}
   session: {file: "${VAULT}/session"}
+  mb_admin: {file: "${VAULT}/mb_admin"}
+  mb_reader: {file: "${VAULT}/mb_reader"}
+  reporting: {file: "${VAULT}/reporting"}
   mb: {file: "${VAULT}/mb"}
 volumes:
   data:
@@ -123,4 +151,6 @@ networks:
   default: {internal: true}
   simulation: {internal: true}
   reports: {internal: true}
+  provisioning: {internal: true}
+  administration: {internal: true}
   ingress: {}

@@ -43,3 +43,8 @@ def detail():
         + field
         + '</p><label>Notiz <input autocomplete="off"></label>'
     )
+
+
+@app.get("/salesforce/customers/K-4711")
+def customer():
+    return {"id": "K-4711"}

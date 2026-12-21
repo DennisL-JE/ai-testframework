@@ -10,3 +10,8 @@ Stand 21.12.2026. Die lokale Demo arbeitet ausschließlich mit synthetischen Dat
 | T21 bis T28 | Welche freigegebenen Vertragsstände, Lesekonten und Zugangswege gibt es für SAP-Protokolle, CPI, Salesforce-Metadaten, Confluence, Jira und OpenAI oder Amber Search? | Echte Integrationsnachweise bleiben offen. Keine kostenpflichtigen Anfragen. |
 
 Schreibende QS- und Jira-Aktionen bedürfen jeweils einer gesonderten Freigabe. Diese Liste fordert keine pauschale Autorisierung an.
+
+## Metabase-Befunde aus T08
+
+- Die fixierte Ausgabe bestätigte die Änderung der Rechte für die eingebaute Administratorgruppe per HTTP 200, lieferte beim erneuten Lesen aber weiter query-builder-and-native. Alle persönlichen Nutzer einschließlich Portaladmins sowie der Berichtsdienst sind gewöhnliche Metabase-Nutzer mit Query Builder und ohne natives SQL. Der einzige Metabase-Administrator im lokalen Aufbau ist der Kontodienst. Wie soll die unveränderliche Systemgruppe für den Zielbetrieb bewertet werden? Eine Ausnahme darf nur für das isolierte Verwaltungskonto gelten. Das Datenbankkonto kann ausschließlich die freigegebene Sicht lesen.
+- Nach dem Setzen des persönlichen Passworts war der Bericht ohne Passwortwechsel abrufbar. Einmalige Anzeige im Portal ist umsetzbar, erzwungener Wechsel vor der ersten Nutzung über die getestete Metabase-Schnittstelle nicht belegt. Bis zur Klärung ist das Ändern bei erster Anmeldung eine organisatorische Vorgabe. Keine Freigabe für den Produktivbetrieb.

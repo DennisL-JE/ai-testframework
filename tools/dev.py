@@ -14,8 +14,8 @@ from urllib.request import urlopen
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = Path.home() / ".aitf"
 IMAGES = {"tools": "Dockerfile", "web": "Webfile", "app": "Appfile"}
-TASKS = ["T01", "T02", "T03", "T04", "T05", "T06", "T07"]
-DEMOS: list[str] = ["M01"]
+TASKS = ["T01", "T02", "T03", "T04", "T05", "T06", "T07", "T08"]
+DEMOS: list[str] = ["M01", "M02"]
 
 
 def run(*args, capture=False, **kwargs):
@@ -89,6 +89,7 @@ class Project:
         self.vault = VAULT / self.name
         self.vault.mkdir(mode=0o700, parents=True, exist_ok=True)
         self.port = 8080
+        self.mb_port = 3000
         self.pinned = False
 
     def compose(self, *args, **kwargs):
@@ -102,18 +103,37 @@ class Project:
             "-p",
             self.name,
             *args,
-            env=dict(os.environ, PORT=str(self.port), VAULT=str(self.vault)),
+            env=dict(
+                os.environ,
+                PORT=str(self.port),
+                MB_PORT=str(self.mb_port),
+                VAULT=str(self.vault),
+            ),
             **kwargs,
         )
 
     def start(self):
-        for key in ["db", "mb", "encryption", "session", "admin", "sap", "team"]:
+        for key in [
+            "db",
+            "mb",
+            "mb_admin",
+            "mb_reader",
+            "reporting",
+            "encryption",
+            "session",
+            "admin",
+            "sap",
+            "team",
+        ]:
             path = self.vault / key
             if not path.exists():
                 with os.fdopen(
                     os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w"
                 ) as f:
-                    f.write(secrets.token_urlsafe(32))
+                    f.write(
+                        ("Aa2!" if key.startswith("mb_") else "")
+                        + secrets.token_urlsafe(32)
+                    )
         current = self.compose("ps", "-q", "proxy", capture=True)
         if current:
             self.port = int(
@@ -121,10 +141,18 @@ class Project:
             )
         else:
             self.port = free_port()
+        if self.compose("ps", "-q", "reportproxy", capture=True):
+            self.mb_port = int(
+                self.compose("port", "reportproxy", "3000", capture=True).split(":")[-1]
+            )
+        else:
+            self.mb_port = free_port(3000)
         if not self.pinned:
             run("docker", "tag", "aitf-app:1", self.name + ":runner")
             self.pinned = True
         self.compose("up", "-d", "--wait", "--wait-timeout", "240")
+        self.compose("exec", "-T", "api", "python", "-m", "apps.api.reporting")
+        self.compose("up", "-d", "--no-deps", "reportproxy")
         worker = self.compose("ps", "-q", "worker", capture=True)
         image = run("docker", "inspect", worker, "--format", "{{.Image}}", capture=True)
         with (self.vault / "starter.log").open("a") as log:

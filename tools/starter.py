@@ -60,6 +60,24 @@ def validation_command(project, image, job):
 
 def command(project, image, job):
     key = str(UUID(job["execution"]))
+    if job == {
+        "execution": key,
+        "profile": "catalog",
+        "scenario": "normal",
+        "image": image,
+    }:
+        args = sandbox(project, image, key)
+        args[args.index("none")] = project + "_simulation"
+        return args + [
+            "--mount",
+            f"type=volume,src={project}_jobs,dst=/work,volume-subpath={key}",
+            "--mount",
+            f"type=volume,src={project}_jobs,dst=/input,volume-subpath={key}/source,readonly",
+            image,
+            "python",
+            "-m",
+            "apps.runner.catalog",
+        ]
     if job != {
         "execution": key,
         "profile": "demo",

@@ -28,6 +28,15 @@ if ! git --git-dir=/remote/orders.git cat-file -e HEAD:managed 2>/dev/null; then
   git -C /tmp/managed push -q origin main
 fi
 
+if [ "$(git --git-dir=/remote/orders.git show main:managed/demo.robot | sha256sum | cut -d' ' -f1)" = "622a078ee71a720450a52cc02a5b18c0919d7c1e702d891fb97f73d144db7a2e" ]; then
+  update=$(mktemp -d)
+  git clone -q --branch main /remote/orders.git "$update"
+  cp /src/examples/managed/demo.robot "$update/managed/demo.robot"
+  git -C "$update" add managed/demo.robot
+  git -C "$update" -c user.name=Demo -c user.email=demo@localhost commit -qm Kundenreferenz
+  git -C "$update" push -q origin main
+  rm -rf "$update"
+fi
 # Eigener Entwurfszweig, keine Aktivierung durch den Git-Import.
 if ! git --git-dir=/remote/orders.git show-ref --verify --quiet refs/heads/catalog; then
   git clone -q /remote/orders.git /tmp/catalog

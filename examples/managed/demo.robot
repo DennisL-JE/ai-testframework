@@ -8,7 +8,7 @@ Test Timeout    12 seconds
 *** Test Cases ***
 Auftrag prüfen
     [Documentation]    Nummer im Browser und in der Auftragsauskunft vergleichen.
-    [Tags]    id:order-web    app:SAP    owner:team
+    [Tags]    id:order-web    app:SAP    app:Salesforce    owner:team
     Nummer prüfen    S01
     Auskunft prüfen    S02
 
@@ -31,3 +31,5 @@ Auskunft prüfen
     [Arguments]    ${step}
     ${response}=    GET    http://127.0.0.1:8090/orders/${ACTUAL}    expected_status=200
     Should Be Equal    ${response.json()}[number]    ${ACTUAL}
+    ${customer}=    GET    http://127.0.0.1:8090/salesforce/customers/K-4711    expected_status=200
+    Should Be Equal    ${customer.json()}[id]    ${response.json()}[customer]

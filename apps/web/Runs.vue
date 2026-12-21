@@ -4,7 +4,7 @@ import {request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
 type Test={status:string,name:string,tags:string[],steps:{name:string,status:string}[]}
 type Run={
- execution_id:string,run_id:string,session_id:string,scenario:string,actor:string,state:string,
+ suite_id:string,apps:string[],revision:string,execution_id:string,run_id:string,session_id:string,scenario:string,actor:string,state:string,
  ready:string,phase:string,reason:string,controller:string,login_deadline:string,manual:boolean,
  events:{sequence:number,detail:string,kind:string}[],result?:{tests:Test[]},
  influence:{actor:string,started:string,ended:string}[]
@@ -27,7 +27,18 @@ function uuid(){
 }
 const connection=uuid()
 const isAdmin=props.user.role==='Admin'
-const permitted=isAdmin||props.user.apps.includes('SAP')
+const permitted=computed(()=>isAdmin||selected.value?.apps.every(a=>props.user.apps.some(app=>a===app)))
+const own=computed(()=>selected.value?.actor===props.user.name&&permitted.value)
+const versions=ref<{suite:string,revision:string,enabled:boolean,permitted:boolean,seq:number}[]>([])
+const suite=ref('order-demo')
+const allowed=computed(()=>versions.value.filter(v=>v.permitted&&v.enabled))
+const report=ref<{url:string,email:string}>()
+async function load(){
+  const data=await request<{versions:typeof versions.value}>('releases')
+  versions.value=data.versions
+  if(!allowed.value.some(v=>v.suite===suite.value))suite.value=allowed.value[0]?.suite||''
+  report.value=await request('reports')
+}
 const remaining=computed(()=>Math.max(0,Math.ceil((Date.parse(selected.value?.login_deadline||'')-timer.value)/1000)))
 const format=(value:string)=>new Intl.DateTimeFormat('de-DE',{timeZone:props.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'shortOffset'}).format(new Date(value))
 function clearFrame(){
@@ -90,13 +101,13 @@ function disconnect(){
   const run=selected.value
   fetch('/api/v1/runs/'+run.execution_id+'/live/'+run.session_id,{method:'POST',keepalive:true,headers:{'X-Portal':'1','Content-Type':'application/json'},body:JSON.stringify({action:'release',connection})})
 }
-onMounted(()=>{window.addEventListener('pagehide',disconnect);poll();stream()})
+onMounted(()=>{load().catch(e=>message.value=e.message);window.addEventListener('pagehide',disconnect);poll();stream()})
 onUnmounted(()=>{window.removeEventListener('pagehide',disconnect);disposed=true;clearTimeout(refreshTimer);clearTimeout(frameTimer);close()})
 async function start(){
   busy.value=true
   message.value=''
   try{
-    const response=await request<Run>('runs','POST',{request_id:uuid(),scenario:scenario.value})
+    const response=await request<Run>('runs','POST',{request_id:uuid(),scenario:suite.value==='order-demo'?scenario.value:'normal',suite_id:suite.value})
     await show(response.execution_id)
     await refresh()
   }catch(e){message.value=(e as Error).message}
@@ -116,17 +127,20 @@ function type(e:KeyboardEvent){
 <template>
 <section>
   <div class="row"><h1>Auftrag prüfen</h1>
-    <div v-if="isAdmin" class="row">
-      <select v-model="scenario" aria-label="Szenario"><option v-for="(label,value) in options" :key="value" :value="value">{{label}}</option></select>
+    <div v-if="allowed.length" class="row">
+      <label>Aktive Suite<select v-model="suite" aria-label="Aktive Suite"><option v-for="v in allowed" :key="v.suite" :value="v.suite">{{v.suite}} · {{v.revision.slice(0,10)}}</option></select></label>
+      <select v-if="suite==='order-demo'" v-model="scenario" aria-label="Szenario"><option v-for="(label,value) in options" :key="value" :value="value">{{label}}</option></select>
       <button :disabled="busy" @click="start">{{busy?'Startet …':'Test starten'}}</button>
     </div>
-    <span v-else>Der Demo-Start erfordert Admin-Rechte.</span>
+    <span v-else>Keine aktive Suite mit passender Zuordnung.</span>
   </div>
+  <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
   <p v-if="message" role="alert">{{message}}</p>
   <p v-if="!runs.length">Es liegen noch keine Testläufe vor.</p>
   <template v-if="selected">
     <div class="summary">
       <div class="row"><b>{{options[selected.scenario]}} · {{selected.state}}</b><span>{{format(selected.ready)}}</span></div>
+      <p>{{selected.suite_id}} · Git {{selected.revision}}</p>
       <p>Ausführung {{selected.execution_id}}</p>
       <p v-if="selected.session_id">Browsersitzung {{selected.session_id}}</p>
       <p v-if="selected.manual"><b>Manuell beeinflusst</b></p>
@@ -137,11 +151,12 @@ function type(e:KeyboardEvent){
       <div v-if="selected.state==='Laufend'" class="row">
         <button v-if="permitted&&!live&&['view','login'].includes(selected.phase)" @click="live=true">Browser live öffnen</button>
         <button v-if="selected.phase==='login'&&selected.actor===user.name&&!control" @click="command('login')">Jetzt anmelden</button>
-        <button v-if="selected.phase==='view'&&isAdmin&&!control" @click="command('take')">Steuerung übernehmen</button>
+        <button v-if="selected.phase==='view'&&(isAdmin||own)&&!control" @click="command('take')">Steuerung übernehmen</button>
         <button v-if="control" @click="command('release')">Zurückgeben</button>
         <button v-if="live" class="secondary" @click="close">Ansicht schließen</button>
-        <button v-if="isAdmin" class="secondary" @click="request('runs/'+selected.execution_id+'/stop','POST')">Abbrechen</button>
+        <button v-if="isAdmin||own" class="secondary" @click="request('runs/'+selected.execution_id+'/stop','POST')">Abbrechen</button>
       </div>
+      <button v-if="selected.state==='Wartend'&&(isAdmin||own)" @click="request('runs/'+selected.execution_id+'/stop','POST')">Abbrechen</button>
       <div v-if="live">
         <p>{{control?'Steuerung aktiv · Der Test läuft weiter':'Schreibgeschützte Ansicht'}}</p>
         <img v-if="frame" :src="frame" alt="Live-Browser" tabindex="0" draggable="false" @click="click" @keydown="type" @wheel.prevent="send('scroll',{delta:Math.sign($event.deltaY)*180})">

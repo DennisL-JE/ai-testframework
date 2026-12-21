@@ -13,6 +13,9 @@ from .catalog import router as catalog_router
 from .drafts import router as drafts_router
 from .executions import router as run_router
 from .identity import router, seed
+from .releases import router as releases_router
+from .releases import seed_release
+from .reporting import router as reporting_router
 from .security import SafeLog
 from .storage import connect, migrate, settings
 from .validation import router as validation_router
@@ -24,6 +27,7 @@ async def lifespan(app: FastAPI):
     with connect() as db:
         migrate(db)
         seed(db)
+        seed_release(db)
     for logger in (logging.getLogger(), logging.getLogger("uvicorn")):
         for handler in logger.handlers:
             handler.addFilter(SafeLog())
@@ -70,6 +74,8 @@ def health() -> Health:
 
 app.include_router(router)
 app.include_router(drafts_router)
+app.include_router(reporting_router)
+app.include_router(releases_router)
 app.include_router(run_router)
 app.include_router(catalog_router)
 app.include_router(validation_router)

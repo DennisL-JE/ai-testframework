@@ -1,4 +1,3 @@
-import subprocess
 import time
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -17,18 +16,20 @@ from pydantic import BaseModel, ConfigDict
 from apps.runner.gateway import Input
 
 from .identity import User, admin, audit, current, digest
+from .releases import DEMO, active
 from .storage import connect
 
 router = APIRouter(prefix="/api/v1/runs")
 Viewer = Annotated[User, Depends(current)]
 Operator = Annotated[User, Depends(admin)]
 ROOT = Path("/jobs")
-PUBLIC = """execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested"""
+PUBLIC = """execution_id,run_id,suite_id,variant_id,actor,scenario,state,ready,started,ended,reason,phase,session_id,login_deadline,manual,controller,rf_calls,stop_requested,apps,decision_id,plan->>'commit' as revision"""
 
 
 class Order(BaseModel):
     model_config = ConfigDict(extra="forbid")
     request_id: UUID
+    suite_id: str = DEMO
     scenario: Literal["normal", "mfa", "missing"]
 
 
@@ -52,7 +53,8 @@ def release(db, key):
 
 def move(db, key, target, reason=None):
     row = db.execute(
-        "select state from execution where execution_id=%s for update", (key,)
+        "select state,actor,apps,channel from execution where execution_id=%s for update",
+        (key,),
     ).fetchone()
     state = transition(State(row["state"]), target)
     db.execute(
@@ -73,36 +75,31 @@ def move(db, key, target, reason=None):
     event(db, key, "state", state.value)
 
 
-def reference():
-    def git(*args):
-        return subprocess.check_output(["git", "--git-dir=/remote/orders.git", *args])
-
-    commit = git("rev-parse", "HEAD").decode().strip()
-    for path in Path("examples/managed").glob("*"):
-        if (
-            path.is_file()
-            and git("show", commit + ":managed/" + path.name) != path.read_bytes()
-        ):
-            raise HTTPException(409, "Referenzstand abweichend")
-    return commit
-
-
 @router.post("", status_code=202)
-def start(order: Order, user: Operator) -> dict:
+def start(order: Order, user: Viewer) -> dict:
     with connect() as db:
         db.execute("select pg_advisory_xact_lock(15314)")
         existing = db.execute(
-            "select execution_id,run_id,scenario from execution where actor=%s and request_id=%s",
+            "select execution_id,run_id,scenario,suite_id from execution where actor=%s and request_id=%s",
             (user.name, order.request_id),
         ).fetchone()
         if existing:
-            if existing["scenario"] != order.scenario:
+            if (
+                existing["scenario"] != order.scenario
+                or existing.pop("suite_id") != order.suite_id
+            ):
                 raise HTTPException(409, "Startschlüssel bereits vergeben")
             return existing
-        entry = Entry(suite_id="order-demo")
-        plan = Plan(entries=(entry,), commit=reference())
+        release = active(db, order.suite_id)
+        apps = release["manifest"]["apps"]
+        if not user.allowed(apps):
+            raise HTTPException(403, "Nicht alle Anwendungen zugeordnet")
+        if order.suite_id != DEMO and order.scenario != "normal":
+            raise HTTPException(422, "Szenario nur für Auftragsprüfung verfügbar")
+        entry = Entry(suite_id=order.suite_id)
+        plan = Plan(entries=(entry,), commit=release["revision"])
         db.execute(
-            "insert into execution(execution_id,run_id,suite_id,variant_id,actor,scenario,request_id,plan,state) values(%s,%s,%s,%s,%s,%s,%s,%s,'Wartend')",
+            "insert into execution(execution_id,run_id,suite_id,variant_id,actor,scenario,request_id,plan,state,apps,decision_id) values(%s,%s,%s,%s,%s,%s,%s,%s,'Wartend',%s,%s)",
             (
                 entry.execution_id,
                 plan.run_id,
@@ -112,6 +109,8 @@ def start(order: Order, user: Operator) -> dict:
                 order.scenario,
                 order.request_id,
                 Jsonb(plan.model_dump(mode="json")),
+                apps,
+                release["seq"],
             ),
         )
         event(db, entry.execution_id, "state", "Wartend")
@@ -160,11 +159,22 @@ def details(key: UUID, user: Viewer, after: int = 0) -> dict:
 
 
 @router.post("/{key}/stop")
-def stop(key: UUID, user: Operator) -> dict:
+def stop(key: UUID, user: Viewer) -> dict:
     with connect() as db:
         row = db.execute(
-            "select state from execution where execution_id=%s for update", (key,)
+            "select state,actor,apps,channel from execution where execution_id=%s for update",
+            (key,),
         ).fetchone()
+        if (
+            row
+            and user.role != "Admin"
+            and (
+                row["actor"] != user.name
+                or row["channel"] != "web"
+                or not user.allowed(row["apps"])
+            )
+        ):
+            raise HTTPException(403, "Kein Abbruchrecht")
         if not row or row["state"] not in ("Wartend", "Laufend"):
             raise HTTPException(409, "Lauf beendet")
         if row["state"] == "Wartend":
@@ -223,7 +233,7 @@ def live(key: UUID, session: UUID, body: Control, request: Request, user: Viewer
             "select *,control_until>clock_timestamp() as valid from execution where execution_id=%s and session_id=%s and state='Laufend' and not stop_requested for update",
             (key, session),
         ).fetchone()
-        if not row or not user.allowed(["SAP"]):
+        if not row or not user.allowed(row["apps"]):
             raise HTTPException(403, "Kein Livezugriff")
         phase = row["phase"]
         auth = digest(request.cookies["session"])

@@ -10,6 +10,37 @@ type Draft=Summary&{base:string,source:string,diff:string,problem:string,message
   settings:{company:string,sales:string},model:null|{path:string,tests:{id:string,goal:string,name:string,steps:{id:string,keyword:string,expect:string}[]}[]}}
 const list=ref<Summary[]>([])
 const suites=ref<{id:string}[]>([])
+type Version={suite:string,enabled:boolean,revision:string,seq:number}
+type Choice={seq:number,actor:string,action:string,revision:string,decided:string}
+const versions=ref<Version[]>([])
+const labels=ref<Record<string,string>>({})
+const audit=ref<Choice[]>([])
+const code=ref('approved')
+const label=ref('')
+const names:Record<string,string>={approve:'Freigegeben',activate:'Aktiviert',return:'Zurückgegeben',deactivate:'Deaktiviert'}
+async function decisions(){
+  audit.value=admin.value&&doc.value?.id?await request('releases/audit/'+doc.value.id):[]
+}
+function decide(operation:string){
+  action(async()=>{
+    await request('releases/'+doc.value!.id,'POST',{revision:doc.value!.revision,action:operation})
+    show(await request<Draft>('drafts/'+doc.value!.id))
+    await refresh()
+  })
+}
+function toggle(v:Version){
+  action(async()=>{
+    await request('releases/switch','POST',{decision_id:v.seq,enabled:!v.enabled})
+    await refresh()
+  })
+}
+function rename(){
+  action(async()=>{
+    await request('releases/labels','PUT',{code:code.value,label:label.value})
+    await refresh()
+    label.value=''
+  })
+}
 const head=ref('')
 const doc=ref<Draft>()
 const source=ref('')
@@ -31,10 +62,14 @@ async function refresh(){
   head.value=snapshot.commit
   suites.value=snapshot.suites
   list.value=await request('drafts')
+  const active=await request<{versions:Version[],labels:Record<string,string>}>('releases')
+  versions.value=active.versions
+  labels.value=active.labels
+  await decisions()
 }
 function show(next:Draft){doc.value=next;source.value=next.source}
 function open(path:string){
-  action(async()=>show(await request<Draft>('drafts/'+path)))
+  action(async()=>{show(await request<Draft>('drafts/'+path));await decisions()})
 }
 function save(field?:Entry){
   const d=doc.value!
@@ -69,14 +104,29 @@ onMounted(()=>action(refresh))
   <div class="row">
     <button v-for="s in suites" :key="s.id" :disabled="busy" @click="open('new/'+s.id+'?parent='+head)">Neu · {{s.id}}</button>
   </div>
+  <h2>Versionen für neue Starts</h2>
+  <div v-for="v in versions" :key="v.seq" class="row">
+    <span>{{v.suite}} · {{v.revision.slice(0,10)}} · {{v.enabled?labels.active:labels.inactive}}</span>
+    <button v-if="admin" class="secondary" :disabled="busy" @click="toggle(v)">{{v.enabled?'Deaktivieren':'Erneut aktivieren'}}</button>
+  </div>
+  <details v-if="admin"><summary>Statusbezeichnungen</summary>
+    <form class="row" @submit.prevent="rename">
+      <label>Statuscode<input v-model="code" required list="codes"></label>
+      <datalist id="codes"><option v-for="(text,key) in labels" :key="key" :value="key">{{text}}</option></datalist>
+      <label>Bezeichnung<input v-model="label" maxlength="60" required :placeholder="labels[code]"></label>
+      <button :disabled="busy">Bezeichnung speichern</button>
+    </form>
+    <p>{{Object.values(labels).join(' · ')}}</p>
+  </details>
+  <h2>Gespeicherte Entwürfe</h2>
   <p v-if="!list.length&&!busy">Noch keine Entwürfe vorhanden.</p>
   <ul><li v-for="entry in list" :key="entry.revision">
-    <button class="secondary" :disabled="busy" @click="open(entry.id!)">{{entry.suite}} · {{entry.author}} · {{entry.revision.slice(0,10)}} · {{entry.submitted?'Eingereicht':'Entwurf'}}</button>
+    <button class="secondary" :disabled="busy" @click="open(entry.id!)">{{entry.suite}} · {{entry.author}} · {{entry.revision.slice(0,10)}} · {{entry.submitted?labels.submitted:labels.draft}}</button>
   </li></ul>
   <p v-if="error" role="alert">{{error}}</p>
   <p role="status">{{busy?'Bitte warten …':doc?.message}} {{doc?.validation?.validation_id}}</p>
   <article v-if="doc" :key="doc.revision">
-    <h2>{{doc.suite}} · {{doc.submitted?'Eingereicht':doc.id?'Entwurf':'Ausgangsstand'}}</h2>
+    <h2>{{doc.suite}} · {{doc.submitted?labels.submitted:doc.id?labels.draft:'Ausgangsstand'}}</h2>
     <p>Urheber {{doc.author}} · Basis {{doc.base.slice(0,10)}}</p>
     <code>{{doc.revision}}</code>
     <p v-if="doc.problem" role="alert">{{doc.problem}}</p>
@@ -103,7 +153,13 @@ onMounted(()=>action(refresh))
       <div class="row">
         <button :disabled="busy||changed" @click="transition('validate')">Stand prüfen</button>
         <button v-if="doc.author===user.name&&!doc.submitted" :disabled="busy||changed||!passed||!!doc.problem" @click="transition('submit')">Beim Admin einreichen</button>
+        <template v-if="admin">
+          <button v-if="doc.submitted" :disabled="busy||changed||!passed" @click="decide('approve')">Freigeben</button>
+          <button v-if="doc.submitted" :disabled="busy||changed" class="secondary" @click="decide('return')">Zurückgeben</button>
+          <button :disabled="busy||changed||!passed" @click="decide('activate')">Stand aktivieren</button>
+        </template>
       </div>
+      <ol v-if="admin" aria-label="Entscheidungen"><li v-for="d in audit" :key="d.seq">{{d.action==='approve'?labels.approved:names[d.action]}} · {{d.actor}} · {{d.revision.slice(0,10)}} · {{new Date(d.decided).toLocaleString('de')}}</li></ol>
     </template>
   </article>
 </section>

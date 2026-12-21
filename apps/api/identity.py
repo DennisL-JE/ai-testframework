@@ -173,7 +173,8 @@ def save(change: Change, actor: Annotated[User, Depends(admin)]) -> User:
         ).fetchone():
             raise HTTPException(403, "Keine Berechtigung")
         row = db.execute(
-            "select password_hash from account where name=%s for update", (change.name,)
+            "select password_hash,active from account where name=%s for update",
+            (change.name,),
         ).fetchone()
         if row and change.password:
             raise HTTPException(409, "Konto bereits vorhanden")
@@ -198,6 +199,10 @@ def save(change: Change, actor: Annotated[User, Depends(admin)]) -> User:
                     hasher.hash(change.password.get_secret_value()),
                 ),
             )
+        if not row or row["active"] != change.active:
+            from .reporting import sync
+
+            sync(db, change.name, change.active, actor=actor.name)
         if not change.active:
             db.execute("delete from portal_session where name=%s", (change.name,))
         audit(
