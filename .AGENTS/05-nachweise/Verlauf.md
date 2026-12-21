@@ -407,3 +407,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T21` im Archiv 3f18c83, Exit 0. [100 Tests](T21.json) in 510,98 Sekunden. 10 Erstprüfungen und 2 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T22.
+
+### 21.12.2026 23:49 · T22 aktiv · Skills und kontrollierte Werkzeuge
+
+- Entwurf 6528c22 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 2 Erstprüfungen und 1 Wiederholungen.
+- Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T22` ausführen. Fortschritt über `tail -5 /tmp/aitf-T22.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
