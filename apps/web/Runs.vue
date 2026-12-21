@@ -2,6 +2,7 @@
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import Profiles from "./Profiles.vue"
 import Thresholds from "./Thresholds.vue"
+import Retention from "./Retention.vue"
 import Scopes from "./Scopes.vue"
 import {uuid,request,type User} from './client'
 const props=defineProps<{user:User,timezone:string}>()
@@ -10,6 +11,7 @@ type Test={status:string,name:string,tags:string[],steps:Measured[]}
 type Choice={environment:string,company:string,organization:string,channel:string,division:string}
 type Mapping=Choice&{key:string,title:string,enabled:boolean,kind:string,number:string,customer:string,product:string}
 type Run={
+ expiry?:{raw_expired:boolean,details_expired:boolean,raw_at:string},retained?:{verdict:string,causes:number},
  summary?:{verdict:string|null,counts:{skipped:number,exit:number,blocked:number,missed:number,aborted:number,passed:number,native_fail:number},causes:{cause_id:string,execution_id:string,suite_id:string,kind:string,source:string,label:string}[]},
  channel:string,
  operation?:{business_key:string,target:string,action:string,check_ref:string,effect:string,attempts:number,recorded:string,checked?:string},
@@ -207,6 +209,7 @@ function type(e:KeyboardEvent){
   </fieldset>
   <Profiles v-if="isAdmin"/>
   <Thresholds v-if="isAdmin"/>
+  <Retention v-if="isAdmin"/>
   <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
   <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
   <div v-if="report" class="row"><a v-for="board in report.boards" :key="board.url" :href="board.url" target="_blank" rel="noopener">{{board.title}}</a></div>
@@ -236,12 +239,13 @@ function type(e:KeyboardEvent){
           </button>
         </div>
       </section>
+      <p v-else-if="selected.expiry?.details_expired">Details abgelaufen · {{selected.retained?.verdict}} · Ursachen {{selected.retained?.causes}}</p>
       <p v-else>Älterer Ergebnisstand ohne belegte Ursachen.</p>
       <p>Laufzustand · {{selected.run_state}} · Laufdauergrenze {{selected.duration_seconds}} s</p>
       <p v-if="selected.ready&&selected.deadline">Bereit {{format(selected.ready)}} · Start vor {{format(selected.deadline)}}</p>
       <strong v-if="selected.error_class">{{selected.error_class}} · </strong>
       <template v-if="isAdmin||own">
-        <button v-if="selected.channel!=='probe'&&!['Geplant','Wartend','Laufend'].includes(selected.run_state)" :disabled="busy" @click="runAction('restart')">{{selected.siblings.length>1?'Scope neu starten':'Suite neu starten'}}</button>
+        <button v-if="!selected.expiry?.details_expired&&selected.channel!=='probe'&&!['Geplant','Wartend','Laufend'].includes(selected.run_state)" :disabled="busy" @click="runAction('restart')">{{selected.siblings.length>1?'Scope neu starten':'Suite neu starten'}}</button>
         <button v-else-if="selected.siblings.length>1" :disabled="busy" class="secondary" @click="runAction('stop-all')">Gesamten Lauf abbrechen</button>
       </template>
       <template v-if="selected.siblings?.length>1">
@@ -286,7 +290,8 @@ function type(e:KeyboardEvent){
             <small>Gesamt {{step.duration_ms.toLocaleString('de-DE')}} ms · Reaktion {{step.reaction_ms==null?'nicht ermittelt':step.reaction_ms.toLocaleString('de-DE')+' ms'}}</small>
           </div>
         </details>
-        <div class="row"><a v-for="file in ['report.html','log.html','output.xml']" :key="file" :href="'/api/v1/runs/'+selected.execution_id+'/files/'+file">{{file}}</a></div>
+        <p v-if="selected.expiry?.raw_expired">Rohbelege abgelaufen</p>
+        <div v-else class="row"><a v-for="file in ['report.html','log.html','output.xml']" :key="file" :href="'/api/v1/runs/'+selected.execution_id+'/files/'+file">{{file}}</a></div>
       </template>
     </div>
     <h2>Letzte Testläufe</h2>

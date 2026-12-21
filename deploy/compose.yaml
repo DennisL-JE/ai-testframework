@@ -87,6 +87,15 @@ services:
     command: sh demo/seed.sh
     volumes: [git:/remote,jobs:/jobs]
     network_mode: none
+  retention:
+    image: ${COMPOSE_PROJECT_NAME}:runner
+    command: python -m apps.worker.retention
+    restart: unless-stopped
+    read_only: true
+    volumes: [jobs:/jobs]
+    secrets: [db]
+    depends_on:
+      api: {condition: service_healthy}
   worker:
     image: ${COMPOSE_PROJECT_NAME}:runner
     command: sleep infinity

@@ -23,6 +23,7 @@ from .identity import User, admin, audit, current, digest
 from .parameters import read
 from .profiles import profile
 from .releases import DEMO, active
+from .retention import expiration
 from .storage import connect
 
 router = APIRouter(prefix="/api/v1/runs")
@@ -141,6 +142,8 @@ def submit(order, user, parent=None):
                 raise HTTPException(409, "Startschlüssel bereits vergeben")
             if order.suite_id == operations.CREATE:
                 intent = operations.journal(db, existing["execution_id"])
+                if not intent:
+                    raise HTTPException(410, "Schreibjournal abgelaufen")
                 prior = db.execute(
                     "select run_id from execution where execution_id=%s",
                     (intent["previous_id"],),
@@ -222,7 +225,7 @@ def runs(user: Viewer) -> list[dict]:
             db.execute(
                 "select "
                 + PUBLIC
-                + " from execution order by accepted desc,execution_id limit 50"
+                + " from execution where not exists(select 1 from expiry x where x.execution_id=execution.execution_id and (x.overview_removed or x.overview_at<=now())) order by accepted desc,execution_id limit 50"
             )
         )
 
@@ -235,6 +238,10 @@ def details(key: UUID, user: Viewer, after: int = 0) -> dict:
         ).fetchone()
         if not row:
             raise HTTPException(404, "Unbekannte Ausführung")
+        expiry = expiration(db, key)
+        if expiry and expiry["expired"]:
+            raise HTTPException(410, "Übersicht abgelaufen")
+        row["expiry"] = expiry
         row["operation"] = (
             operations.journal(db, key) if user.allowed(row["apps"]) else None
         )
@@ -281,6 +288,22 @@ def details(key: UUID, user: Viewer, after: int = 0) -> dict:
                 (key,),
             )
         )
+        if expiry and expiry["cause_expired"]:
+            row["reason"] = row["error_class"] = None
+        if expiry and expiry["details_expired"]:
+            row.update(
+                bindings=[],
+                events=[],
+                variant=None,
+                result=None,
+                influence=[],
+                session_id=None,
+            )
+            row["summary"] = None
+            row["retained"] = db.execute(
+                "select verdict,causes from run_verdict where run_id=%s",
+                (row["run_id"],),
+            ).fetchone()
         return row
 
 
@@ -319,6 +342,11 @@ def artifact(
     key: UUID, name: Literal["report.html", "log.html", "output.xml"], user: Viewer
 ):
     with connect() as db:
+        policy = expiration(db, key)
+        if policy and (
+            policy["expired"] or policy["raw_expired"] or policy["details_expired"]
+        ):
+            raise HTTPException(410, "Beleg abgelaufen")
         row = db.execute(
             "select manifest from outcome where execution_id=%s", (key,)
         ).fetchone()
@@ -332,7 +360,7 @@ def artifact(
             ),
             None,
         )
-        if not file or file.expires <= datetime.now(UTC):
+        if not file or (not policy and file.expires <= datetime.now(UTC)):
             raise HTTPException(410, "Frist abgelaufen")
         path = ROOT / str(key) / name
         if (
@@ -449,6 +477,9 @@ def restart(key: UUID, data: Restart, user: Viewer) -> dict:
         ).fetchone()
         if not row:
             raise HTTPException(404, "Ausführung nicht gefunden")
+        policy = expiration(db, key)
+        if policy and (policy["expired"] or policy["details_expired"]):
+            raise HTTPException(410, "Neustart nach Ablauf der Details gesperrt")
         if row["channel"] == "probe":
             raise HTTPException(409, "Probe erneut im Entwurf prüfen und starten")
         if not user.allowed(row["apps"]) or (

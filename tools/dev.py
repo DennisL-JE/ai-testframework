@@ -33,8 +33,9 @@ TASKS = [
     "T16",
     "T17",
     "T18",
+    "T19",
 ]
-DEMOS: list[str] = ["M01", "M02", "M03", "M04"]
+DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05"]
 
 
 def run(*args, capture=False, **kwargs):
@@ -465,7 +466,7 @@ def main():
         check(target)
     elif action == "verify":
         for demo in DEMOS:
-            check(f"T{4 * int(demo[1:]):02}")
+            check("T19" if demo == "M05" else f"T{4 * int(demo[1:]):02}")
             if demo == target:
                 break
     else:

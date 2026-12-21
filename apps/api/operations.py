@@ -32,6 +32,9 @@ def register(db, entry, site, manifest, parent=None):
         if not predecessor:
             raise HTTPException(409, "Keine eindeutige frühere Schreibabsicht")
         key = predecessor["business_key"]
+        db.execute(
+            "update operation_intent set resolved=null where business_key=%s", (key,)
+        )
     else:
         key = "REF-" + uuid4().hex.upper()
         db.execute(
@@ -87,3 +90,8 @@ def reconcile(db, key):
         "update operation_journal set effect=%s,attempts=%s,checked=clock_timestamp() where execution_id=%s",
         (receipt["effect"], receipt["attempts"], key),
     )
+    if receipt["effect"] in ("absent", "rejected"):
+        db.execute(
+            "update operation_intent set resolved=clock_timestamp() where business_key=%s",
+            (operation["business_key"],),
+        )

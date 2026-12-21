@@ -271,6 +271,11 @@ def receive(db, plan, folder):
     channel = db.execute(
         "select channel from execution where execution_id=%s for update", (key,)
     ).fetchone()["channel"]
+    if db.execute(
+        "select 1 from expiry where execution_id=%s and (raw_removed or raw_at<=now() or detail_at<=now() or overview_at<=now())",
+        (key,),
+    ).fetchone():
+        raise ValueError("Belegfrist abgelaufen")
     package = manifest(plan, entry, folder, "Robot beendet", channel)
     existing = db.execute(
         "select checksum from outcome where execution_id=%s", (key,)
@@ -321,6 +326,10 @@ def receive(db, plan, folder):
                 package.checksum(),
                 Jsonb(tests),
             ),
+        )
+        db.execute(
+            "insert into receipt_history values(%s,now(),%s) on conflict do nothing",
+            (key, package.checksum()),
         )
     db.execute(
         "insert into transfer(execution_id,attempt,status) select %s,count(*)+1,'bestätigt' from transfer where execution_id=%s",

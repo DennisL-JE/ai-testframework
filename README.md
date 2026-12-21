@@ -224,3 +224,15 @@ Der Backend-Client verwendet den [Metabase-MCP-Server](https://www.metabase.com/
 Die Leseschnittstelle akzeptiert nur die vier Namen uebersicht, laufzeiten, stabilitaet und diagnose unter POST /api/v1/reports/saved/{name}. Für uebersicht und diagnose kann der Filter state übergeben werden. Der interne Client begrenzt auf 50 Zeilen, lehnt freie Abfragen, SQL und Schreibwerkzeuge ab und fragt die freigegebene Frage neu ab. Portalnutzer und Bericht werden im Audit dokumentiert. Diese Schnittstelle liefert Daten für die spätere Dialogfunktion. Die Metabase-Kopplung selbst nutzt kein Sprachmodell.
 
 Migration 012 ergänzt die Berichtsgrenzen, Laufurteile und Verweise auf Dashboard und Frage. Für die Rückkehr müssen beide Datenbanken und das alte Image zum selben Sicherungszeitpunkt gehören. Der Probe- und der reguläre Warteschlangendienst dürfen dabei nicht laufen. Ältere Läufe ohne strukturierte Ursachen erhalten keine nachträglich geschätzte Bewertung.
+
+## Aufbewahrung und Rücksicherung
+
+Unter „Aufbewahrungsfristen“ kann der Admin die Fristen je Datenart anpassen. Bei zusammen gespeicherten Rohbelegen gilt die kürzeste betroffene Frist. Maßgeblich für den Zugriff ist die Frist in PostgreSQL ab Laufende. Eine Verlängerung reaktiviert keine bereits abgelaufenen Belege. Die Anwendung zeigt abgelaufene Belege an und verweigert den Download. Der Dienst retention prüft alle fünf Minuten, ob der tägliche Durchgang fällig ist. Letzten Abschluss und gelöschte Belegsätze kontrollieren. Ungeklärte Schreibvorgänge und noch zu bereinigende Datensätze bleiben geschützt.
+
+Nach einer Rücksicherung erst PostgreSQL mit Migration 013 und die passenden Volumes bereitstellen. **Vor dem Öffnen der Zugänge** im Projektstamm bei gestoppten Arbeitern, Portal und Berichten für M05 ausführen.
+
+```sh
+VAULT="$HOME/.aitf/aitf-m05" docker compose -p aitf-m05 -f deploy/compose.yaml run -T --rm --no-deps retention python -m apps.worker.retention --restore
+```
+
+Nur bei Exit 0 Dienste starten. Bei einem Fehler Zugänge geschlossen halten, Dateirechte und Datenbank prüfen und erneut ausführen. Der erzwungene Durchlauf beseitigt auch aus Sicherungen zurückgekehrte Rohbelege. Die Löschung ist endgültig. Eine Rückkehr zum vorherigen Programmstand erfordert eine passende Sicherung und die Anwendung derselben Löschfristen vor Wiederfreigabe. Externe Sicherungsmedien und die Daten im Zielsystem verwaltet der Betreiber gesondert.

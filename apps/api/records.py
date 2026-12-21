@@ -53,4 +53,11 @@ def acknowledge(key: int, user: Admin) -> Record:
         row = db.execute(QUERY + " where r.id=%s", (key,)).fetchone()
         if not row:
             raise HTTPException(404, "Datensatz nicht gefunden")
+        db.execute(
+            """update operation_intent i set resolved=clock_timestamp() where resolved is null
+              and business_key=(select business_key from operation_journal where execution_id=%s)
+              and not exists(select 1 from operation_journal j left join produced_record p using(execution_id)
+               where j.business_key=i.business_key and (j.effect in ('unknown','planned') or p.id is not null and p.cleared_at is null))""",
+            (row["execution_id"],),
+        )
         return Record.model_validate(row)

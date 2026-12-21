@@ -20,6 +20,7 @@ from .records import router as records_router
 from .releases import router as releases_router
 from .releases import seed_release
 from .reporting import router as reporting_router
+from .retention import router as retention_router
 from .scopes import router as scopes_router
 from .security import SafeLog
 from .storage import connect, migrate, settings
@@ -78,6 +79,7 @@ def health() -> Health:
 
 
 app.include_router(router)
+app.include_router(retention_router)
 app.include_router(probes_router)
 app.include_router(records_router)
 app.include_router(drafts_router)
