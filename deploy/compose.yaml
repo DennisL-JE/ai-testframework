@@ -128,6 +128,15 @@ services:
     shm_size: 512mb
     networks: [capture]
     secrets: [recorder_key]
+  embedding:
+    image: ${EMBEDDING_IMAGE:-aitf-embedding:1}
+    restart: unless-stopped
+    read_only: true
+    secrets: [vector_key]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://localhost:8000/ready')"]
+      interval: 4s
+      retries: 15
   sources:
     image: ${COMPOSE_PROJECT_NAME}:runner
     command: uvicorn demo.sources:app --host 0.0.0.0 --no-access-log
@@ -153,7 +162,7 @@ services:
       db: {condition: service_healthy}
       seed: {condition: service_completed_successfully}
     volumes: ["./config.json:/src/deploy/config.json:ro","git:/remote","jobs:/jobs:ro",trust:/trust:ro,report_secrets:/report-secrets]
-    secrets: [db, admin, sap, team, reporting, model_key, source_reader, recorder_key]
+    secrets: [db, admin, sap, team, reporting, model_key, source_reader, recorder_key, vector_key]
     networks: [default, provisioning, reader, capture]
     environment: {MB_PORT: "${MB_PORT:-3000}"}
     healthcheck:
@@ -175,6 +184,7 @@ services:
     volumes: ["git:/remote:ro","jobs:/jobs:ro",trust:/trust:ro]
     shm_size: 1gb
 secrets:
+  vector_key: {file: "${VAULT}/vector_key"}
   recorder_key: {file: "${VAULT}/recorder_key"}
   source_reader: {file: "${VAULT}/source_reader"}
   model_key: {file: "${VAULT}/model_key"}

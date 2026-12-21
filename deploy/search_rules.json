@@ -1,0 +1,10 @@
+{
+  "SF-Auftragsbezug": {
+    "label": "Salesforce prüft, ob ein Auftrag eine gültige Kundenreferenz besitzt",
+    "source": "Salesforce-Simulator · Regelversion 1",
+    "direct": ["Kundenreferenz prüfen"],
+    "indirect": ["Auftrag bestätigen"],
+    "uncertain": ["Bestand prüfen"],
+    "parameter": "CUSTOMER"
+  }
+}

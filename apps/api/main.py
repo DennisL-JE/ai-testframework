@@ -14,6 +14,7 @@ from .catalog import router as catalog_router
 from .drafts import router as drafts_router
 from .executions import router as run_router
 from .identity import router, seed
+from .insights import router as insights_router
 from .models import router as models_router
 from .parameters import router as parameters_router
 from .probes import router as probes_router
@@ -83,6 +84,7 @@ def health() -> Health:
 
 
 app.include_router(router)
+app.include_router(insights_router)
 app.include_router(authoring_router)
 app.include_router(retention_router)
 app.include_router(models_router)

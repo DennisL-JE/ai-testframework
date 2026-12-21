@@ -13,7 +13,12 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 VAULT = Path.home() / ".aitf"
-IMAGES = {"tools": "Dockerfile", "web": "Webfile", "app": "Appfile"}
+IMAGES = {
+    "tools": "Dockerfile",
+    "web": "Webfile",
+    "app": "Appfile",
+    "embedding": "Embeddingfile",
+}
 TASKS = [
     "T01",
     "T02",
@@ -38,6 +43,7 @@ TASKS = [
     "T22",
     "T23",
     "T24",
+    "T25",
 ]
 DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05", "M06"]
 
@@ -144,6 +150,7 @@ class Project:
             "model_key",
             "source_reader",
             "recorder_key",
+            "vector_key",
             "mb_admin",
             "mb_reader",
             "reporting",

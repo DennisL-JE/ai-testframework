@@ -174,6 +174,11 @@ def saved(
         with connect() as db, client() as session:
             db.execute("select pg_advisory_xact_lock(15326)")
             skill = ReportSkill(Reader(session, Credentials(), [key]))
+            if report == "uebersicht":
+                matches = skill.query("search", {"term": entry["title"]})
+                if not any(item.get("id") == key for item in matches["data"]):
+                    raise Unavailable("Gespeicherte Frage nicht aufgelistet")
+                skill.query("get_content", {"id": key})
             answer = skill.query(
                 "run_saved_question", {"id": key, "state": filters.state}
             )

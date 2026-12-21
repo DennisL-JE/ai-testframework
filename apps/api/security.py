@@ -26,6 +26,7 @@ class LocalVault:
             "model_key",
             "source_reader",
             "recorder_key",
+            "vector_key",
         }:
             raise KeyError("Unbekannte Referenz")
         value = (self.root / key).read_text().strip()

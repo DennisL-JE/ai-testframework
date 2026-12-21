@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {ref,onMounted,onUnmounted,computed} from 'vue'
+import HistoryQuestion from './HistoryQuestion.vue'
 import Profiles from "./Profiles.vue"
 import Thresholds from "./Thresholds.vue"
 import Authoring from "./Authoring.vue"
@@ -232,6 +233,7 @@ function type(e:KeyboardEvent){
   <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
   <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>
   <div v-if="report" class="row"><a v-for="board in report.boards" :key="board.url" :href="board.url" target="_blank" rel="noopener">{{board.title}}</a></div>
+  <HistoryQuestion v-if="report"/>
   <p v-if="message" role="alert">{{message}}</p>
   <p v-if="!runs.length">Es liegen noch keine Testläufe vor.</p>
   <template v-if="selected">

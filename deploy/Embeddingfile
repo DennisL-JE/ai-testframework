@@ -1,0 +1,9 @@
+FROM aitf-tools:1
+COPY embedding.lock /embedding.lock
+RUN --mount=type=cache,target=/root/.cache/uv uv pip install --system --require-hashes -r /embedding.lock && uv pip check --system
+COPY deploy/download_model.py /download_model.py
+RUN python /download_model.py
+ENV TOKENIZERS_PARALLELISM=false OMP_NUM_THREADS=1
+USER 1000
+COPY apps/embeddings.py /src/embeddings.py
+CMD ["uvicorn","embeddings:app","--host","0.0.0.0","--no-access-log"]

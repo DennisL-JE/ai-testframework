@@ -1,0 +1,3 @@
+onnxruntime
+tokenizers
+protobuf==7.35.1

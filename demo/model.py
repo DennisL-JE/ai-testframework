@@ -91,6 +91,81 @@ def chat(req: Request, body: dict):
             },
             ensure_ascii=False,
         )
+    if isinstance(data, dict) and data.get("Antwortformat"):
+        query = data["Frage"]
+        folded = query.casefold()
+        if data["Auftrag"] == "Bericht":
+            metric = None
+            if "abdeckung" in folded:
+                metric = "Abdeckung"
+            elif "fehler" in folded or "fehlgeschlag" in folded:
+                metric = "Fehler"
+            elif "läufe" in folded or "anzahl" in folded:
+                metric = "Läufe"
+            match = re.search(r"(\d{1,4})\s*tag", folded)
+            days = (
+                int(match[1])
+                if match
+                else 1
+                if "heute" in folded
+                else 7
+                if "woche" in folded
+                else None
+            )
+            env = re.search(r"qs[- ]?([ab])\b", folded)
+            suite = re.search(r"\bsuite\s+([\w-]+)", folded)
+            item = (
+                suite[1]
+                if suite
+                and suite[1]
+                not in (
+                    "im",
+                    "in",
+                    "der",
+                    "für",
+                    "von",
+                    "aus",
+                    "letzte",
+                    "letzten",
+                    "nach",
+                    "auf",
+                    "und",
+                    "je",
+                    "heute",
+                    "pro",
+                    "nur",
+                )
+                else None
+            )
+            if not metric and not (env or item or days or "alle" in folded):
+                metric = "Rückfrage"
+            content = json.dumps(
+                {
+                    "metric": metric,
+                    "days": days,
+                    "suite": item,
+                    "environment": "QS-" + env[1].upper()
+                    if env
+                    else "alle"
+                    if "alle umgebungen" in folded
+                    else None,
+                }
+            )
+        else:
+            rule = bool(
+                re.search(
+                    r"salesforce|validier|kunden(ref|nummer)|sf-auftrag",
+                    folded + " " + str(data["Bezug"]).casefold(),
+                )
+            )
+            content = json.dumps(
+                {
+                    "focus": ("SF-Auftragsbezug · " if rule else "") + query[:365],
+                    "advice": "Fehlende und ungültige Kundenreferenzen in der Auftragsauskunft prüfen."
+                    if rule
+                    else "Die Sollwerte aller Aufrufer mit dem Entwurf vergleichen. Auch verschachtelte Aufrufe prüfen.",
+                }
+            )
     return {
         "id": "chatcmpl-demo",
         "object": "chat.completion",

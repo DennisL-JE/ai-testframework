@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import Search from './Search.vue'
 import {computed,onMounted,ref} from 'vue'
 import {request,type User} from './client'
 type Suite={id:string,path:string,resources:Record<string,string>,libraries:Record<string,string>,tests:{id:string,name:string,goal:string,owner:string|null,tags:string[],steps:{keyword:string,expect:string}[]}[]}
 type Catalog={commit:string,history:string[],suites:Suite[],settings:{company:string,sales:string,scope:string[]}}
 const props=defineProps<{admin:boolean}>()
+const search=ref<InstanceType<typeof Search>>()
 const catalog=ref<Catalog>()
 const users=ref<User[]>([])
 const tag=ref('')
@@ -57,6 +59,7 @@ onMounted(()=>load())
   <p>Entwürfe im lokalen Git-Repository · Änderungen erfordern vor der Ausführung eine Aktivierung.</p>
   <p role="status">{{pending?'Bitte warten …':notice}}</p>
   <template v-if="catalog">
+    <Search ref="search" :key="catalog.commit" :revision="catalog.commit" :resources="[...new Set(catalog.suites.flatMap(s=>Object.keys(s.resources)))]"/>
     <div class="row">
       <label>Version<select aria-label="Version" :value="catalog.commit" @change="load(value($event))"><option v-for="(sha,i) in catalog.history" :key="sha" :value="sha">{{i===0?'Aktuell · ':''}}{{sha.slice(0,10)}}</option></select></label>
       <button v-if="admin&&catalog.commit!==catalog.history[0]" :disabled="pending" @click="save('restore',catalog.commit)">Als neue Version wiederherstellen</button>
@@ -70,7 +73,7 @@ onMounted(()=>load())
     <article v-for="s in catalog.suites.filter(s=>s.tests.some(t=>!tag||t.tags.includes(tag)))" :key="s.id">
       <div class="row"><h2>{{s.id}}</h2><code>{{s.path}}</code></div>
       <details><summary>Importe und Bibliotheken</summary>
-        <p v-for="(hash,file) in s.resources" :key="file">{{file}} · {{hash.slice(0,10)}}</p>
+        <p v-for="(hash,file) in s.resources" :key="file">{{file}} · {{hash.slice(0,10)}} <button class="secondary" @click="search?.inspect(String(file))">Auswirkung prüfen</button></p>
         <p v-for="(version,lib) in s.libraries" :key="lib">{{lib}} · {{version}}</p>
         <label v-if="s.id!=='customers'">Auftragsbausteine<select :disabled="!writable" :value="s.resources['resources/v2/auftrag.resource']?'v2':'v1'" @change="save('resource',value($event),s.id)"><option>v1</option><option>v2</option></select></label>
       </details>

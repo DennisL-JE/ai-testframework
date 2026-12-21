@@ -2,6 +2,7 @@ FROM aitf-tools:1 AS schema
 COPY packages packages
 RUN uv pip install --system --offline --no-build-isolation --no-deps ./packages/rf
 COPY apps apps
+COPY deploy/search_rules.json deploy/
 RUN python -c 'import json; from apps.api.main import app; print(json.dumps(app.openapi()))' > /openapi.json
 FROM aitf-web:1 AS web
 COPY --from=schema /openapi.json .
