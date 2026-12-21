@@ -1,0 +1,25 @@
+{
+  "snapshot": "bb67bd1",
+  "tests": [
+    {
+      "test": "tests/test_T28.py::test_CREATE_008_A01",
+      "result": "passed",
+      "seconds": 2.739
+    },
+    {
+      "test": "tests/test_T28.py::test_ANALYSIS_008_A01",
+      "result": "passed",
+      "seconds": 0.29
+    },
+    {
+      "test": "tests/test_T28.py::test_ANALYSIS_009_A01_ANALYSIS_009_A02",
+      "result": "passed",
+      "seconds": 2.677
+    },
+    {
+      "test": "tests/test_T28.py::test_wrong_ticket_permissions",
+      "result": "passed",
+      "seconds": 0.049
+    }
+  ]
+}
