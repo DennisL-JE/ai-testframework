@@ -343,3 +343,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 21.12.2026 22:35 · T18 · Prüfung unterbrochen
 
 - Stand f1cda89, `python3 tools/dev.py check T18` Exit 1. Kein grüner Abschluss. Nächster Schritt `tail -30 /tmp/aitf-T18.log`. Fehler prüfen, Originalprotokoll aufbewahren und nach der Korrektur den vollständigen Befehl im neuen Archiv wiederholen.
+
+### 21.12.2026 · T18 – Zugriffsrechte im Prüfarchiv
+
+- Im ersten Versuch f1cda89 scheiterte die isolierte CLI-Prüfung vor der ersten Testgruppe. Die Diagnose im selben Containerprofil meldete fehlenden Import von apps.runner.offline. Die Datei war vorhanden. Das Verzeichnis /src/apps/runner war für UID 1000 nicht lesbar. Ursache war umask 077 im neuen lokalen Prüfhelfer, das auch für die Zip-Extraktion galt. Der Helfer schützt nun den Archivstamm und das Rohprotokoll getrennt. Quellverzeichnisse und Build-Kontext erhalten die regulären Leserechte. Keine Änderung am Runner oder Test.
+- Erstes Protokoll unter /tmp/aitf-T18-f1cda89.log. Wiederholung im neuen Archiv mit `python3 tools/dev.py check T18` und `tail -5 /tmp/aitf-T18.log`. Im Erfolgsfall weiter mit T19 und M05, Steuerprotokoll /tmp/aitf-kette05b.log.
