@@ -358,3 +358,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf 8f0ea22 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 3 Erstprüfungen und 0 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T19` ausführen. Fortschritt über `tail -5 /tmp/aitf-T19.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 21.12.2026 22:56 · T19 · [Lokaler MVP-Nachweis](T19.md)
+
+- `python3 tools/dev.py check T19` im Archiv f8c04a7, Exit 0. [92 Tests](T19.json) in 525,84 Sekunden. 3 Erstprüfungen und 0 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach M05.
