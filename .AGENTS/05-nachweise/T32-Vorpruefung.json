@@ -1,0 +1,15 @@
+{
+  "snapshot": "8462e9e",
+  "tests": [
+    {
+      "test": "tests/test_T29.py::test_NFR_010_A01",
+      "result": "passed",
+      "seconds": 0.005
+    },
+    {
+      "test": "tests/test_T32.py::test_NFR_013_A01",
+      "result": "passed",
+      "seconds": 9.829
+    }
+  ]
+}
