@@ -339,3 +339,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf 51108cf übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 9 Erstprüfungen und 2 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T18` ausführen. Fortschritt über `tail -5 /tmp/aitf-T18.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 21.12.2026 22:35 · T18 · Prüfung unterbrochen
+
+- Stand f1cda89, `python3 tools/dev.py check T18` Exit 1. Kein grüner Abschluss. Nächster Schritt `tail -30 /tmp/aitf-T18.log`. Fehler prüfen, Originalprotokoll aufbewahren und nach der Korrektur den vollständigen Befehl im neuen Archiv wiederholen.
