@@ -207,7 +207,7 @@ ACCESS-001-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-001-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-002-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-002-A02,T09,Admin-Parameterpflege zusätzlich prüfen,MVP,tests/test_T09.py,bestanden,.AGENTS/05-nachweise/T09.md
-ACCESS-002-A02,T22,Skill-Pflege und Zuweisung zusätzlich prüfen,MVP,,offen,
+ACCESS-002-A02,T22,Skill-Pflege und Zuweisung zusätzlich prüfen,MVP,tests/test_T22.py,bestanden,.AGENTS/05-nachweise/T22.md
 ACCESS-002-A02,T24,Rechte im geführten Probelauf mit regulärem Start vergleichen,MVP,,offen,
 ACCESS-002-A02,T26,Administration technischer Zugänge ohne dritte Rolle,später,,offen,
 ACCESS-002-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,

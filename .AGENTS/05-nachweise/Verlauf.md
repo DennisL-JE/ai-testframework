@@ -412,3 +412,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf 6528c22 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 2 Erstprüfungen und 1 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T22` ausführen. Fortschritt über `tail -5 /tmp/aitf-T22.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 21.12.2026 23:59 · T22 · [Lokaler MVP-Nachweis](T22.md)
+
+- `python3 tools/dev.py check T22` im Archiv 6585471, Exit 0. [102 Tests](T22.json) in 514,46 Sekunden. 2 Erstprüfungen und 1 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T23.
