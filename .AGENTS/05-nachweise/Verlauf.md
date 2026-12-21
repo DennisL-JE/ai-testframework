@@ -221,3 +221,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 21.12.2026 · T15 im MVP abgeschlossen
 
 - [T15](T15.md) · `python3 tools/dev.py check T15` in .local/t15-3577cc2 endete mit Exit 0. 80 Tests in 510,06 Sekunden. Die manuelle Bestätigung blieb bei Wiederholung unverändert. Auch nach Abbruch waren beide Datensätze sichtbar. Belege der getrennten Probe waren mit gültigen Prüfsummen abrufbar.
+
+### 21.12.2026 · T16 aktiv
+
+- Entwurf b79cbad übernommen. Erstprüfungen NFR-004-A01 und NFR-006-A01 im Teilumfang. Wiederholungen EXEC-032-A04 und A08, EXEC-033-A01 bis A03 und REPORT-011-A01. Die spätere Abnahme gegen den tatsächlichen Modellsimulator bleibt T21 zugeordnet. Ausfallprobe ausschließlich im Wegwerfprojekt. Wiederaufnahme mit `tail -6 /tmp/aitf-T16.log` und Prozessprüfung, Gesamtbefehl `python3 tools/dev.py check T16` im Archiv des Aktivierungscommits. Nach Erfolg verify M04.
