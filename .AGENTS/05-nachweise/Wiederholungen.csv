@@ -52,7 +52,7 @@ EXEC-032-A02,T24,Geführter Probelauf mit Browserübergabe und getrennter Schrei
 EXEC-032-A02,T31,Parallele Beobachtung unter Last,später,,offen,
 EXEC-032-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A03,T12,Realer lokaler Zeitplan und Deployment-Auslöser mit zugewiesener Person,später,,offen,
-EXEC-032-A03,T21,MFA mit aktivem KI-Gateway unter beiden Bildschalterstellungen,MVP,,offen,
+EXEC-032-A03,T21,MFA mit aktivem KI-Gateway unter beiden Bildschalterstellungen,MVP,tests/test_T21.py,bestanden,.AGENTS/05-nachweise/T21.md
 EXEC-032-A03,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A04,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
@@ -74,7 +74,7 @@ EXEC-032-A08,T16,Verbindungsverlust und Runner-Ausfall getrennt simulieren,MVP,t
 EXEC-032-A08,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
 EXEC-032-A08,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A09,T12,Sperre vor automatischem Login bis zur sicheren Freigabe,später,,offen,
-EXEC-032-A09,T21,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,,offen,
+EXEC-032-A09,T21,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,tests/test_T21.py,bestanden,.AGENTS/05-nachweise/T21.md
 EXEC-032-A09,T23,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,,offen,
 EXEC-032-A09,T24,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,,offen,
 EXEC-032-A09,T31,Sperre vor automatischem Login bis zur sicheren Freigabe,später,,offen,

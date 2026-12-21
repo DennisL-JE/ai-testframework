@@ -402,3 +402,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - Bei b4732bf 99 von 100 Prüfungen grün. Der Browserfall CREATE-014-A01 erlaubte die Umgebungsauswahl nach erfolgreicher Validierung noch während des Nachladens. Die Aktualisierung setzte diese Auswahl zurück, „Probe starten“ blieb deaktiviert. Quellprobe und Freigaberegeln waren unverändert. Keine unbeabsichtigte Ausführung. Die historischen Belege bis M05 gelten für die dort genannten Durchläufe. Für die korrigierte T15-Bedienung ist eine vollständige neue Regression erforderlich. Das aktive Ziel bleibt offen.
 - Korrektur c940d44 setzt die Auswahl vor dem Laden und beim Dokumentwechsel zurück und sperrt das Auswahlfeld während der Aktualisierung. Der Test kontrolliert jetzt unmittelbar bei Abruf der Parameter die Sperre, danach den gewählten Wert und die freigeschaltete Startaktion. Keine Frist oder bisherige Assertion entfernt. Lokaler Gesamtentwurf fdd6f43.
 - Erstes Protokoll /tmp/aitf-T21-b4732bf.log, erneute vollständige Prüfung über `caffeinate -i python3 -u .local/fortsetzen.py T21`. Zuerst `tail -5 /tmp/aitf-fortsetzung.log` und `tail -5 /tmp/aitf-T21.log` prüfen. Der Helfer übernimmt die nächste Aufgabe nur bei Exit 0 und vollständig abgeglichenen Testnamen. Er endet spätestens mit M08 und beginnt keinen Vollausbau.
+
+### 21.12.2026 23:49 · T21 · [Lokaler MVP-Nachweis](T21.md)
+
+- `python3 tools/dev.py check T21` im Archiv 3f18c83, Exit 0. [100 Tests](T21.json) in 510,98 Sekunden. 10 Erstprüfungen und 2 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T22.
