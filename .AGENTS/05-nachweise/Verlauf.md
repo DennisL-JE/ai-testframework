@@ -328,3 +328,9 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T17` im Archiv d28561e, Exit 0. [85 Tests](T17.json) in 522,57 Sekunden. 6 Erstprüfungen und 3 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T18.
+
+### 21.12.2026 · T32 – manuelle Rückkehr und erneutes Update aus Git
+
+- Nach dem Fehler im Zertifikatszugriff blieb die Wartungssperre aktiv. Im bisherigen Stand mit tools.backup.restore die Sicherung probe32b in aitf-check-b032bbbb eingespielt. Git und Fristen geprüft. Nach Neustart mit dem bisherigen Anwendungsimage keine aktive Suite und weiterhin gesperrte Starts. Identische Ausführung 7a855620-00d4-408e-a35c-e71f54bc5c1a, Lauf 5476d60f-ee09-4b03-9a7d-f1e57d56c6da, Variante QS-A/1000/1100/01/00 und Sitzung 87204593-cd83-4462-b573-702858c29196. Abgeschlossen mit genau einem Aufruf und PASS. tools.update.release prüfte alle 20 bisherigen Migrationen vor Aufhebung der Sperre.
+- Mit tools.update.update die zurückgesicherte Demo erneut gesichert und auf 1f59af3 aktualisiert. Start, internes Zertifikat und die Prüfung aller 21 Migrationsprüfsummen erfolgreich. Nach Ende der Wartung dieselben vier Kennungen und ein Aufruf mit PASS. Exit 0. Beide eigenen Testprojekte und ausschließlich ihre Sicherungen einschließlich Schlüssel nach Kontrolle der Zuordnung entfernt. Das war eine manuelle Wiederherstellung, kein automatischer Rollback.
+- [T17](T17.md) abgeschlossen. Nächster Befehl `caffeinate -i python3 .local/pipeline.py T18 M05`. Diese Kette endet nach der Demo oder beim ersten Fehler. Weiter mit `tail -6 /tmp/aitf-kette05.log` und dem dort genannten Einzelprotokoll.
