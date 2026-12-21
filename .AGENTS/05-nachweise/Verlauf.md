@@ -363,3 +363,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T19` im Archiv f8c04a7, Exit 0. [92 Tests](T19.json) in 525,84 Sekunden. 3 Erstprüfungen und 0 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach M05.
+
+### 21.12.2026 22:56 · M05 · Automatische Vorführung
+
+- Stand 9361dad. Im Git-Archiv `python3 tools/dev.py verify M05`, bei Erfolg `python3 tools/dev.py demo M05`. Fortschritt über `tail -5 /tmp/aitf-M05.log`. Die Sichtprüfung bleibt offen.
