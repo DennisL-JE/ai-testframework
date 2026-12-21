@@ -1,0 +1,69 @@
+{
+  "skills": [
+    {
+      "name": "Erstellen",
+      "agent": "Erstellen",
+      "images": false,
+      "mode": "streng",
+      "purpose": "Erstellen auf Basis der zugelassenen Quellen",
+      "sources": []
+    },
+    {
+      "name": "Analyse",
+      "agent": "Analyse",
+      "images": false,
+      "mode": "streng",
+      "purpose": "Analyse auf Basis der zugelassenen Quellen",
+      "sources": []
+    },
+    {
+      "name": "Bildprüfung",
+      "agent": "Bildprüfung",
+      "images": true,
+      "mode": "streng",
+      "purpose": "Bildprüfung auf Basis der zugelassenen Quellen",
+      "sources": []
+    },
+    {
+      "name": "Bericht",
+      "agent": "Bericht",
+      "images": false,
+      "mode": "streng",
+      "purpose": "Bericht auf Basis der zugelassenen Quellen",
+      "sources": []
+    },
+    {
+      "name": "Korrektur",
+      "agent": "Korrektur",
+      "images": false,
+      "mode": "streng",
+      "purpose": "Korrektur auf Basis der zugelassenen Quellen",
+      "sources": []
+    },
+    {
+      "name": "Suche",
+      "agent": "Suche",
+      "images": false,
+      "mode": "streng",
+      "purpose": "Suche auf Basis der zugelassenen Quellen",
+      "sources": []
+    },
+    {
+      "name": "Auswirkung",
+      "agent": "Auswirkung",
+      "images": false,
+      "mode": "streng",
+      "purpose": "Auswirkung auf Basis der zugelassenen Quellen",
+      "sources": []
+    },
+    {
+      "name": "Jira",
+      "agent": "Jira",
+      "images": false,
+      "mode": "streng",
+      "purpose": "Jira auf Basis der zugelassenen Quellen",
+      "sources": []
+    }
+  ],
+  "sources": []
+}

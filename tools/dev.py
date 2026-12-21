@@ -35,6 +35,7 @@ TASKS = [
     "T18",
     "T19",
     "T21",
+    "T22",
 ]
 DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05"]
 
@@ -139,6 +140,7 @@ class Project:
             "db",
             "mb",
             "model_key",
+            "source_reader",
             "mb_admin",
             "mb_reader",
             "reporting",

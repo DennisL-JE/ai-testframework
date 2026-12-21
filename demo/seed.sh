@@ -133,4 +133,13 @@ if ! git --git-dir=/remote/orders.git show-ref --verify --quiet refs/heads/scope
   git -C "$scopes" push -q /remote/orders.git scopes
   rm -rf "$scopes"
 fi
+if ! git --git-dir=/remote/orders.git show-ref --verify --quiet refs/heads/skills; then
+  directory=$(mktemp -d)
+  git init -q -b skills "$directory"
+  cp /src/deploy/skills.json "$directory/"
+  git -C "$directory" add skills.json
+  git -C "$directory" -c user.name=Demo -c user.email=demo@localhost commit -qm Fähigkeiten
+  git -C "$directory" push -q /remote/orders.git skills
+  rm -rf "$directory"
+fi
 chown -R 1000:1000 /remote/orders.git

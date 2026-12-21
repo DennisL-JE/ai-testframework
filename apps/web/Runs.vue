@@ -2,6 +2,7 @@
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import Profiles from "./Profiles.vue"
 import Thresholds from "./Thresholds.vue"
+import Skills from "./Skills.vue"
 import Models from "./Models.vue"
 import Retention from "./Retention.vue"
 import Scopes from "./Scopes.vue"
@@ -26,6 +27,7 @@ type Run={
 }
 const effects:Record<string,string>={planned:'Vorgemerkt',unknown:'Wirkung unklar',absent:'Nachweislich nicht ausgeführt',confirmed:'Bestätigt',rejected:'Fachlich abgelehnt'}
 const booking=ref("normal")
+const skillKey=ref(0)
 const options:Record<string,string>={lost:'Antwortverlust nach Buchung',uncertain:'Wirkung bleibt unklar',delayed:'Verspätete Bestätigung',rejected:'Fachliche Ablehnung','not-sent':'Endgültig nicht ausgeführt','fail-after':'Fehler nach Buchung',normal:'Ohne MFA','no-detail':'Folgefenster fehlt',empty:'Nummer ist leer',warning:'Sichtbare Fehlermeldung','wrong-object':'REST meldet anderen Auftrag',missing:'Fehlendes Feld',mfa:'MFA erforderlich','customer-missing':'Kunde fehlt'}
 const runs=ref<Run[]>([])
 const selected=ref<Run>()
@@ -210,7 +212,8 @@ function type(e:KeyboardEvent){
   </fieldset>
   <Profiles v-if="isAdmin"/>
   <Thresholds v-if="isAdmin"/>
-  <Models v-if="isAdmin"/>
+  <Skills v-if="isAdmin" @saved="skillKey++"/>
+  <Models :key="skillKey" v-if="isAdmin"/>
   <Retention v-if="isAdmin"/>
   <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
   <p v-if="report"><a :href="report.url" target="_blank" rel="noopener">Metabase-Bericht öffnen</a> · {{report.email}}</p>

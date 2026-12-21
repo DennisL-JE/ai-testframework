@@ -11,20 +11,11 @@ from apps.ai.provider import BASES, Access
 
 from .identity import User, admin, audit
 from .security import vault
+from .skills import capabilities
 from .storage import connect
 
 router = APIRouter(prefix="/api/v1/ai")
 Admin = Annotated[User, Depends(admin)]
-SKILLS = {
-    "Erstellen": False,
-    "Analyse": False,
-    "Bildprüfung": True,
-    "Bericht": False,
-    "Korrektur": False,
-    "Suche": False,
-    "Auswirkung": False,
-    "Jira": False,
-}
 
 
 class Policy(BaseModel):
@@ -91,7 +82,7 @@ def read(user: Admin) -> dict:
             "bases": BASES,
             "access": models,
             "assignments": assigned,
-            "skills": SKILLS,
+            "skills": capabilities(),
             "usage": usage,
             "policy": db.execute(
                 "select send_images,private_fields from installation"
@@ -175,7 +166,8 @@ def test_access(user: Admin, revision: Annotated[int, Field(gt=0)]) -> dict:
 @router.put("/assignment")
 def assign(user: Admin, change: Assignment) -> dict:
     with connect() as db:
-        if change.skill not in SKILLS:
+        skills = capabilities()
+        if change.skill not in skills:
             raise HTTPException(404, "Skill fehlt")
         if change.revision is not None:
             row = db.execute(
@@ -187,7 +179,7 @@ def assign(user: Admin, change: Assignment) -> dict:
                 not row
                 or not row["config"]["active"]
                 or "text" not in row["verified"]
-                or (SKILLS[change.skill] and "images" not in row["verified"])
+                or (skills[change.skill] and "images" not in row["verified"])
             ):
                 raise HTTPException(
                     409, "Aktiver Zugang mit geprüfter Fähigkeit erforderlich"

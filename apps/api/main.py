@@ -24,6 +24,7 @@ from .reporting import router as reporting_router
 from .retention import router as retention_router
 from .scopes import router as scopes_router
 from .security import SafeLog
+from .skills import router as skills_router
 from .storage import connect, migrate, settings
 from .validation import router as validation_router
 
@@ -82,6 +83,7 @@ def health() -> Health:
 app.include_router(router)
 app.include_router(retention_router)
 app.include_router(models_router)
+app.include_router(skills_router)
 app.include_router(probes_router)
 app.include_router(records_router)
 app.include_router(drafts_router)
