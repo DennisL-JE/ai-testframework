@@ -450,3 +450,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf 7fc17e7 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 9 Erstprüfungen und 13 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T24` ausführen. Fortschritt über `tail -5 /tmp/aitf-T24.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 22.12.2026 00:43 · T24 · [Lokaler MVP-Nachweis](T24.md)
+
+- `python3 tools/dev.py check T24` im Archiv 11bed13, Exit 0. [110 Tests](T24.json) in 604,63 Sekunden. 9 Erstprüfungen und 13 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach M06.

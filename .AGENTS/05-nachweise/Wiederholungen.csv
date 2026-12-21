@@ -44,39 +44,39 @@ EXEC-029-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-030-A01,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
 EXEC-031-A01,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
 EXEC-032-A01,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
-EXEC-032-A01,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
+EXEC-032-A01,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A01,T31,Parallele Beobachtung unter Last,später,,offen,
 EXEC-032-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A02,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,tests/test_T08.py,bestanden,.AGENTS/05-nachweise/T08.md
-EXEC-032-A02,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
+EXEC-032-A02,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A02,T31,Parallele Beobachtung unter Last,später,,offen,
 EXEC-032-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A03,T12,Realer lokaler Zeitplan und Deployment-Auslöser mit zugewiesener Person,später,,offen,
 EXEC-032-A03,T21,MFA mit aktivem KI-Gateway unter beiden Bildschalterstellungen,MVP,tests/test_T21.py,bestanden,.AGENTS/05-nachweise/T21.md
-EXEC-032-A03,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
+EXEC-032-A03,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A04,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
 EXEC-032-A04,T12,Realer lokaler Zeitplan und Deployment-Auslöser mit zugewiesener Person,später,,offen,
 EXEC-032-A04,T16,Verbindungsverlust und Runner-Ausfall getrennt simulieren,MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
-EXEC-032-A04,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
+EXEC-032-A04,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A04,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A05,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,tests/test_T08.py,bestanden,.AGENTS/05-nachweise/T08.md
 EXEC-032-A05,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
-EXEC-032-A05,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
+EXEC-032-A05,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A05,T26,"Technischer MCP-Start ohne Ansprechpartner, kein Sitzungszugang über MCP",später,,offen,
 EXEC-032-A05,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-EXEC-032-A06,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
+EXEC-032-A06,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A06,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A07,T26,"Technischer MCP-Start ohne Ansprechpartner, kein Sitzungszugang über MCP",später,,offen,
 EXEC-032-A07,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
 EXEC-032-A08,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
 EXEC-032-A08,T16,Verbindungsverlust und Runner-Ausfall getrennt simulieren,MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
-EXEC-032-A08,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
+EXEC-032-A08,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A08,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A09,T12,Sperre vor automatischem Login bis zur sicheren Freigabe,später,,offen,
 EXEC-032-A09,T21,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,tests/test_T21.py,bestanden,.AGENTS/05-nachweise/T21.md
 EXEC-032-A09,T23,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,tests/test_T23.py,bestanden,.AGENTS/05-nachweise/T23.md
-EXEC-032-A09,T24,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,,offen,
+EXEC-032-A09,T24,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A09,T31,Sperre vor automatischem Login bis zur sicheren Freigabe,später,,offen,
 EXEC-032-A09,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A10,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
@@ -86,7 +86,7 @@ EXEC-033-A01,T10,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP
 EXEC-033-A01,T11,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
 EXEC-033-A01,T12,ID-Bindung im integrierten Plan und bei erneuter Zustellung,später,,offen,
 EXEC-033-A01,T16,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T16.py,bestanden,.AGENTS/05-nachweise/T16.md
-EXEC-033-A01,T24,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,,offen,
+EXEC-033-A01,T24,ID-Bindung im integrierten Plan und bei erneuter Zustellung,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-033-A01,T29,ID-Bindung im integrierten Plan und bei erneuter Zustellung,später,,offen,
 EXEC-033-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-033-A02,T11,"Doppelzustellung und terminale Einträge. T11 mit Scheduler und kontrollierter Frist, ab T12 zusätzlich mit tatsächlichem Zeitplanauslöser",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
@@ -138,7 +138,7 @@ MANAGE-003-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-003-A02,T07,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,tests/test_T07.py,bestanden,.AGENTS/05-nachweise/T07.md
 MANAGE-003-A02,T13,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,tests/test_T13.py,bestanden,.AGENTS/05-nachweise/T13.md
 MANAGE-003-A02,T18,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,tests/test_T18.py,bestanden,.AGENTS/05-nachweise/T18.md
-MANAGE-003-A02,T24,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,,offen,
+MANAGE-003-A02,T24,"Identische Schrittmetadaten über Editieren, Messung und Bericht",MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 MANAGE-003-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-004-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 MANAGE-005-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
@@ -208,13 +208,13 @@ ACCESS-001-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-002-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-002-A02,T09,Admin-Parameterpflege zusätzlich prüfen,MVP,tests/test_T09.py,bestanden,.AGENTS/05-nachweise/T09.md
 ACCESS-002-A02,T22,Skill-Pflege und Zuweisung zusätzlich prüfen,MVP,tests/test_T22.py,bestanden,.AGENTS/05-nachweise/T22.md
-ACCESS-002-A02,T24,Rechte im geführten Probelauf mit regulärem Start vergleichen,MVP,,offen,
+ACCESS-002-A02,T24,Rechte im geführten Probelauf mit regulärem Start vergleichen,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 ACCESS-002-A02,T26,Administration technischer Zugänge ohne dritte Rolle,später,,offen,
 ACCESS-002-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-002-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-003-A01,T27,"Berichte, Analysezugriff und gemeinsame Einsicht trotz fehlender Startrechte",MVP,,offen,
 ACCESS-003-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-ACCESS-003-A02,T24,Rechte im geführten Probelauf mit regulärem Start vergleichen,MVP,,offen,
+ACCESS-003-A02,T24,Rechte im geführten Probelauf mit regulärem Start vergleichen,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 ACCESS-003-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-004-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-004-A02,T32,Gesamtregression am aktuellen Release-Stand,später,,offen,
@@ -299,7 +299,7 @@ REPORT-004-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-025-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A12,T08,"Regulärer Portalstart, entzogene Rechte und fremder Direktlink",MVP,tests/test_T08.py,bestanden,.AGENTS/05-nachweise/T08.md
 EXEC-032-A12,T11,"Parallele Varianten, Zeitablauf, vollständiger Neustart und Sitzungswechsel",MVP,tests/test_T11.py,bestanden,.AGENTS/05-nachweise/T11.md
-EXEC-032-A12,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,,offen,
+EXEC-032-A12,T24,Geführter Probelauf mit Browserübergabe und getrennter Schreibfreigabe,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 EXEC-032-A12,T26,"Technischer MCP-Start ohne Ansprechpartner, kein Sitzungszugang über MCP",später,,offen,
 EXEC-032-A12,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A13,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
