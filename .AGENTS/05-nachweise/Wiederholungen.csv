@@ -75,7 +75,7 @@ EXEC-032-A08,T24,Geführter Probelauf mit Browserübergabe und getrennter Schrei
 EXEC-032-A08,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 EXEC-032-A09,T12,Sperre vor automatischem Login bis zur sicheren Freigabe,später,,offen,
 EXEC-032-A09,T21,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,tests/test_T21.py,bestanden,.AGENTS/05-nachweise/T21.md
-EXEC-032-A09,T23,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,,offen,
+EXEC-032-A09,T23,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,tests/test_T23.py,bestanden,.AGENTS/05-nachweise/T23.md
 EXEC-032-A09,T24,Sperre vor automatischem Login bis zur sicheren Freigabe,MVP,,offen,
 EXEC-032-A09,T31,Sperre vor automatischem Login bis zur sicheren Freigabe,später,,offen,
 EXEC-032-A09,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,

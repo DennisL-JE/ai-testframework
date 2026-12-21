@@ -440,3 +440,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - [Vier erfolgreiche Prüfungen](T17-Navigation.json) im Gesamtentwurf 3fd7261 mit `python -m pytest -p no:cacheprovider -sq tests/test_T17.py::test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03`. Außerdem 16 erfolgreiche Direktaufrufe über Chromium in neuen Seiten mit sofortigem Neuladen. URL, Kennung, eine Ursache, beide Abbruchfolgen und der blockierte Eintrag stimmten jeweils. Probeprojekt aitf-check-b017cccc samt eigenen Schlüsseln entfernt.
 - [Zwischenstand 1a1a344](T23-Zwischenstand.json) mit `python3 tools/dev.py check T23` ergab 104 erfolgreiche und 0 fehlgeschlagene Prüfungen. Inzwischen lag die weitergehende Korrektur vor. Kein Abschluss auf dem veralteten Stand. Originalprotokolle unter /tmp/aitf-T23-1a1a344.log und /tmp/aitf-fortsetzung-1a1a344.log.
 - T23 bleibt aktiv. Vollständige Wiederholung mit `caffeinate -i python3 -u .local/fortsetzen.py T23`. Den Fortschritt in /tmp/aitf-fortsetzung.log und /tmp/aitf-T23.log prüfen. [Wiederaufnahme](Wiederaufnahme.md) aktualisiert.
+
+### 22.12.2026 00:31 · T23 · [Lokaler MVP-Nachweis](T23.md)
+
+- `python3 tools/dev.py check T23` im Archiv 19a6bf4, Exit 0. [104 Tests](T23.json) in 519,71 Sekunden. 2 Erstprüfungen und 1 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T24.
