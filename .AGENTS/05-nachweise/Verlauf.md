@@ -548,3 +548,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T32` im Archiv fc87b84, Exit 0. [134 Tests](T32.json) in 720,86 Sekunden. 1 Erstprüfungen und 150 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach M08.
+
+### 22.12.2026 03:47 · M08 · Automatische Vorführung
+
+- Stand d6a2ba4. Im Git-Archiv `python3 tools/dev.py verify M08`, bei Erfolg `python3 tools/dev.py demo M08`. Fortschritt über `tail -5 /tmp/aitf-M08.log`. Die Sichtprüfung bleibt offen.
