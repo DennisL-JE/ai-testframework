@@ -463,3 +463,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 22.12.2026 01:27 · M06 · [Vorführung](M06.md)
 
 - Stand 869b379, `python3 tools/dev.py verify M06` und `python3 tools/dev.py demo M06`, beide Exit 0. [420 Testausführungen](M06.json) grün. Portalbereitschaft und Loopback-Port geprüft. Sichtprüfung offen. Nächster Befehl `python3 .AGENTS/tools/plan.py`.
+
+### 22.12.2026 01:27 · T25 aktiv · Suche, Änderungswirkung und Historienfragen
+
+- Entwurf eb3b9d1 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 7 Erstprüfungen und 2 Wiederholungen.
+- Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T25` ausführen. Fortschritt über `tail -5 /tmp/aitf-T25.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
