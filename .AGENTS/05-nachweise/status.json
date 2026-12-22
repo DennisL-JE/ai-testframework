@@ -156,8 +156,8 @@
       "reason": ""
     },
     "T32": {
-      "status": "aktiv",
-      "evidence": "",
+      "status": "mvp_ok",
+      "evidence": ".AGENTS/05-nachweise/T32.md",
       "reason": ""
     }
   },

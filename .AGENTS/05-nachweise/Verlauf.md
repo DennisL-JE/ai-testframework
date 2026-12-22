@@ -543,3 +543,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf 40dfaab übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 1 Erstprüfungen und 150 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T32` ausführen. Fortschritt über `tail -5 /tmp/aitf-T32.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 22.12.2026 03:47 · T32 · [Lokaler MVP-Nachweis](T32.md)
+
+- `python3 tools/dev.py check T32` im Archiv fc87b84, Exit 0. [134 Tests](T32.json) in 720,86 Sekunden. 1 Erstprüfungen und 150 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach M08.
