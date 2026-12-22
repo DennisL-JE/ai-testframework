@@ -524,3 +524,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T29` im Archiv a6d0c65, Exit 0. [130 Tests](T29.json) in 719,43 Sekunden. 1 Erstprüfungen und 0 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T30.
+
+### 22.12.2026 03:20 · M07 · Ressourcen für weitere Prüfungen freigegeben
+
+- Vorführung ohne Sitzung, Ausführung oder Validierung mit `python3 tools/dev.py stop M07` und Compose down ohne Entfernen der Volumes beendet. Die Daten und lokalen Schlüssel bleiben erhalten. Wiederstart im Archiv 7f91cb0 mit `python3 tools/dev.py demo M07`. Für die weitere Prüfung `tail -5 /tmp/aitf-fortsetzung.log` lesen.
