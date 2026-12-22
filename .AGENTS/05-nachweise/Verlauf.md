@@ -497,3 +497,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - `python3 tools/dev.py check T28` im Archiv 78ffde8, Exit 0. [128 Tests](T28.json) in 709,13 Sekunden. 4 Erstprüfungen und 0 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
 - Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach M07.
+
+### 22.12.2026 02:07 · M07 · Automatische Vorführung
+
+- Stand 5ccb3ae. Im Git-Archiv `python3 tools/dev.py verify M07`, bei Erfolg `python3 tools/dev.py demo M07`. Fortschritt über `tail -5 /tmp/aitf-M07.log`. Die Sichtprüfung bleibt offen.
