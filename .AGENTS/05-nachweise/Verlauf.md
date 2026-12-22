@@ -501,3 +501,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 22.12.2026 02:07 · M07 · Automatische Vorführung
 
 - Stand 5ccb3ae. Im Git-Archiv `python3 tools/dev.py verify M07`, bei Erfolg `python3 tools/dev.py demo M07`. Fortschritt über `tail -5 /tmp/aitf-M07.log`. Die Sichtprüfung bleibt offen.
+
+### 22.12.2026 03:06 · M07 · [Vorführung](M07.md)
+
+- Stand 7f91cb0, `python3 tools/dev.py verify M07` und `python3 tools/dev.py demo M07`, beide Exit 0. [548 Testausführungen](M07.json) grün. Portalbereitschaft und Loopback-Port geprüft. Sichtprüfung offen. Nächster Befehl `python3 .AGENTS/tools/plan.py`.
