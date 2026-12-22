@@ -185,7 +185,7 @@ REPORT-011-A01,T16,Zustände im integrierten Start- bzw. Ausfallpfad,MVP,tests/t
 REPORT-011-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-011-A02,T17,Abbruch und Blockierung getrennt auswerten. Kein doppelter Fehler,MVP,tests/test_T17.py,bestanden,.AGENTS/05-nachweise/T17.md
 REPORT-011-A02,T20,Blockierte Varianten in beiden Abostufen ohne RF-Datei melden,später,,offen,
-REPORT-011-A02,T27,Keine eigene Ursachenanalyse für blockierte Folgesuites,MVP,,offen,
+REPORT-011-A02,T27,Keine eigene Ursachenanalyse für blockierte Folgesuites,MVP,tests/test_T27.py,bestanden,.AGENTS/05-nachweise/T27.md
 REPORT-011-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-011-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-012-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
@@ -212,7 +212,7 @@ ACCESS-002-A02,T24,Rechte im geführten Probelauf mit regulärem Start vergleich
 ACCESS-002-A02,T26,Administration technischer Zugänge ohne dritte Rolle,später,,offen,
 ACCESS-002-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-002-A03,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-ACCESS-003-A01,T27,"Berichte, Analysezugriff und gemeinsame Einsicht trotz fehlender Startrechte",MVP,,offen,
+ACCESS-003-A01,T27,"Berichte, Analysezugriff und gemeinsame Einsicht trotz fehlender Startrechte",MVP,tests/test_T27.py,bestanden,.AGENTS/05-nachweise/T27.md
 ACCESS-003-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 ACCESS-003-A02,T24,Rechte im geführten Probelauf mit regulärem Start vergleichen,MVP,tests/test_T24.py,bestanden,.AGENTS/05-nachweise/T24.md
 ACCESS-003-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,

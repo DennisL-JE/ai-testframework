@@ -482,3 +482,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf 81903b3 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 10 Erstprüfungen und 2 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T27` ausführen. Fortschritt über `tail -5 /tmp/aitf-T27.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 22.12.2026 01:53 · T27 · [Lokaler MVP-Nachweis](T27.md)
+
+- `python3 tools/dev.py check T27` im Archiv 77b646f, Exit 0. [124 Tests](T27.json) in 697,56 Sekunden. 10 Erstprüfungen und 2 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T28.
