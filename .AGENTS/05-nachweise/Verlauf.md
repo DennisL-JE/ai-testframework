@@ -528,3 +528,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 22.12.2026 03:20 · M07 · Ressourcen für weitere Prüfungen freigegeben
 
 - Vorführung ohne Sitzung, Ausführung oder Validierung mit `python3 tools/dev.py stop M07` und Compose down ohne Entfernen der Volumes beendet. Die Daten und lokalen Schlüssel bleiben erhalten. Wiederstart im Archiv 7f91cb0 mit `python3 tools/dev.py demo M07`. Für die weitere Prüfung `tail -5 /tmp/aitf-fortsetzung.log` lesen.
+
+### 22.12.2026 03:20 · T30 aktiv · Überwachung und Skalierung
+
+- Entwurf d4c88b4 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 1 Erstprüfungen und 0 Wiederholungen.
+- Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T30` ausführen. Fortschritt über `tail -5 /tmp/aitf-T30.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
