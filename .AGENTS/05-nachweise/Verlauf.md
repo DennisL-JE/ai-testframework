@@ -533,3 +533,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf d4c88b4 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 1 Erstprüfungen und 0 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T30` ausführen. Fortschritt über `tail -5 /tmp/aitf-T30.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 22.12.2026 03:33 · T30 · [Lokaler MVP-Nachweis](T30.md)
+
+- `python3 tools/dev.py check T30` im Archiv 323a6a8, Exit 0. [131 Tests](T30.json) in 709,71 Sekunden. 1 Erstprüfungen und 0 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach T32.
