@@ -492,3 +492,8 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 
 - Entwurf bb67bd1 übernommen. Zuordnung von first und repeat mit beiden Registern verglichen. Im MVP 4 Erstprüfungen und 0 Wiederholungen.
 - Im Git-Archiv des Aktivierungsstands `python3 tools/dev.py check T28` ausführen. Fortschritt über `tail -5 /tmp/aitf-T28.log` und Prozessstatus prüfen. Vor Wiederholung bei Unterbrechung das bisherige Protokoll separat sichern.
+
+### 22.12.2026 02:07 · T28 · [Lokaler MVP-Nachweis](T28.md)
+
+- `python3 tools/dev.py check T28` im Archiv 78ffde8, Exit 0. [128 Tests](T28.json) in 709,13 Sekunden. 4 Erstprüfungen und 0 Wiederholungen einzeln mit den ausgeführten Testnamen verknüpft. Externe Abnahmen bleiben offen.
+- Nächster Schritt `python3 .AGENTS/tools/plan.py`, danach M07.
