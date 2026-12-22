@@ -552,3 +552,7 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 22.12.2026 03:47 · M08 · Automatische Vorführung
 
 - Stand d6a2ba4. Im Git-Archiv `python3 tools/dev.py verify M08`, bei Erfolg `python3 tools/dev.py demo M08`. Fortschritt über `tail -5 /tmp/aitf-M08.log`. Die Sichtprüfung bleibt offen.
+
+### 22.12.2026 04:58 · M08 · [Vorführung](M08.md)
+
+- Stand 1d6810e, `python3 tools/dev.py verify M08` und `python3 tools/dev.py demo M08`, beide Exit 0. [682 Testausführungen](M08.json) grün. Portalbereitschaft und Loopback-Port geprüft. Sichtprüfung offen. Nächster Befehl `python3 .AGENTS/tools/plan.py`.
