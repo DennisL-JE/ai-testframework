@@ -1,0 +1,25 @@
+{
+  "snapshot": "681db53",
+  "image": "sha256:fd126c82bb428d215a0e58a5bccbeb4bbb78a99d0292ff97d5c976ea48defd5e",
+  "probe": "abnahme/restore.py",
+  "before": {
+    "execution_id": "0629f68a-fe55-4988-926c-ec0f7070b58d",
+    "run_id": "76eb3ec0-5f90-4740-aaa6-bf0491d4f928",
+    "variant_id": "QS-A/1000/1100/01/00",
+    "session_id": "221f90ef-0b7d-4664-ac29-14c0a45c3464",
+    "rf_calls": 1,
+    "deliveries": 1,
+    "causes": 1,
+    "users": 2
+  },
+  "after": {
+    "execution_id": "0629f68a-fe55-4988-926c-ec0f7070b58d",
+    "run_id": "76eb3ec0-5f90-4740-aaa6-bf0491d4f928",
+    "variant_id": "QS-A/1000/1100/01/00",
+    "session_id": "221f90ef-0b7d-4664-ac29-14c0a45c3464",
+    "rf_calls": 1,
+    "deliveries": 2,
+    "causes": 1,
+    "users": 2
+  }
+}
