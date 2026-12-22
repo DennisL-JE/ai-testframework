@@ -159,11 +159,11 @@ REPORT-002-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-003-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-004-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-004-A02,T18,Einheitlicher Metabase-Zugriff über beide Portalrollen,MVP,tests/test_T18.py,bestanden,.AGENTS/05-nachweise/T18.md
-REPORT-004-A02,T25,Einheitlicher Metabase-Zugriff über beide Portalrollen,MVP,,offen,
+REPORT-004-A02,T25,Einheitlicher Metabase-Zugriff über beide Portalrollen,MVP,tests/test_T25.py,bestanden,.AGENTS/05-nachweise/T25.md
 REPORT-004-A02,T29,Einheitlicher Metabase-Zugriff über beide Portalrollen,später,,offen,
 REPORT-004-A02,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
 REPORT-005-A01,T32,Gesamtregression am aktuellen Release-Stand,MVP,,offen,
-REPORT-005-A02,T25,Verbindung über den Report-Skill einschließlich Folgefrage prüfen,MVP,,offen,
+REPORT-005-A02,T25,Verbindung über den Report-Skill einschließlich Folgefrage prüfen,MVP,tests/test_T25.py,bestanden,.AGENTS/05-nachweise/T25.md
 REPORT-005-A02,T29,Metabase-Berichte und internen MCP-Zugang nach Wiederherstellung verifizieren,später,,offen,
 REPORT-005-A02,T32,Metabase-Vertrag und Promptverhalten nach Update und Rückkehr prüfen,MVP,,offen,
 REPORT-005-A03,T29,Metabase-Berichte und internen MCP-Zugang nach Wiederherstellung verifizieren,später,,offen,
