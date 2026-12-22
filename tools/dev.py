@@ -46,6 +46,7 @@ TASKS = [
     "T25",
     "T27",
     "T28",
+    "T29",
 ]
 DEMOS: list[str] = ["M01", "M02", "M03", "M04", "M05", "M06", "M07"]
 
@@ -428,6 +429,14 @@ def check(task):
             )
             if remaining:
                 raise RuntimeError("Runner nach Abschluss noch vorhanden")
+        if task >= "T29":
+            import tempfile
+
+            from backup import save
+
+            project.compose("--profile", "browser", "stop")
+            with tempfile.TemporaryDirectory(dir=VAULT) as temp:
+                save(project.name, Path(temp) / "snapshot")
     finally:
         if cli.is_dir():
             shutil.rmtree(cli)
