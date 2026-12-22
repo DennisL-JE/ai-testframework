@@ -1,6 +1,8 @@
 # Arbeitsverlauf und Wiederaufnahme
 
-**Ausgangslage** · Nur der Plan liegt vor. Alle Teilziele, Prüfungen und Sichtprüfungen sind offen. Nächster Schritt ist der Aufruf von `python3 .AGENTS/tools/plan.py` im Projektstamm.
+**Stand nach M08** · [Lokaler Abschluss und Betriebsanleitung](MVP-Abschluss.md) · [Testbilanz](MVP-Testbilanz.csv) · [Offene Nachweise](Offene-Fragen.md) · [Wiederaufnahme](Wiederaufnahme.md)
+
+**Ausgangslage bei Projektbeginn** · Nur der Plan liegt vor. Alle Teilziele, Prüfungen und Sichtprüfungen sind offen. Nächster Schritt ist der Aufruf von `python3 .AGENTS/tools/plan.py` im Projektstamm.
 
 Pro Arbeitsabschnitt einen Eintrag ergänzen. In status.json unter tasks den Zustand und den Verweis im Feld evidence eintragen. Für blockiert den konkreten Grund im Feld reason angeben. Als evidence dient ein vorhandener relativer Dateipfad ab Projektstamm, z. B. .AGENTS/05-nachweise/T01.md. Keine personenbezogenen Daten oder Geheimnisse protokollieren.
 
@@ -556,3 +558,10 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 ### 22.12.2026 04:58 · M08 · [Vorführung](M08.md)
 
 - Stand 1d6810e, `python3 tools/dev.py verify M08` und `python3 tools/dev.py demo M08`, beide Exit 0. [682 Testausführungen](M08.json) grün. Portalbereitschaft und Loopback-Port geprüft. Sichtprüfung offen. Nächster Befehl `python3 .AGENTS/tools/plan.py`.
+
+### 22.12.2026 05:01 · M08 · [Lokaler Abschluss](MVP-Abschluss.md)
+
+- Stand 1d6810e. Automatische Folge bis einschließlich M08 beendet. 29 von 29 MVP-Teilzielen, 351 von 351 Prüfzeilen. Mit `python3 .local/audit_release.py` alle 682 Testereignisse der acht Gruppen gegen die 134 Testnamen der T32-Auswahl abgeglichen. [Einzelzuordnung](MVP-Testbilanz.csv) für 136 vollständige und 15 eingeschränkte Erstprüfungen sowie 200 Wiederholungen. Bei allen Zeilen existieren Testdatei und Beleg mit passender ID. Die 159 für später vorgesehenen Zeilen bleiben offen.
+- Im Projektstamm `python3 tools/dev.py doctor` und `python3 tools/dev.py authorize M08` ausgeführt. Portal und Metabase auf den lokalen Ports 8080 und 3000 mit HTTP 200, health meldet ready. Beide Starterprozesse vorhanden, 21 Migrationen und keine Testausführung in der menschlichen Demo. Docker-Compose-Testdienst mit Playwright für admin, team und sap über drei Breiten. Anmeldung, Sichtbarkeit der Administration, Layout und Abmeldung erfolgreich. [Desktop](M08-Desktop.png) und [Mobil](M08-Mobil.png). Die technische Autorisierung ersetzt kein persönliches Berichtskennwort.
+- `python3 abnahme/restore.py` am endgültigen Docker-Image mit Exit 0. [Abgleich](M08-Wiederherstellung.json) vor und nach Rücksicherung. Die fünf getrennten Tests gemäß [Leseprobe](../../qs/README.md) in aitf-m08:runner mit --network none bestanden in 0,45 Sekunden. Keine externen Aktionen.
+- Vorführung M08 bleibt aktiv. [Offene Fragen und Entscheidungen](Offene-Fragen.md) einschließlich der drei realen Quellen separat gesammelt. Sichtprüfungen offen. Für die Wiederaufnahme `python3 .AGENTS/tools/plan.py` ausführen. Der nächste vorgeschlagene Schritt gehört zum Vollausbau und ist kein Bestandteil des MVP-Auftrags.

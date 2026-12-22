@@ -2,6 +2,14 @@
 
 Maßgeblich sind der letzte Eintrag im [Verlauf](Verlauf.md), [Status](status.json) und die Ausgabe von `python3 .AGENTS/tools/plan.py`. Vor jedem Neustart im Projektstamm `git status --short` und `git log -3 --oneline` prüfen. Fremde Änderungen erhalten. Reale Zugänge und Entscheidungen stehen in [Offene Fragen](Offene-Fragen.md).
 
+## Übergabe am 22.12.2026
+
+Der [lokale MVP](MVP-Abschluss.md) ist geprüft. Die letzte automatische Folge endete nach M08 erfolgreich. Kein laufendes Teilziel. Die Anleitung unten dokumentiert auch den Weg für frühere Zwischenstände. Den alten Helfer nach Abschluss nicht erneut über bestandene Ziele laufen lassen. Das Planwerkzeug nennt jetzt T01 für den Vollausbau. Dieser ist nicht beauftragt.
+
+Bei Wiederaufnahme zuerst `git status --short`, `git log -3 --oneline` und `python3 .AGENTS/tools/plan.py` verwenden. Den laufenden Stand mit `docker ps --filter label=com.docker.compose.project=aitf-m08` prüfen. Die Vorführung unter http://127.0.0.1:8080 ist vom Wegwerfbestand der Tests getrennt. Zum erneuten Start bei Bedarf `python3 tools/dev.py demo M08` und `python3 tools/dev.py authorize M08` ausführen. Die [offenen Nachweise](Offene-Fragen.md) betreffen die Sichtprüfung und die echte Umgebung. Erst nach Klärung der Zugänge die dokumentierten Leseproben in einem getrennten Netz beginnen.
+
+Das lokale Prüfskript für die [Testbilanz](MVP-Testbilanz.csv) liegt unter `refs/aitf/pruefkette:audit_release.py`. Bei Bedarf in einem separaten frischen Git-Arbeitsverzeichnis desselben Standes ohne vorhandene Bilanzdatei ausführen. Das Skript erstellt eine neue Datei und verweigert das Überschreiben einer vorhandenen Bilanz.
+
 ## Code und Zwischenstände
 
 - Auf main werden die bearbeiteten Teilziele nacheinander integriert. Ein aktiv markiertes Ziel wartet auf Prüfung oder Fehlerbehebung. Der Stand mvp_ok bezieht sich auf die im MVP enthaltenen lokalen Fälle. Die Spalte Extern und die menschlichen Sichtprüfungen bleiben unabhängig.
