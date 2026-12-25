@@ -9,7 +9,7 @@ from apps.api.security import vault
 from apps.api.storage import connect
 
 from .guard import SafePicture, clean, outbound
-from .provider import Access, OpenAICompatible, ProviderAdapter, ProviderError
+from .provider import BASES, Access, OpenAICompatible, ProviderAdapter, ProviderError
 
 adapter: ProviderAdapter = OpenAICompatible()
 
@@ -37,6 +37,29 @@ def current(db, skill):
     ).fetchone()
 
 
+def checked_access(row, required, probe=False) -> Access:
+    if not row or not row["config"]["active"]:
+        raise Refused(
+            "Kein aktiver Zugang zugeordnet. Bitte die Administration verständigen."
+        )
+    access = Access(**row["config"])
+    if access.base != BASES[access.provider]:
+        raise Refused("Gespeicherter Endpunkt ist im lokalen Profil nicht freigegeben.")
+    if access.reference != "model_key":
+        from apps.api.parameters import read
+
+        if read()[1].references.get(access.reference) != "model_key":
+            raise Refused("Geheimnisreferenz für dieses Modell fehlt.")
+    if not access.text or (required and not access.images):
+        raise Refused("Die benötigte Modellfähigkeit fehlt.")
+    if not probe and (
+        "text" not in row["verified"] or (required and "images" not in row["verified"])
+    ):
+        raise Refused("Die Modellfähigkeit ist ungeprüft.")
+    # Vor dem Binden des Auftrags auf die erlaubte Vault-Referenz auflösen.
+    return access.model_copy(update={"reference": "model_key"})
+
+
 def bind(actor, skill, version, required=False, probe=None):
     with connect() as db:
         row = (
@@ -46,18 +69,7 @@ def bind(actor, skill, version, required=False, probe=None):
                 "select * from ai_access where revision=%s", (probe,)
             ).fetchone()
         )
-        if not row or not row["config"]["active"]:
-            raise Refused(
-                "Kein aktiver Zugang zugeordnet. Bitte die Administration verständigen."
-            )
-        access = Access(**row["config"])
-        if not access.text or (required and not access.images):
-            raise Refused("Die benötigte Modellfähigkeit fehlt.")
-        if probe is None and (
-            "text" not in row["verified"]
-            or (required and "images" not in row["verified"])
-        ):
-            raise Refused("Die Modellfähigkeit ist ungeprüft.")
+        access = checked_access(row, required, probe is not None)
         job = db.execute(
             """insert into ai_job(skill,skill_version,revision,binding,actor)
          values(%s,%s,%s,%s,%s) returning id""",

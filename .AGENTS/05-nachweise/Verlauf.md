@@ -1,6 +1,6 @@
 # Arbeitsverlauf und Wiederaufnahme
 
-**Stand nach M08** · [Lokaler Abschluss und Betriebsanleitung](MVP-Abschluss.md) · [Testbilanz](MVP-Testbilanz.csv) · [Offene Nachweise](Offene-Fragen.md) · [Wiederaufnahme](Wiederaufnahme.md)
+**Stand nach M08** · [Lokaler Abschluss und Betriebsanleitung](MVP-Abschluss.md) · [Testbilanz](MVP-Testbilanz-Admin.csv) · [Offene Nachweise](Offene-Fragen.md) · [Wiederaufnahme](Wiederaufnahme.md)
 
 **Ausgangslage bei Projektbeginn** · Nur der Plan liegt vor. Alle Teilziele, Prüfungen und Sichtprüfungen sind offen. Nächster Schritt ist der Aufruf von `python3 .AGENTS/tools/plan.py` im Projektstamm.
 
@@ -565,3 +565,87 @@ Die Federführung schließt keine späteren Kriterien ab. Jeder fällige Fall be
 - Im Projektstamm `python3 tools/dev.py doctor` und `python3 tools/dev.py authorize M08` ausgeführt. Portal und Metabase auf den lokalen Ports 8080 und 3000 mit HTTP 200, health meldet ready. Beide Starterprozesse vorhanden, 21 Migrationen und keine Testausführung in der menschlichen Demo. Docker-Compose-Testdienst mit Playwright für admin, team und sap über drei Breiten. Anmeldung, Sichtbarkeit der Administration, Layout und Abmeldung erfolgreich. [Desktop](M08-Desktop.png) und [Mobil](M08-Mobil.png). Die technische Autorisierung ersetzt kein persönliches Berichtskennwort.
 - `python3 abnahme/restore.py` am endgültigen Docker-Image mit Exit 0. [Abgleich](M08-Wiederherstellung.json) vor und nach Rücksicherung. Die fünf getrennten Tests gemäß [Leseprobe](../../qs/README.md) in aitf-m08:runner mit --network none bestanden in 0,45 Sekunden. Keine externen Aktionen.
 - Vorführung M08 bleibt aktiv. [Offene Fragen und Entscheidungen](Offene-Fragen.md) einschließlich der drei realen Quellen separat gesammelt. Sichtprüfungen offen. Für die Wiederaufnahme `python3 .AGENTS/tools/plan.py` ausführen. Der nächste vorgeschlagene Schritt gehört zum Vollausbau und ist kein Bestandteil des MVP-Auftrags.
+
+### 24.12.2026 · T32 wieder aktiv · ACCESS-020
+
+- Eingehende Änderung des Anforderungspakets auf Basis 252c711. `python3 .AGENTS/tools/plan.py` nennt 351 von 353, T32 aktiv und M08 erneut offen. first und repeat mit beiden Registern verglichen, im MVP drei Erstprüfungen und 150 Wiederholungen. Die bisherigen Belege gelten für den alten Stand.
+- Mockup-Layout.pdf in einem temporären Docker-Container als Bild geprüft. Festgelegt sind die gemeinsame Kopfzeile, Agenten, Profil, linkes Menü und Inhaltsbereich. In mockups/verwaltung liegt noch kein eigener Detailentwurf. Ohne Agent lokale Suche im Testkatalog, keine Modellübermittlung. Dialogzustand nur für die aktive Anmeldung im Arbeitsspeicher.
+- Nächste Prüfung nach der Implementierung im isolierten Compose-Projekt mit Chromium, anschließend `python3 tools/dev.py check T32` und `python3 tools/dev.py verify M08`. Die laufende M08-Demo zunächst unverändert lassen.
+
+### 24.12.2026 · T32 · Browserprobe und Wiederaufnahme
+
+- Ein Start aus dem Arbeitsverzeichnis scheiterte an fehlenden Leserechten des unprivilegierten Containers auf deploy/migrations/012.sql. deploy/Appfile gibt nur den eingebauten Programmdateien Leserechte. Die Dateimodi auf dem Host und die Schlüssel bleiben unverändert. Nach dem Neubau lief die API. Keine neue Datenbankmigration für das Layout.
+- Isoliertes Docker-Projekt aitf-check-0d9a5dbf. Die drei neuen Fälle und die bisherige Rollen- und Breitenprüfung bestanden mit `python -m pytest -p no:cacheprovider -sq tests/test_T32.py -k ACCESS` zunächst in 7,11 Sekunden, nach Korrektur des mobilen Kontosymbols und zusätzlicher Prüfung des Trefferlinks in 6,36 Sekunden. Die bisherigen Bedienprüfungen für Konten, Katalog und Parameter bestanden ebenfalls. Eine isolierte Prüfung für einen leeren Berichtsfilter fand zuerst gar keine Historie. Die beiden Prüfungen REPORT-005-A03 und A04 in der vorgesehenen Reihenfolge mit einer vorherigen Ausführung bestanden in 14,36 Sekunden. Keine Änderung am Erwartungswert.
+- Der neue Zugriff `GET /api/v1/ai/agents` nennt nur die direkt per Text bedienbaren Agenten und mögliche Sperrgründe. Die auswählbaren Agenten verwenden die bestehende Git-Skill-Zuordnung und dieselbe Zugangsprüfung wie das KI-Gateway. Der bestehende Berichtsdialog wird über den angemeldeten Seitenrahmen geteilt. Der Login bleibt außerhalb. Die alte Abmeldung und die Rückkehr von Entwürfen sind in den Browserfällen über das neue Menü erreichbar.
+- Die erste Vorprobe wurde mit `docker build -f deploy/Appfile -t aitf-ui:layout .` erstellt. Das isolierte Projekt wurde nach Kontrolle der Image-ID entfernt. Der Prüfstand 07884a9f ist unter refs/aitf/layout-07884a9f gesichert. Ein eigener Git-Index erhält alle vorgefundenen, noch nicht eingecheckten Änderungen im Arbeitsverzeichnis.
+- In .local/ui24/07884a9f läuft `python3 tools/dev.py check T32`. Für die Wiederaufnahme im Projektstamm `tail -5 .local/ui24/T32.log` und laufende Docker-Projekte prüfen. Nach erfolgreichem Abgleich aller Fälle T32 nachweisen und `python3 tools/dev.py verify M08` im selben Archiv ausführen. Die laufende Vorführung ist von diesen Prüfungen getrennt.
+
+### 24.12.2026 · T32 · Regression auf der Anmeldeseite
+
+- `python3 tools/dev.py check T32` im Stand 07884a9f endete mit Exit 1. 136 Fälle bestanden einschließlich aller drei neuen Browserfälle. NFR-007-A01 meldete nach der Wiederverbindung vor der Anmeldung eine fehlende Fußzeile. Im ausgelagerten Anmeldebereich von Portal.vue die Anzeige von Version, Zeitzone und Betriebsbereitschaft wiederhergestellt. Test unverändert. T32 bleibt bis zur Wiederholung aktiv.
+
+- Wiederholung mit Stand 8e6566ba unter refs/aitf/layout-8e6566ba in .local/ui24/8e6566ba. Den Lauf mit `tail -5 .local/ui24/T32.log` prüfen. Nach Exit 0 im Projektstamm `python3 .local/ui24/records.py T32` zur Zuordnung der Messwerte, dann `python3 .AGENTS/tools/plan.py` und im Archiv `python3 tools/dev.py verify M08`.
+
+### 24.12.2026 · T32 bestanden · M08 in Prüfung
+
+- `python3 tools/dev.py check T32` im geprüften Archiv 8e6566ba mit Exit 0. [137 Tests](T32-ACCESS-020.json) in 776,44 Sekunden, einschließlich NFR-007-A01 und der drei neuen Browserfälle. Auch Sicherung der acht Volumes, Schlüssel und Konfiguration erfolgreich. Die [153 Einzelbelege](T32-Layout.md) enthalten die neuen Ansichten. Das ältere Messprotokoll T32-Layout.json bleibt dem früheren Stand zugeordnet.
+- Kriterien, Wiederholungen und Status aktualisiert. `python3 .AGENTS/tools/plan.py` meldet 353 von 353 Prüfzeilen und 29 von 29 Teilzielen im MVP. Keine menschliche Sichtprüfung vorweggenommen.
+- `python3 tools/dev.py verify M08` läuft in .local/ui24/8e6566ba. Bei Wiederaufnahme im Projektstamm `grep 'passed in' .local/ui24/M08.log` und `docker compose ls` prüfen. Nach allen acht Prüfgruppen die Testnamen zuordnen und die unabhängige Rücksicherungsprobe mit `python3 abnahme/restore.py` im geprüften Archiv wiederholen. Dann die bestehende lokale Demo auf aktive Arbeit prüfen, aktualisieren und M08 belegen.
+
+### 24.12.2026 · M08 · Zwischenstand
+
+- Im laufenden Archiv 8e6566ba sind M01 bis M05 mit 25, 43, 69, 81 und 92 Fällen bestanden. M06 hat begonnen. Das Protokoll bleibt in .local/ui24/M08.log. Nach dem Ende mit Exit 0 im Projektstamm `python3 .local/ui24/audit.py` für den Vergleich der Testnamen mit T32 und die Zuordnung zu allen 353 Prüfzeilen ausführen. Keine Änderung an der laufenden Vorführung.
+
+### 24.12.2026 · M08 · Regression und Rücksicherung
+
+- `python3 tools/dev.py verify M08` auf 8e6566ba bestand mit Exit 0. 25, 43, 69, 81, 92, 110, 128 und 137 Tests in acht getrennten Projekten. Der Abgleich mit `python3 .local/ui24/audit.py` bestätigte die Testnamen je Gruppe und die [Testbilanz](MVP-Testbilanz-Layout.csv). Alle 353 Zeilen haben Verweise auf die letzte Gruppe des [Messprotokolls](M08-Layout.json).
+- `python3 abnahme/restore.py` im Archiv bestand mit Exit 0 einschließlich doppelter Zustellung und Berichtsabgleich. [Vergleich](M08-Layout-Wiederherstellung.json). Keine aktive Ausführung, Validierung, KI-Arbeit oder offene Aufnahme im Projekt aitf-m08. Bisheriges Image lokal zusätzlich mit aitf-m08:vor-layout-1d6810e markiert.
+- `python3 tools/dev.py demo M08` im Archiv 8e6566ba gestartet. Bei Wiederaufnahme `tail -3 .local/ui24/demo.log` prüfen, danach Port, Betriebsbereitschaft, Bildkennung, Anmeldung und Bedienung im Browser kontrollieren.
+
+### 24.12.2026 · [M08 abgeschlossen](M08-Layout.md)
+
+- `python3 tools/dev.py demo M08` bestand mit Exit 0. Portal und Health-Endpunkt HTTP 200, ready bestätigt. Metabase auf Port 3000, bisherige lokale Autorisierung vorhanden. Separate Chromium-Sitzung im Compose-Dienst tests mit .local/ui24/live.py und Exit 0. Konten und Kopfzeile bei 1440, 768, 390 und 320 Pixeln, Sperrgründe, Profil und Abmeldung. Vor und nach der Probe eine vorhandene Sitzung und keine aktive Arbeit.
+- Ein direkter Image-Vergleich scheiterte am bereits abgelösten Prüf-Tag. `docker buildx history logs` belegt das identische Anwendungsmanifest und die identische Konfiguration für alle drei Builds. Die [Kennungen](M08-Layout-Images.json) wurden mit den Laufprotokollen und dem laufenden API-Container abgeglichen.
+- [Aktueller Abschluss](MVP-Abschluss.md) und [Wiederaufnahme](Wiederaufnahme.md). Vor einer Fortsetzung `git status --short`, `python3 .AGENTS/tools/plan.py` und `docker compose ls` prüfen. Die menschliche Prüfung und die echten QS-Nachweise bleiben offen. Für den Layoutumbau sind keine weiteren Entscheidungen erforderlich.
+- `python3 .AGENTS/tools/plan.py` meldet den lokalen MVP vollständig und keine offenen automatischen Vorführungen. Der Stand samt Nachweisen ist lokal unter `refs/aitf/layout-8e6566ba-nachweise` gesichert. Der Arbeitszweig und der reguläre Git-Index bleiben unverändert.
+
+### 24.12.2026 · T32 · Konfiguration und Stammdaten
+
+- Auftrag zur Erweiterung des Grundlayouts. Basis refs/aitf/layout-8e6566ba-nachweise. Vorhandene Änderungen bleiben erhalten. Plan und Register für T32 abgeglichen. Drei Erstprüfungen und 150 Wiederholungen im MVP. T32 erneut aktiv und M08 offen. Die bisherigen Nachweise beziehen sich auf den vorherigen Stand.
+- Adminfunktionen aus den Testläufen in einklappbare Menügruppen verlegen. Quellen im aktuellen Formular öffnen, Werte zentral pflegen. Freie Modellangaben getrennt von den freigegebenen Netzwerkzielen behandeln. Geheimnisreferenzen als benannte Verweise auf die vorhandenen freigegebenen Quellen, keine Schlüssel in Git.
+- Nächster Schritt nach der Implementierung ist der Docker-Bau mit `docker build -f deploy/Appfile -t aitf-admin:probe .`, gefolgt von Browserprüfungen im isolierten Compose-Projekt. Die bestehende Demo bis zur Abnahme unverändert lassen.
+
+### 24.12.2026 · T32 · Bedienprobe Konfiguration
+
+- Menügruppen und eigene Seiten für Stammdaten, Teststeuerung, KI und Integration sowie Betrieb. Statusbenennungen, Jira und Analyseregeln sind unabhängig von vorhandenen Läufen erreichbar. Die Quellen öffnen in einem Dialog. Parameter stehen als sechs sichtbare Bereiche mit Eintragszahl und Suche bereit.
+- Docker-Bau bestanden. Isoliertes Projekt aitf-check-a00d0a17. Mit `sh .local/admin/run.sh` bestanden zunächst fünf von sechs Fällen. Die exakte Labelsuche im neuen Test erfasste zusätzlich den Optionstext. Chromium bestätigte einen eindeutig benannten Combobox-Eintrag. Nach Auswahl über Rolle und Namen bestanden der Modelltest und die Skill-Prüfung aus T22 in 4,14 Sekunden. Mit `python3 .local/admin/probe.py python /local/shot.py` elf Seiten geprüft, 1440 und 390 Pixel ohne horizontalen Seitenüberlauf. Feldbreiten der Referenzen und des Parametereditors danach verbessert. Gemeinsame Quelle für Vertriebsbereiche im Katalog und beim Start ergänzt.
+- Keine Änderung am Schema der Datenbank. Neue Namen als optionale Zuordnung in settings.json. Freie Endpunkte werden gespeichert, im lokalen Profil vor jedem Zugriff auf die vorhandenen Simulatorziele begrenzt. Nächster Schritt ist die erneute Prüfung mit dem aktualisierten Image, dann T32 und M08.
+
+### 24.12.2026 · T32 · Regression der Menüpunkte
+
+- Beim ersten größeren Vorlauf im Wegwerfprojekt aitf-check-9ee31307 waren 11 von 12 Prüfungen erfolgreich. REPORT-015-A01 fand die Bildschirmfrist nicht. Der Eintrag Aufbewahrungsfristen hatte noch keine zugeordnete Ansicht. In Workspace.vue die Seite ergänzt und die Prüfung von Überschriften und Rollen auf die neuen Seiten erweitert.
+- Nach erneutem Docker-Bau mit `sh .local/admin/run.sh` im isolierten Projekt aitf-check-e1505afa alle zwölf Fälle in 16,48 Sekunden bestanden. Format, Ruff, mypy und Abhängigkeitsprüfung im Docker-Image ebenfalls bestanden. Die Quellenprüfung umfasst auch QS-Trennung, fehlende Rechte, Neuladen, Rückkehr aus dem Dialog und gesicherte Formularwerte. Mit `python3 .local/admin/probe.py python /local/finalshots.py` die Anwendungsansichten einschließlich Fristen erneut im Browser geprüft.
+- Die nächste Gesamtprüfung läuft in einem Git-Archiv unter .local/admin. Die Datei .local/admin/snapshot enthält die Git-ID. Bei Wiederaufnahme den Status der Prüfprojekte und `tail -4 .local/admin/T32.log` ansehen. Nach Exit 0 die neuen Testnamen und Zahlen mit `python3 .local/admin/records.py T32` abgleichen und danach im selben Archiv M08 prüfen.
+
+### 24.12.2026 · T32 bestanden · M08 erneut in Prüfung
+
+- Stand 0ff19ab9 unter refs/aitf/admin-0ff19ab9. `python3 tools/dev.py check T32` im Archiv mit Exit 0. [139 Tests](T32-Admin.json) in 756,03 Sekunden. Acht Volumes, lokale Schlüssel und Konfiguration geprüft. Die [Einzelbelege für T32](T32-Admin.md) enthalten den Browservergleich. `python3 .AGENTS/tools/plan.py` bestätigt 353 von 353 Prüfzeilen im lokalen MVP. Menschliche Sichtprüfungen und externe Prüfungen unverändert offen.
+- `python3 tools/dev.py verify M08` läuft in .local/admin/0ff19ab9. Bei Wiederaufnahme `grep 'passed in' .local/admin/M08.log` und `docker compose ls` prüfen. Bei Exit 0 im Projektstamm `python3 .local/admin/audit.py` für die Bilanz und im geprüften Archiv `python3 abnahme/restore.py` ausführen. Vor Aktualisierung der Vorführung aktive Arbeit prüfen.
+
+### 25.12.2026 · M08 · Zwischenstand um Mitternacht
+
+- Im laufenden Archiv 0ff19ab9 sind die ersten fünf Gruppen mit 25, 43, 69, 81 und 92 Tests bestanden. M06 bis M08 stehen noch aus. Gesamtstand erst nach Abschluss von `python3 tools/dev.py verify M08` bewerten. Die Datei .local/admin/M08.log enthält die bisherigen Durchläufe. Testdaten bleiben von der lokalen Demo getrennt.
+
+### 25.12.2026 · [M08 abgeschlossen](M08-Admin.md)
+
+- Gesamtstand 0ff19ab9. `python3 tools/dev.py verify M08` im geprüften Archiv endete mit Exit 0. Alle acht Gruppen bestanden. `python3 .local/admin/audit.py` bestätigte die [687 Testausführungen](M08-Admin.json) einschließlich der Wiederholungen und die [353 Prüfzeilen](MVP-Testbilanz-Admin.csv). Davon 138 Erstprüfungen, 15 Erstprüfungen mit eingeschränktem Umfang und 200 Wiederholungen.
+- `python3 abnahme/restore.py` bestand mit Exit 0. [Getrennte Rücksicherung](M08-Admin-Wiederherstellung.json), erneute Zustellung und Berichtsvergleich bestanden. Keine aktive Sitzung oder laufende Arbeit vor dem Wechsel der lokalen Vorführung. Vorheriges Image unter aitf-m08:vor-admin-8e6566ba markiert. `python3 tools/dev.py demo M08` mit Exit 0. API und Portal HTTP 200. [Abgleich der Plattformmanifeste](M08-Admin-Images.json).
+- Zusätzliche Chromium-Prüfung mit .local/admin/live.py im Compose-Dienst tests mit Exit 0. Kontrollen für die Seitenleiste, Quellen, Parametereditor, Modellfelder, Skill-Checkboxen, Fristen und Startansicht. Kein horizontaler Seitenüberlauf bei 320, 390, 768 und 1440 Pixeln. Probesitzung abgemeldet.
+- [MVP-Abschluss](MVP-Abschluss.md) und [Wiederaufnahme](Wiederaufnahme.md) aktualisiert. Keine neue fachliche Blockade. Echte QS-Nachweise, menschliche Prüfung und produktive Freigabe weiterhin offen. Bei Fortsetzung zuerst `python3 .AGENTS/tools/plan.py` und `docker compose ls` prüfen. Der lokale Nachweisstand ist unter refs/aitf/admin-0ff19ab9-nachweise gesichert.
+
+### 25.12.2026 · T32 und M08 · GUI-Vorgaben nachgeführt
+
+- [Fachvorgaben](../01-soll/Anforderungen.md#layout-der-weboberfläche-access-020), [Modellzugänge](../01-soll/Anforderungen.md#anbieter-und-modelle), [MVP](../01-soll/MVP.md), [Ansichten](../01-soll/mockups/verwaltung/README.md) und [Schnittstellen](../02-architektur/Vertraege.md#weboberfläche-und-konfigurationszugriff) auf den Stand der lokalen Oberfläche gebracht. Die sieben betroffenen Kriterien behalten ihre IDs, damit die vorhandenen Nachweise zuordenbar bleiben.
+- T02, T05, T09, T21, T22 und die [Browserprüfung in T32](../03-teilziele/T32.md#gemeinsame-browserprüfung) präzisiert. Die Vorführungen [M03](../04-meilensteine/M03.md), [M06](../04-meilensteine/M06.md) und [M08](../04-meilensteine/M08.md) enthalten die zugehörigen Bedienwege. Prüfzahlen im T32-Blatt an das unveränderte Register angeglichen.
+- `python3 .AGENTS/tools/plan.py` meldet einen konsistenten Plan mit 206 Kriterien und 306 Pflichtwiederholungen. Der lokale Vergleich über `python3 .local/gui-definitionen/check.py` bestätigt fünf Menügruppen mit 16 Einträgen, drei Gruppen mit 16 Quellen und sechs Parameterbereiche im Vue-Code sowie identische Texte der sieben präzisierten Kriterien in den Arbeitsblättern.
+- Nur Dokumentation geändert. [T32](T32-Admin.md) und [M08](M08-Admin.md) beziehen sich weiterhin auf `0ff19ab9`. Keine neuen Testläufe oder Freigaben. Menschliche Sichtprüfung und reale QS-Nachweise bleiben offen. Lokaler Dokumentationsstand unter `refs/aitf/gui-definitionen-20261225`. Bei [Wiederaufnahme](Wiederaufnahme.md) zuerst `python3 .AGENTS/tools/plan.py` ausführen.

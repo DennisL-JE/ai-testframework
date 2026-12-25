@@ -857,11 +857,14 @@
     "milestone": "M08",
     "requirements": [
       "NFR-013",
-      "NFR-014"
+      "NFR-014",
+      "ACCESS-020"
     ],
     "first": [
       "NFR-013-A01",
-      "NFR-014-A01"
+      "NFR-014-A01",
+      "ACCESS-020-A01",
+      "ACCESS-020-A02"
     ],
     "repeat": [
       "EXEC-001-A01",

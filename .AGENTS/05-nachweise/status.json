@@ -157,7 +157,7 @@
     },
     "T32": {
       "status": "mvp_ok",
-      "evidence": ".AGENTS/05-nachweise/T32.md",
+      "evidence": ".AGENTS/05-nachweise/T32-Admin.md",
       "reason": ""
     }
   },
@@ -200,7 +200,7 @@
     "M08": {
       "demo": "bestanden",
       "sicht": "offen",
-      "evidence": ".AGENTS/05-nachweise/M08.md"
+      "evidence": ".AGENTS/05-nachweise/M08-Admin.md"
     }
   }
 }

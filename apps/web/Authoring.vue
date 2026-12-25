@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import {ref,computed,onBeforeUnmount} from 'vue'
 import {request,uuid} from './client'
 type Selection={environment:string,company:string,organization:string,channel:string,division:string}
@@ -60,6 +61,13 @@ async function run(action:string,id=''){
  }catch(e){error.value=(e as Error).message;waiting.value=false}
  finally{busy.value=false}
 }
+function openProposal(id:string){
+ if(!root.value||busy.value||waiting.value)return
+ root.value.open=true
+ root.value.scrollIntoView({block:'start'})
+ run('load',id)
+}
+defineExpose({openProposal})
 onBeforeUnmount(()=>clearTimeout(timer))
 </script>
 <template>
@@ -73,12 +81,12 @@ onBeforeUnmount(()=>clearTimeout(timer))
   <label>Fachlicher Ablauf<textarea rows="3" v-model="text" maxlength="16000" placeholder="Auftrag anzeigen und die Nummer mit der REST-Auskunft vergleichen."></textarea></label>
   <div class="grid">
     <label>Dokument oder OpenAPI-Datei<input type="file" accept=".docx,.pdf,.png,.jpg,.jpeg,.json" @change="file=($event.target as HTMLInputElement).files?.[0]"></label>
-    <label>Confluence-Seite<select v-model="page"><option value="">Keine</option><option value="100">100 · Auftragskontrolle</option><option value="101">101 · Beispiel mit Sollwert</option></select></label>
-    <label>Eigene Aufnahme<select v-model="recording"><option value="">Keine</option><option v-for="r in records" :key="r.id" :value="r.id">{{r.id.slice(0,8)}} · {{r.steps.length}} Aktionen</option></select></label>
+    <div class="linked-field"><label>Confluence-Seite<select v-model="page"><option value="">Keine</option><option value="100">100 · Auftragskontrolle</option><option value="101">101 · Beispiel mit Sollwert</option></select></label><SourceLink label="Confluence-Seite" source="Freigegebene Seiten der lokalen Confluence-Simulation."/></div>
+    <div class="linked-field"><label>Eigene Aufnahme<select v-model="recording"><option value="">Keine</option><option v-for="r in records" :key="r.id" :value="r.id">{{r.id.slice(0,8)}} · {{r.steps.length}} Aktionen</option></select></label><SourceLink kind="recordings" label="Eigene Aufnahme" @refresh="run('list')"/></div>
   </div>
   <p>DOCX, PDF, PNG, JPEG oder OpenAPI 3 als JSON bis 3 MB. Werte aus Abbildungen bitte bestätigen. Ungeprüfte Bildinhalte bleiben lokal.</p>
   <button :disabled="!(text.trim()||file||recording||page)" @click="run('generate')">Vorschlag erstellen</button>
-  <label v-if="items.length">Eigene Erstellungsstände<select :value="proposal?.id||''" @change="run('load',($event.target as HTMLSelectElement).value)"><option value="" disabled>Stand laden</option><option v-for="i in items" :key="i.id" :value="i.id">{{i.id.slice(0,8)}} · {{i.title}}</option></select></label>
+  <div class="linked-field" v-if="items.length"><label>Eigene Erstellungsstände<select :value="proposal?.id||''" @change="run('load',($event.target as HTMLSelectElement).value)"><option value="" disabled>Stand laden</option><option v-for="i in items" :key="i.id" :value="i.id">{{i.id.slice(0,8)}} · {{i.title}}</option></select></label><SourceLink label="Eigene Erstellungsstände" source="Eigene gespeicherte Vorschläge aus „Test mit KI entwerfen“."/></div>
   <p v-else>Keine Erstellungsstände vorhanden.</p>
  </fieldset>
  <template v-if="proposal">
@@ -91,9 +99,9 @@ onBeforeUnmount(()=>clearTimeout(timer))
     <form @submit.prevent="run('save')">
      <label>Prüfziel<input required maxlength="180" v-model="proposal.guide.description"></label>
      <div class="grid">
-       <label>UI-Bezug<select v-model="proposal.guide.field"><option value="id=number">Auftragsnummer · id=number</option></select></label>
+       <div class="linked-field"><label>UI-Bezug<select v-model="proposal.guide.field"><option value="id=number">Auftragsnummer · id=number</option></select></label><SourceLink label="UI-Bezug"/></div>
        <label>Erwartete Auftragsnummer<input required pattern="[0-9]{1,8}" v-model="proposal.guide.expected"></label>
-       <label>REST-Bezug<select v-model="proposal.guide.response"><option value="number">Auskunft · number</option></select></label>
+       <div class="linked-field"><label>REST-Bezug<select v-model="proposal.guide.response"><option value="number">Auskunft · number</option></select></label><SourceLink label="REST-Bezug"/></div>
        <label>Weitere Aktion<select v-model="proposal.guide.operation"><option value="lesen">Nur lesen</option><option value="anlegen">Auftrag anlegen</option><option value="löschen">Löschung prüfen</option></select></label>
      </div>
      <label><input type="checkbox" v-model="proposal.guide.rest"> Nummer per REST abgleichen</label>

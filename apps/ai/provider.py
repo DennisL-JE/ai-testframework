@@ -2,7 +2,9 @@
 
 from dataclasses import dataclass
 from typing import Any, Literal, Protocol, Self
+from urllib.parse import urlsplit
 
+from leitstand_rf.variants import Key
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from apps.api.security import vault
@@ -32,10 +34,10 @@ class Access(BaseModel):
     )
     name: str = Field(pattern=r"^[\p{L}0-9][\p{L}0-9 _-]{0,47}$")
     provider: Literal["OpenAI", "Amber Search"]
-    base: str
+    base: str = Field(min_length=1, max_length=512)
     version: Literal["v1"] = "v1"
-    model: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_.-]{1,79}$")
-    reference: Literal["model_key"] = "model_key"
+    model: str = Field(pattern=r"^[a-zA-Z0-9][a-zA-Z0-9_./:@+-]{0,199}$")
+    reference: Key = "model_key"
     active: bool = True
     input_bytes: int = Field(default=65536, ge=128, le=8000000)
     output_tokens: int = Field(default=1024, ge=8, le=64000)
@@ -50,8 +52,18 @@ class Access(BaseModel):
 
     @model_validator(mode="after")
     def location(self) -> Self:
-        if self.base != BASES[self.provider]:
-            raise ValueError("Im lokalen Profil sind nur Simulatoren verfügbar")
+        url = urlsplit(self.base)
+        if (
+            url.scheme not in ("http", "https")
+            or not url.hostname
+            or url.hostname.rstrip(".").lower().endswith(".invalid")
+            or url.username is not None
+            or url.port == 0
+            or any(c.isspace() or ord(c) < 32 or c in "?#\\" for c in self.base)
+        ):
+            raise ValueError(
+                "HTTP-Adresse ohne Anmeldedaten, Abfrage oder Fragment erforderlich"
+            )
         if (self.price_in is None) != (self.price_out is None) or (
             self.limit and self.price_in is None
         ):
@@ -80,6 +92,9 @@ class OpenAICompatible:
         import httpx2
         import openai
 
+        # Eine freie Konfigurationsadresse ist keine Freigabe für Netzwerkverkehr.
+        if access.base != BASES[access.provider] or access.reference != "model_key":
+            raise ProviderError(False)
         try:
             with openai.OpenAI(
                 api_key=vault.resolve(access.reference).value,

@@ -10,6 +10,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 Key = Annotated[str, Field(pattern=r"^[a-zA-Z][a-zA-Z0-9_-]{0,39}$")]
 Number = Annotated[str, Field(pattern=r"^[0-9]{1,8}$")]
 Site = Literal["QS-A", "QS-B"]
+Reference = Literal["sim-A", "sim-B", "model_key"]
+BUILTIN_REFERENCES: dict[str, Reference] = {
+    "model_key": "model_key",
+    "sim-A": "sim-A",
+    "sim-B": "sim-B",
+}
 
 
 class Model(BaseModel):
@@ -57,7 +63,7 @@ class Connection(Scoped):
 class Login(Scoped):
     kind: Literal["login"]
     connection: Key
-    reference: Literal["sim-A", "sim-B"]
+    reference: Key
     identity: Literal["http://qs-a:8000", "http://qs-b:8000"]
     method: Literal["manuell", "automatisch"]
     signal: Literal["Testkonto QS-A", "Testkonto QS-B"]
@@ -102,9 +108,17 @@ def dependencies(row):
 
 class Configuration(Model):
     rows: tuple[Row, ...] = Field(max_length=1000)
+    aliases: dict[Key, Reference] = Field(default_factory=dict, max_length=500)
+
+    @property
+    def references(self):
+        return BUILTIN_REFERENCES | self.aliases
 
     @model_validator(mode="after")
     def valid(self):
+        if self.aliases.keys() & BUILTIN_REFERENCES.keys():
+            raise ValueError("Vorgegebene Referenzen dürfen nicht überschrieben werden")
+        references = self.references
         index = {row.key: row for row in self.rows}
         if len(index) != len(self.rows):
             raise ValueError("Kennung mehrfach vergeben")
@@ -133,7 +147,7 @@ class Configuration(Model):
                         not isinstance(con, Connection)
                         or (row.environment, row.app) != (con.environment, con.app)
                         or row.identity != target
-                        or row.reference != "sim-" + env.site[-1]
+                        or references.get(row.reference) != "sim-" + env.site[-1]
                         or row.signal != "Testkonto " + env.site
                     ):
                         raise ValueError("Loginprofil gehört nicht zu dieser Umgebung")
@@ -208,7 +222,10 @@ def select(config: Configuration, revision: str, choice: Choice, apps: list[str]
         site=env.site,
         applications=applications,
         connections=cons,
-        profiles=profiles,
+        profiles=tuple(
+            r.model_copy(update={"reference": config.references[r.reference]})
+            for r in profiles
+        ),
         parameters=tuple(r for r in rows if isinstance(r, Parameter) and r.app in apps),
     )
 

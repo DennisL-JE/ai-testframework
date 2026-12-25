@@ -10,6 +10,7 @@ Der MVP ist die erste produktiv nutzbare Ausbaustufe. Die Anforderungen bleiben 
 | Ausführung | Ausschließlich seriell. Reguläre Läufe: eine Warteschlange, ein Runner, ein Robot-Prozess zur Zeit. Proben und Dry-Run laufen getrennt davon in einer eigenen Warteschlange mit ebenfalls einem Prozess zur Zeit. KI-Hintergrundjobs laufen daneben |
 | Auswertung | Dashboards und Reports mit Metabase, kuratierte Sichten, vier Dashboards |
 | Anmeldung | Lokale Benutzer mit zwei Rollen. Entra ID ist nur als Adapterschnittstelle vorbereitet |
+| Weboberfläche | [Grundlayout und Bedienregeln](Anforderungen.md#layout-der-weboberfläche-access-020) ab T02. Gemeinsame Kopfleiste mit Suche, Agenten und Profil. Fünf einzeln klappbare Menügruppen für Admins, nur der Arbeitsbereich für Fachanwender. Zentrale Definitionen und direkter Quellenzugriff am Feld |
 | Browser-Sitzung | Live-Ansicht, Steuerung übernehmen und MFA-Übergabe |
 | Zielsysteme | Echte QS-Anwendungen SAP Fiori und Salesforce, lesend und schreibend, eine Umgebung. Anmeldung über M365 mit MFA per Authenticator-App (Zahlenabgleich oder Code) |
 | Anmeldung in QS | Jeder Lauf verlangt eine neue manuelle MFA-Bestätigung. Es werden keine Browsersitzungen für Folgeläufe gespeichert. YubiKey und andere Hardware-Schlüssel sind mit der Fernsteuerung nicht nutzbar. Testkonten müssen Authenticator-App oder Code erlauben |
@@ -37,7 +38,7 @@ Diese Bausteine sind jetzt günstig und später teuer. Sie gelten unabhängig vo
 |---|---|
 | T01–T04 | Vollständig. Dazu Live-Gateway, Steuerung übernehmen und MFA-Übergabe |
 | T05–T08 | Vollständig. Freigabe: Fachanwender legt vor, Admin gibt frei, Admin aktiviert direkt. Die angeforderte Fachprüfung bleibt als Datenfeld. Metabase-Konten und technisches Konto kommen in T08 |
-| T09 | Eine Variante je Start. Auswahl von Buchungskreis und Vertriebsbereich mit Vorauswahl und Validierung. Mehrfachauswahl und Auswahlkorb später |
+| T09 | [Parameterverwaltung](Anforderungen.md#parameter-verwalten) mit sechs sichtbaren Bereichen, Filter, Detailansicht, Zuordnungsprüfung und Git-Speicherung. Eine Variante je Start. Auswahl von Buchungskreis und Vertriebsbereich mit Vorauswahl und Validierung. Mehrfachauswahl und Auswahlkorb später |
 | T10 | Vollständig. Scopes mit Abhängigkeiten, Datenübergabe und Quellwahl, serielle Reihenfolge |
 | T11 | Reduziert auf Warteschlange, einen Prozess, `--exitonfailure`, Timeout, geordneten Abbruch, Neustart mit neuen IDs und Laufdauergrenze. Parallelität und Reservierung zwischen Läufen entfallen |
 | T12 | Entfällt bis auf die Ausführbarkeit jeder Suite per Robot-CLI aus Git. Zeitplan, Deployment-Auslöser und CI-Ergebnisimport folgen später |
@@ -47,10 +48,10 @@ Diese Bausteine sind jetzt günstig und später teuer. Sie gelten unabhängig vo
 | T16 | Nur Erkennung eines verlorenen Runners mit technischem Abbruch. Kein Ergebnispuffer bei Datenbankausfall |
 | T17–T19 | Vollständig bis auf die Verdichtung in Kennzahlen. Datenklassen, Ablaufdatum und tägliche Löschung gehören dazu |
 | T20 | Entfällt. Ereignisse werden erfasst |
-| T21–T24 | Vollständig mit einer Adapterfamilie (OpenAI-kompatibel für OpenAI und Amber Search). Anthropic folgt später |
+| T21–T24 | Vollständig mit einer Adapterfamilie (OpenAI-kompatibel für OpenAI und Amber Search). [Modellzugänge](Anforderungen.md#anbieter-und-modelle) mit Freitext für Endpunkt und Modellkennung, passenden Geheimnisreferenzen und Checkboxen je Skill. Anthropic folgt später |
 | T25, T27, T28 | Vollständig einschließlich Jira und aller Lesequellen der Fehleranalyse |
 | T26 | Entfällt |
-| T29–T32 | Nur Gesundheitsprüfung und Neustart der Dienste, automatische Migrationen, ein Sicherungsskript mit dokumentierter Wiederherstellung und die Erkennung eines verlorenen Runners |
+| T29–T32 | Gesamtprüfung der Weboberfläche (ACCESS-020) in T32. Im Betrieb beschränkt auf Gesundheitsprüfung und Neustart der Dienste, automatische Migrationen, ein Sicherungsskript mit dokumentierter Wiederherstellung und die Erkennung eines verlorenen Runners |
 
 ## KI im MVP
 - Erstellen aus Dokumenten per Upload (Word, PDF, Bilder) und aus Confluence lesend

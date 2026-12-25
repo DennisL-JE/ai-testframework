@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import {ref} from 'vue'
 import {request} from './client'
 const props=defineProps<{revision:string,resources:string[]}>()
@@ -35,7 +36,7 @@ defineExpose({inspect})
   <summary>Verhalten suchen und Änderungen prüfen</summary>
   <form class="row" @submit.prevent="run">
     <label>Analyse<select v-model="operation" :disabled="busy" @change="result=undefined"><option>Suche</option><option>Auswirkung</option></select></label>
-    <label v-if="operation==='Auswirkung'">Regel oder Ressource<select v-model="target" :disabled="busy" @change="result=undefined"><option>SF-Auftragsbezug</option><option v-for="file in resources" :key="file">{{file}}</option></select></label>
+    <div class="linked-field" v-if="operation==='Auswirkung'"><label>Regel oder Ressource<select v-model="target" :disabled="busy" @change="result=undefined"><option>SF-Auftragsbezug</option><option v-for="file in resources" :key="file">{{file}}</option></select></label><SourceLink label="Regel oder Ressource" source="Regeln und Ressourcen der aktuellen Katalogversion."/></div>
     <label>{{operation==='Suche'?'Gesuchtes Verhalten':'Geplante Änderung'}}<input v-model.trim="query" required minlength="2" maxlength="400" :disabled="busy" @input="result=undefined"></label>
     <button :disabled="busy||query.length<2">Analysieren</button>
   </form>

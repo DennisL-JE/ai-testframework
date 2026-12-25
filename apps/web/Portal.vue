@@ -1,31 +1,24 @@
 <script setup lang="ts">
 import {onMounted,ref} from 'vue'
 import {request,type User} from './client'
-import Parameters from "./Parameters.vue"
-import Drafts from "./Drafts.vue"
-import ServiceHealth from './ServiceHealth.vue'
-import Catalog from "./Catalog.vue"
-import Records from './Records.vue'
-import Runs from './Runs.vue'
-import Accounts from './Accounts.vue'
-defineProps<{timezone:string}>()
+import Workspace from './Workspace.vue'
+defineProps<{timezone:string,title:string,version:string}>()
 const user=ref<User>()
 const name=ref('')
 const password=ref('')
 const error=ref('')
-const records=ref(false)
-const admin=ref(false)
-const settings=ref(false)
-const drafts=ref(false)
-const catalog=ref(false)
 const busy=ref(true)
-window.addEventListener('signed-out',()=>{user.value=undefined;records.value=false;admin.value=false;catalog.value=false;drafts.value=false;settings.value=false})
+function reset(){
+  user.value=undefined
+  error.value=name.value=password.value=''
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search)
+}
+window.addEventListener('signed-out',()=>{if(user.value)reset()})
 onMounted(async()=>{
   try {user.value=await request<User>('session')}
   catch {user.value=undefined}
   finally {busy.value=false}
 })
-function openProbe(id:string){location.hash=id;drafts.value=false}
 async function login(){
   error.value=''
   busy.value=true
@@ -34,12 +27,16 @@ async function login(){
   finally{busy.value=false;password.value=''}
 }
 async function logout(){
-  try{await request('session','DELETE');user.value=undefined;records.value=false;admin.value=false;catalog.value=false;drafts.value=false;settings.value=false}
+  try{await request('session','DELETE');reset()}
   catch(e){error.value=(e as Error).message}
 }
 </script>
 <template>
-<section v-if="!user" class="login">
+<Workspace v-if="user" :user="user" :timezone="timezone" :title="title" :version="version" :error="error" @logout="logout"/>
+<template v-else>
+<header><div class="wrap"><b><span class="mark">✓</span> {{title}}</b><span>Lokale Demo</span></div></header>
+<main class="wrap">
+<section class="login">
   <div class="intro">
     <small>ROBOT FRAMEWORK</small>
     <h1>Testumgebung</h1>
@@ -54,22 +51,7 @@ async function logout(){
     <button :disabled="busy">{{busy?'Bitte warten …':'Anmelden'}}</button>
   </form>
 </section>
-<template v-else>
-  <nav class="row primary" aria-label="Hauptmenü">
-    <b class="identity"><span aria-hidden="true">{{user.name.slice(0,1).toUpperCase()}}</span>{{user.name}} · {{user.role}}</b>
-    <button class="secondary" @click="records=false;settings=false;catalog=!catalog;admin=false;drafts=false">{{catalog?'Testläufe':'Testkatalog'}}</button>
-    <button class="secondary" @click="records=false;settings=false;drafts=!drafts;admin=false;catalog=false">{{drafts?'Zur Laufansicht':'Entwürfe'}}</button>
-    <button class="secondary" v-if="user.role==='Admin'" @click="records=false;settings=false;admin=!admin;catalog=false;drafts=false">{{admin?'Zur Übersicht':'Benutzer verwalten'}}</button>
-    <button class="secondary" v-if="user.role==='Admin'" @click="records=false;settings=!settings;admin=catalog=drafts=false">{{settings?'Zu Testläufen':'Parameter verwalten'}}</button>
-    <button class="secondary" v-if="user.role==='Admin'" @click="records=!records;settings=admin=catalog=drafts=false">{{records?'Zur Laufübersicht':'Erzeugte Daten'}}</button>
-    <button class="secondary exit" @click="logout">Abmelden</button>
-  </nav>
-  <ServiceHealth v-if="user.role==='Admin'"/>
-  <Records v-if="records" :timezone="timezone"/>
-  <Parameters v-else-if="settings"/>
-  <Accounts v-else-if="admin" :actor="user"/>
-  <Drafts v-else-if="drafts" @probe="openProbe" :user="user"/>
-  <Catalog v-else-if="catalog" :admin="user.role==='Admin'"/>
-  <Runs v-else :user="user" :timezone="timezone"/>
+<footer>Version {{version}} · {{timezone}} <span>● Betriebsbereit</span></footer>
+</main>
 </template>
 </template>

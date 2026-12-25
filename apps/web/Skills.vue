@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import {ref,computed,onMounted} from 'vue'
 import {request} from './client'
 type Skill={name:string,purpose:string,agent:string|null,mode:string,images:boolean,sources:string[]}
@@ -45,8 +46,7 @@ function restrict(){
 onMounted(()=>run())
 </script>
 <template>
-<details>
- <summary>Skills und Lesequellen</summary>
+<section class="config-page"><h1>Skills und Lesequellen</h1>
  <p v-if="busy||notice" role="status">{{busy?'Skill-Stand wird verarbeitet …':notice}}</p>
  <p v-if="error" role="alert">{{error}}</p>
  <button class="secondary" :disabled="busy" @click="run()">Aus Git laden</button>
@@ -56,14 +56,14 @@ onMounted(()=>run())
   <label v-for="(app,key) in data.sources" :key="key"><input type="checkbox" v-model="data.table.sources" :value="key" @change="restrict"> {{app}} · {{key}}</label>
   <h3>Skill bearbeiten</h3>
   <div class="row">
-    <label>Fähigkeit auswählen<select v-model="selected" @change="outcome=undefined"><option v-for="(item,i) in data.table.skills" :key="i" :value="i">{{item.name}}</option></select></label>
+    <div class="linked-field"><label>Fähigkeit auswählen<select v-model="selected" @change="outcome=undefined"><option v-for="(item,i) in data.table.skills" :key="i" :value="i">{{item.name}}</option></select></label><SourceLink label="Fähigkeit auswählen" source="Diese Liste stammt aus dem Skill-Repository. Mit „Skill duplizieren“ legen Sie hier eine weitere Fähigkeit an."/></div>
     <button class="secondary" @click="copy">Skill duplizieren</button>
   </div>
   <form @submit.prevent="run('save')">
    <label>Skillname<input v-model="skill.name" maxlength="48" required></label>
    <label>Zweck<textarea v-model="skill.purpose" required maxlength="600"></textarea></label>
    <label>Interpretationsspielraum<select v-model="skill.mode"><option>streng</option><option>Vorschläge</option></select></label>
-   <label>Agent zuweisen<select v-model="skill.agent" @change="assign"><option :value="null">Nicht zugeordnet</option><option v-for="a in data.agents" :key="a">{{a}}</option></select></label>
+   <div class="linked-field"><label>Agent zuweisen<select v-model="skill.agent" @change="assign"><option :value="null">Nicht zugeordnet</option><option v-for="a in data.agents" :key="a">{{a}}</option></select></label><SourceLink label="Agent zuweisen" source="Verfügbare Agenten des KI-Gateways. Die Zuordnung ist im Skill-Editor änderbar."/></div>
    <p>Die Zuordnung ersetzt die bisherige Fähigkeit dieses Agenten. Eine Kopie benötigt eine eigene Modellzuordnung.</p>
    <label><input type="checkbox" v-model="skill.images"> Bildfähigkeit erforderlich</label>
    <p v-if="!data.table.sources.length">Noch keine Lesequelle eingebunden.</p>
@@ -78,7 +78,7 @@ onMounted(()=>run())
   <p v-if="outcome">{{outcome.status}} · {{outcome.source}} {{outcome.answer}} · {{outcome.revision.slice(0,10)}}</p>
   <p v-if="outcome?.suggestion">Unbestätigter Vorschlag · {{outcome.suggestion}}</p>
  </fieldset>
-</details>
+</section>
 </template>
 <style scoped>
 fieldset{min-width:0;padding:1rem 0;border:0}

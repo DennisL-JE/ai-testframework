@@ -1,0 +1,23 @@
+[
+  {
+    "step": "T32",
+    "build": "ohqacs6wh6wnix1uikwx7qpxn",
+    "manifest": "sha256:bd1186b9686ab19f3482845a1635579d8d6f2cdf98df984ea0e558efedffc426",
+    "config": "sha256:0b0d13d828874ab6371a8b21b4be084931bd7a82c2c1a3af712f5604eb5ae027",
+    "manifest list": "sha256:99191286d03357691f77f194e336d656e05dae5c79d3bb44b7016349b1a7b8ed"
+  },
+  {
+    "step": "M08",
+    "build": "yklwu1zai8zswpcnymyq8akzn",
+    "manifest": "sha256:bd1186b9686ab19f3482845a1635579d8d6f2cdf98df984ea0e558efedffc426",
+    "config": "sha256:0b0d13d828874ab6371a8b21b4be084931bd7a82c2c1a3af712f5604eb5ae027",
+    "manifest list": "sha256:ca91b838faa5f686db086fc065175cc90f410fbbf70821b62b5a140e6d81087e"
+  },
+  {
+    "step": "demo",
+    "build": "usqdmz2qjnpmuedvkqqnvbvza",
+    "manifest": "sha256:bd1186b9686ab19f3482845a1635579d8d6f2cdf98df984ea0e558efedffc426",
+    "config": "sha256:0b0d13d828874ab6371a8b21b4be084931bd7a82c2c1a3af712f5604eb5ae027",
+    "manifest list": "sha256:ead9406dbbfeb3e7ef4daa5361529f51e3c9cf0c88da38d2e6b69bd297c1b66e"
+  }
+]

@@ -1,10 +1,10 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import {ref,onUnmounted} from 'vue'
 import {request} from './client'
 const props=defineProps<{cause:string,admin:boolean}>()
 type Ticket={key:string,status:string,title:string,url:string,similarity:number}
 type Draft={id:string,state:string,kind:string,validation?:string,revision?:string,response?:string,draft:{title:string,body:string,diff?:string,enabled?:boolean,matches:Ticket[]}}
-type Job={id:string,owner_name:string,action:{title:string,body:string}}
 const item=ref<Draft>()
 const title=ref('')
 const body=ref('')
@@ -12,7 +12,6 @@ const operation=ref('')
 const ticket=ref('')
 const loading=ref(false)
 const message=ref('')
-const inbox=ref<Job[]>()
 let disposed=false,timer:number
 async function run(fn:()=>Promise<void>){
   loading.value=true
@@ -41,10 +40,6 @@ async function decide(approved:boolean){
   if(!item.value)return
   const action=approved?{approved,operation:operation.value,key:operation.value==='Ergänzen'||operation.value==='Verknüpfen'?ticket.value:undefined,title:title.value,body:body.value}:{approved}
   poll(await request<Draft>('followup/drafts/'+item.value.id,'POST',action))
-}
-async function toggle(enabled:boolean){
-  await request('followup/write','PUT',{enabled})
-  message.value=enabled?'Jira-Schreibzugang lokal aktiviert. Für jede Aktion ist eine neue Bestätigung nötig.':'Jira-Schreibzugang gesperrt.'
 }
 const validation:Record<string,string>={passed:'Entwurfsprüfung bestanden',policy:'Import nicht zugelassen',lint:'Robocop meldet Fehler',dryrun:'Dry-Run fehlgeschlagen',error:'Prüfung abgebrochen',queued:'Prüfung vorgemerkt',running:'Prüfung läuft'}
 onUnmounted(()=>{disposed=true;clearTimeout(timer)})
@@ -77,7 +72,7 @@ onUnmounted(()=>{disposed=true;clearTimeout(timer)})
             </p>
             <p v-if="!item.draft.enabled">Jira-Schreibzugang gesperrt. Nach Aktivierung die Suche erneut starten.</p>
             <label>Jira-Aktion<select v-model="operation"><option>Anlegen</option><option v-if="item.draft.matches.length">Ergänzen</option><option v-if="item.draft.matches.length">Verknüpfen</option></select></label>
-            <label v-if="operation!=='Anlegen'">Offenes Ticket<select v-model="ticket"><option disabled value="">Auswählen</option><option v-for="entry in item.draft.matches" :key="entry.key">{{entry.key}}</option></select></label>
+            <div class="linked-field" v-if="operation!=='Anlegen'"><label>Offenes Ticket<select v-model="ticket"><option disabled value="">Auswählen</option><option v-for="entry in item.draft.matches" :key="entry.key">{{entry.key}}</option></select></label><SourceLink label="Offenes Ticket" source="Passende offene Tickets des lokalen Jira-Simulators."/></div>
           </template>
           <label>Betreff<input v-model.trim="title" maxlength="200"></label>
           <label>Auftrag und Belege<textarea rows="5" v-model.trim="body" maxlength="4000"></textarea></label>
@@ -91,16 +86,6 @@ onUnmounted(()=>{disposed=true;clearTimeout(timer)})
       <a v-if="item.response" :href="'/api/v1/followup/tickets/'+item.response" target="_blank" rel="noopener">Ticket {{item.response}}</a>
       <p v-if="item.state==='Ausgang ungeklärt'">Jira prüfen. Keine automatische Wiederholung.</p>
     </template>
-    <details v-if="admin">
-      <summary>Entwicklungseingang und Jira-Zugang</summary>
-      <div class="row">
-        <button class="secondary" @click="run(async()=>{inbox=await request<Job[]>('followup/inbox')})">Eingang öffnen</button>
-        <button class="secondary" @click="run(()=>toggle(true))">Jira-Schreibzugang aktivieren</button>
-        <button class="secondary" @click="run(()=>toggle(false))">Jira-Schreibzugang sperren</button>
-      </div>
-      <p v-if="inbox&&!inbox.length">Noch keine Übergaben.</p>
-      <article v-for="job in inbox" :key="job.id"><b>{{job.action.title}} · {{job.owner_name}}</b><p>{{job.action.body}}</p></article>
-    </details>
   </fieldset>
 </details>
 </template>

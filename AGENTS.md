@@ -32,6 +32,7 @@ Für das fachliche Verhalten gelten die Anforderungen. Für technische Entscheid
 ## Orientierung
 
 - [MVP-Definition](.AGENTS/01-soll/MVP.md)
+- [Mockups der Weboberfläche](.AGENTS/01-soll/mockups/README.md)
 - [Technische Architektur](.AGENTS/02-architektur/Technische_Architektur.md)
 - [Produktauswahl](.AGENTS/02-architektur/Produktauswahl.md)
 - [Wiederholungsregister](.AGENTS/05-nachweise/Wiederholungen.csv)

@@ -1,0 +1,354 @@
+Teilziel,Kriterium,Stufe,Register,Lokal,Testpfad,Beleg,Stand,Einträge in M08-Layout.json ab 1
+T01,NFR-007-A01,MVP,Kriterien,bestanden,tests/test_T01.py,.AGENTS/05-nachweise/T01.md,8e6566ba,549 550
+T02,ACCESS-001-A01,MVP,Kriterien,bestanden,tests/test_T02.py,.AGENTS/05-nachweise/T02.md,8e6566ba,551
+T02,ACCESS-001-A02,MVP,Kriterien,bestanden,tests/test_T02.py,.AGENTS/05-nachweise/T02.md,8e6566ba,552
+T02,ACCESS-009-A01,MVP,Kriterien,bestanden,tests/test_T02.py,.AGENTS/05-nachweise/T02.md,8e6566ba,553
+T03,EXEC-001-A01,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,554
+T03,EXEC-002-A01,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,555
+T03,EXEC-008-A01,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,556
+T03,EXEC-033-A01,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,557
+T03,EXEC-033-A02,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,558
+T03,EXEC-033-A03,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,559
+T03,MANAGE-003-A02,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,560
+T03,MANAGE-007-A01,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,561
+T03,REPORT-001-A01,MVP,Kriterien,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T03.md,8e6566ba,562
+T04,CREATE-011-A02,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,570
+T04,EXEC-032-A01,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,565
+T04,EXEC-032-A02,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,565
+T04,EXEC-032-A03,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,566 572
+T04,EXEC-032-A04,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,567
+T04,EXEC-032-A05,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,566
+T04,EXEC-032-A08,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,566
+T04,EXEC-032-A09,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,566
+T04,EXEC-032-A12,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,568
+T04,EXEC-032-A13,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,568 571
+T04,EXEC-033-A01,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,565
+T04,REPORT-006-A01,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,569
+T04,REPORT-008-A01,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,565
+T04,REPORT-011-A01,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,563
+T04,REPORT-011-A03,MVP,Kriterien,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T04.md,8e6566ba,564
+T05,MANAGE-001-A01,MVP,Kriterien,bestanden,tests/test_T05.py,.AGENTS/05-nachweise/T05.md,8e6566ba,574
+T05,MANAGE-002-A01,MVP,Kriterien,bestanden,tests/test_T05.py,.AGENTS/05-nachweise/T05.md,8e6566ba,575
+T05,MANAGE-008-A01,MVP,Kriterien,bestanden,tests/test_T05.py,.AGENTS/05-nachweise/T05.md,8e6566ba,576
+T05,MANAGE-009-A01,MVP,Kriterien,bestanden,tests/test_T05.py,.AGENTS/05-nachweise/T05.md,8e6566ba,577
+T06,CREATE-009-A01,MVP,Kriterien,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T06.md,8e6566ba,578
+T06,CREATE-009-A02,MVP,Kriterien,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T06.md,8e6566ba,579
+T06,CREATE-011-A01,MVP,Kriterien,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T06.md,8e6566ba,580
+T06,CREATE-012-A01,MVP,Kriterien,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T06.md,8e6566ba,581
+T06,CREATE-013-A01,MVP,Kriterien,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T06.md,8e6566ba,582
+T07,MANAGE-003-A01,MVP,Kriterien,bestanden,tests/test_T07.py,.AGENTS/05-nachweise/T07.md,8e6566ba,583
+T07,MANAGE-003-A02,MVP,Wiederholungen,bestanden,tests/test_T07.py,.AGENTS/05-nachweise/T07.md,8e6566ba,585
+T07,MANAGE-010-A01,MVP,Kriterien,bestanden,tests/test_T07.py,.AGENTS/05-nachweise/T07.md,8e6566ba,584
+T08,ACCESS-002-A02,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,586
+T08,ACCESS-002-A03,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,589
+T08,ACCESS-003-A02,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,589
+T08,EXEC-032-A02,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,589
+T08,EXEC-032-A05,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,589
+T08,EXEC-032-A12,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,589
+T08,MANAGE-011-A01,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,586
+T08,MANAGE-012-A01,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,587
+T08,MANAGE-014-A01,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,588
+T08,MANAGE-014-A02,teilweise,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,588
+T08,MANAGE-015-A01,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,587
+T08,REPORT-004-A02,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,590
+T08,REPORT-004-A03,MVP,Kriterien,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T08.md,8e6566ba,591
+T09,ACCESS-002-A02,MVP,Wiederholungen,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T09.md,8e6566ba,593
+T09,EXEC-017-A01,MVP,Kriterien,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T09.md,8e6566ba,592
+T09,EXEC-017-A02,MVP,Kriterien,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T09.md,8e6566ba,593
+T09,EXEC-018-A01,MVP,Kriterien,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T09.md,8e6566ba,592
+T09,EXEC-019-A01,MVP,Kriterien,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T09.md,8e6566ba,594 595
+T09,EXEC-022-A01,teilweise,Kriterien,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T09.md,8e6566ba,594
+T09,EXEC-033-A01,MVP,Wiederholungen,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T09.md,8e6566ba,592
+T10,EXEC-004-A01,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,596
+T10,EXEC-005-A01,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,598 599
+T10,EXEC-005-A02,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,597
+T10,EXEC-005-A03,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,597 600 601 603
+T10,EXEC-005-A04,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,597 600 601
+T10,EXEC-005-A05,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,597 598 599
+T10,EXEC-007-A01,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,596
+T10,EXEC-015-A01,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,598 599
+T10,EXEC-016-A01,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,597
+T10,EXEC-016-A02,MVP,Kriterien,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,597 602
+T10,EXEC-033-A01,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,598 599
+T10,EXEC-033-A03,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T10.md,8e6566ba,597 600 601 602
+T11,EXEC-003-A01,teilweise,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,606
+T11,EXEC-016-A03,MVP,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,604 612
+T11,EXEC-016-A04,MVP,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,604 607 611
+T11,EXEC-023-A01,teilweise,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,604 611 613
+T11,EXEC-025-A01,MVP,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,607 609 614
+T11,EXEC-025-A02,MVP,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,607 615
+T11,EXEC-028-A01,MVP,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,606
+T11,EXEC-029-A01,MVP,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,606
+T11,EXEC-032-A01,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,605 610
+T11,EXEC-032-A04,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,605
+T11,EXEC-032-A05,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,605 610
+T11,EXEC-032-A08,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,605 610
+T11,EXEC-032-A11,MVP,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,605
+T11,EXEC-032-A12,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,605 610
+T11,EXEC-033-A01,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,606 613
+T11,EXEC-033-A02,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,604 611 613
+T11,EXEC-033-A03,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,604 608 612
+T11,REPORT-011-A02,MVP,Kriterien,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T11.md,8e6566ba,608
+T12,ACCESS-004-A01,teilweise,Kriterien,bestanden,tests/test_T12.py,.AGENTS/05-nachweise/T12.md,8e6566ba,616
+T12,EXEC-009-A01,teilweise,Kriterien,bestanden,tests/test_T12.py,.AGENTS/05-nachweise/T12.md,8e6566ba,617
+T13,EXEC-011-A01,MVP,Kriterien,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T13.md,8e6566ba,618
+T13,EXEC-012-A01,MVP,Kriterien,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T13.md,8e6566ba,619
+T13,EXEC-014-A01,MVP,Kriterien,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T13.md,8e6566ba,618 619
+T13,MANAGE-003-A02,MVP,Wiederholungen,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T13.md,8e6566ba,620 621
+T13,REPORT-010-A01,MVP,Kriterien,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T13.md,8e6566ba,619 620
+T14,EXEC-027-A01,teilweise,Kriterien,bestanden,tests/test_T14.py,.AGENTS/05-nachweise/T14.md,8e6566ba,622 625
+T14,EXEC-027-A02,MVP,Kriterien,bestanden,tests/test_T14.py,.AGENTS/05-nachweise/T14.md,8e6566ba,622 624
+T14,EXEC-027-A03,MVP,Kriterien,bestanden,tests/test_T14.py,.AGENTS/05-nachweise/T14.md,8e6566ba,623
+T15,CREATE-014-A01,teilweise,Kriterien,bestanden,tests/test_T15.py,.AGENTS/05-nachweise/T15.md,8e6566ba,627
+T15,EXEC-030-A02,MVP,Kriterien,bestanden,tests/test_T15.py,.AGENTS/05-nachweise/T15.md,8e6566ba,626 628
+T16,EXEC-032-A04,MVP,Wiederholungen,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T16.md,8e6566ba,629
+T16,EXEC-032-A08,MVP,Wiederholungen,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T16.md,8e6566ba,629
+T16,EXEC-033-A01,MVP,Wiederholungen,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T16.md,8e6566ba,629
+T16,EXEC-033-A02,MVP,Wiederholungen,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T16.md,8e6566ba,629
+T16,EXEC-033-A03,MVP,Wiederholungen,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T16.md,8e6566ba,629
+T16,NFR-004-A01,teilweise,Kriterien,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T16.md,8e6566ba,629
+T16,NFR-006-A01,teilweise,Kriterien,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T16.md,8e6566ba,629
+T16,REPORT-011-A01,MVP,Wiederholungen,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T16.md,8e6566ba,629
+T17,EXEC-033-A02,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,632
+T17,EXEC-033-A03,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,632 633
+T17,REPORT-007-A01,MVP,Kriterien,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,632
+T17,REPORT-007-A02,MVP,Kriterien,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,630
+T17,REPORT-007-A03,MVP,Kriterien,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,630
+T17,REPORT-011-A02,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,633
+T17,REPORT-012-A01,MVP,Kriterien,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,631
+T17,REPORT-012-A02,MVP,Kriterien,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,631 633
+T17,REPORT-012-A03,MVP,Kriterien,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T17.md,8e6566ba,631
+T18,MANAGE-003-A02,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,637 638
+T18,REPORT-002-A01,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,637
+T18,REPORT-002-A02,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,636
+T18,REPORT-003-A01,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,637
+T18,REPORT-004-A01,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,637
+T18,REPORT-004-A02,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,637
+T18,REPORT-005-A02,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,634
+T18,REPORT-010-A02,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,636
+T18,REPORT-013-A01,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,638
+T18,REPORT-014-A01,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,635 638
+T18,REPORT-014-A02,MVP,Kriterien,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T18.md,8e6566ba,635
+T19,REPORT-015-A01,teilweise,Kriterien,bestanden,tests/test_T19.py,.AGENTS/05-nachweise/T19.md,8e6566ba,639
+T19,REPORT-015-A02,teilweise,Kriterien,bestanden,tests/test_T19.py,.AGENTS/05-nachweise/T19.md,8e6566ba,640
+T19,REPORT-017-A01,MVP,Kriterien,bestanden,tests/test_T19.py,.AGENTS/05-nachweise/T19.md,8e6566ba,640
+T21,ACCESS-010-A01,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,643
+T21,ACCESS-011-A01,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,643 646
+T21,ACCESS-014-A01,teilweise,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,642
+T21,ACCESS-015-A01,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,641 648
+T21,ACCESS-016-A01,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,642
+T21,ACCESS-017-A01,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,641
+T21,ACCESS-017-A02,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,643 646
+T21,ACCESS-018-A01,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,642
+T21,ACCESS-019-A01,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,642
+T21,EXEC-032-A03,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,644 645
+T21,EXEC-032-A06,MVP,Kriterien,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,644 645
+T21,EXEC-032-A09,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T21.md,8e6566ba,644 645
+T22,ACCESS-002-A02,MVP,Wiederholungen,bestanden,tests/test_T22.py,.AGENTS/05-nachweise/T22.md,8e6566ba,649
+T22,ACCESS-012-A01,MVP,Kriterien,bestanden,tests/test_T22.py,.AGENTS/05-nachweise/T22.md,8e6566ba,649
+T22,ACCESS-013-A01,MVP,Kriterien,bestanden,tests/test_T22.py,.AGENTS/05-nachweise/T22.md,8e6566ba,650
+T23,CREATE-003-A01,MVP,Kriterien,bestanden,tests/test_T23.py,.AGENTS/05-nachweise/T23.md,8e6566ba,651 652
+T23,CREATE-004-A01,MVP,Kriterien,bestanden,tests/test_T23.py,.AGENTS/05-nachweise/T23.md,8e6566ba,651
+T23,EXEC-032-A09,MVP,Wiederholungen,bestanden,tests/test_T23.py,.AGENTS/05-nachweise/T23.md,8e6566ba,651
+T24,ACCESS-002-A02,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,655
+T24,ACCESS-003-A01,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,655 656
+T24,ACCESS-003-A02,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,655
+T24,CREATE-001-A01,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,654 658
+T24,CREATE-002-A01,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,654
+T24,CREATE-005-A01,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,654
+T24,CREATE-006-A01,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,654
+T24,CREATE-007-A01,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,654
+T24,CREATE-010-A01,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653 656 658
+T24,CREATE-010-A02,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,655
+T24,CREATE-010-A03,MVP,Kriterien,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653
+T24,EXEC-032-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653
+T24,EXEC-032-A02,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653
+T24,EXEC-032-A03,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653 658
+T24,EXEC-032-A04,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,657
+T24,EXEC-032-A05,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653
+T24,EXEC-032-A06,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,657
+T24,EXEC-032-A08,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653
+T24,EXEC-032-A09,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653 657
+T24,EXEC-032-A12,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,656
+T24,EXEC-033-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653
+T24,MANAGE-003-A02,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T24.md,8e6566ba,653
+T25,MANAGE-004-A01,MVP,Kriterien,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,659
+T25,MANAGE-005-A01,MVP,Kriterien,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,659
+T25,MANAGE-006-A01,MVP,Kriterien,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,659
+T25,REPORT-004-A02,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,662
+T25,REPORT-005-A01,MVP,Kriterien,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,661
+T25,REPORT-005-A02,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,662
+T25,REPORT-005-A03,MVP,Kriterien,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,662
+T25,REPORT-005-A04,MVP,Kriterien,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,663
+T25,REPORT-005-A05,MVP,Kriterien,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T25.md,8e6566ba,664
+T27,ACCESS-002-A01,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,669
+T27,ACCESS-003-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,669
+T27,ANALYSIS-001-A01,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,666
+T27,ANALYSIS-001-A02,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,667
+T27,ANALYSIS-001-A03,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,668
+T27,ANALYSIS-002-A01,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,665
+T27,ANALYSIS-003-A01,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,669 671
+T27,ANALYSIS-004-A01,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,670 672
+T27,ANALYSIS-005-A01,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,669
+T27,ANALYSIS-006-A01,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,670
+T27,ANALYSIS-007-A01,MVP,Kriterien,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,669
+T27,REPORT-011-A02,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T27.md,8e6566ba,666
+T28,ANALYSIS-008-A01,MVP,Kriterien,bestanden,tests/test_T28.py,.AGENTS/05-nachweise/T28.md,8e6566ba,674
+T28,ANALYSIS-009-A01,MVP,Kriterien,bestanden,tests/test_T28.py,.AGENTS/05-nachweise/T28.md,8e6566ba,675
+T28,ANALYSIS-009-A02,MVP,Kriterien,bestanden,tests/test_T28.py,.AGENTS/05-nachweise/T28.md,8e6566ba,675
+T28,CREATE-008-A01,MVP,Kriterien,bestanden,tests/test_T28.py,.AGENTS/05-nachweise/T28.md,8e6566ba,673
+T29,NFR-010-A01,teilweise,Kriterien,bestanden,tests/test_T29.py,.AGENTS/05-nachweise/T29.md,8e6566ba,677 678
+T30,NFR-009-A01,MVP,Kriterien,bestanden,tests/test_T30.py,.AGENTS/05-nachweise/T30.md,8e6566ba,679
+T32,ACCESS-001-A01,MVP,Wiederholungen,bestanden,tests/test_T02.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,551
+T32,ACCESS-001-A02,MVP,Wiederholungen,bestanden,tests/test_T02.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,552
+T32,ACCESS-002-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,669
+T32,ACCESS-002-A02,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,586
+T32,ACCESS-002-A03,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,589
+T32,ACCESS-003-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,655 656
+T32,ACCESS-003-A02,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,589
+T32,ACCESS-004-A01,MVP,Wiederholungen,bestanden,tests/test_T12.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,616
+T32,ACCESS-009-A01,MVP,Wiederholungen,bestanden,tests/test_T02.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,553
+T32,ACCESS-010-A01,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,643
+T32,ACCESS-011-A01,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,643 646
+T32,ACCESS-012-A01,MVP,Wiederholungen,bestanden,tests/test_T22.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,649
+T32,ACCESS-013-A01,MVP,Wiederholungen,bestanden,tests/test_T22.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,650
+T32,ACCESS-014-A01,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,642
+T32,ACCESS-015-A01,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,641 648
+T32,ACCESS-016-A01,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,642
+T32,ACCESS-017-A01,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,641
+T32,ACCESS-017-A02,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,643 646
+T32,ACCESS-018-A01,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,642
+T32,ACCESS-019-A01,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,642
+T32,ACCESS-020-A01,MVP,Kriterien,bestanden,tests/test_T32.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,683 685
+T32,ACCESS-020-A02,MVP,Kriterien,bestanden,tests/test_T32.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,684 685
+T32,ANALYSIS-001-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,666
+T32,ANALYSIS-001-A02,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,667
+T32,ANALYSIS-001-A03,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,668
+T32,ANALYSIS-002-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,665
+T32,ANALYSIS-003-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,669 671
+T32,ANALYSIS-004-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,670 672
+T32,ANALYSIS-005-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,669
+T32,ANALYSIS-006-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,670
+T32,ANALYSIS-007-A01,MVP,Wiederholungen,bestanden,tests/test_T27.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,669
+T32,ANALYSIS-008-A01,MVP,Wiederholungen,bestanden,tests/test_T28.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,674
+T32,ANALYSIS-009-A01,MVP,Wiederholungen,bestanden,tests/test_T28.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,675
+T32,ANALYSIS-009-A02,MVP,Wiederholungen,bestanden,tests/test_T28.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,675
+T32,CREATE-001-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,654 658
+T32,CREATE-002-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,654
+T32,CREATE-003-A01,MVP,Wiederholungen,bestanden,tests/test_T23.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,651 652
+T32,CREATE-004-A01,MVP,Wiederholungen,bestanden,tests/test_T23.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,651
+T32,CREATE-005-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,654
+T32,CREATE-006-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,654
+T32,CREATE-007-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,654
+T32,CREATE-008-A01,MVP,Wiederholungen,bestanden,tests/test_T28.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,673
+T32,CREATE-009-A01,MVP,Wiederholungen,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,578
+T32,CREATE-009-A02,MVP,Wiederholungen,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,579
+T32,CREATE-010-A01,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,653 656 658
+T32,CREATE-010-A02,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,655
+T32,CREATE-010-A03,MVP,Wiederholungen,bestanden,tests/test_T24.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,653
+T32,CREATE-011-A01,MVP,Wiederholungen,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,580
+T32,CREATE-011-A02,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,570
+T32,CREATE-012-A01,MVP,Wiederholungen,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,581
+T32,CREATE-013-A01,MVP,Wiederholungen,bestanden,tests/test_T06.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,582
+T32,CREATE-014-A01,MVP,Wiederholungen,bestanden,tests/test_T15.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,627
+T32,EXEC-001-A01,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,554
+T32,EXEC-002-A01,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,555
+T32,EXEC-003-A01,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,606
+T32,EXEC-004-A01,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,596
+T32,EXEC-005-A01,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,598 599
+T32,EXEC-005-A02,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,597
+T32,EXEC-005-A03,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,597 600 601 603
+T32,EXEC-005-A04,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,597 600 601
+T32,EXEC-005-A05,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,597 598 599
+T32,EXEC-007-A01,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,596
+T32,EXEC-008-A01,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,556
+T32,EXEC-009-A01,MVP,Wiederholungen,bestanden,tests/test_T12.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,617
+T32,EXEC-011-A01,MVP,Wiederholungen,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,618
+T32,EXEC-012-A01,MVP,Wiederholungen,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,619
+T32,EXEC-014-A01,MVP,Wiederholungen,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,618 619
+T32,EXEC-015-A01,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,598 599
+T32,EXEC-016-A01,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,597
+T32,EXEC-016-A02,MVP,Wiederholungen,bestanden,tests/test_T10.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,597 602
+T32,EXEC-016-A03,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,604 612
+T32,EXEC-016-A04,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,604 607 611
+T32,EXEC-017-A01,MVP,Wiederholungen,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,592
+T32,EXEC-017-A02,MVP,Wiederholungen,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,593
+T32,EXEC-018-A01,MVP,Wiederholungen,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,592
+T32,EXEC-019-A01,MVP,Wiederholungen,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,594 595
+T32,EXEC-022-A01,MVP,Wiederholungen,bestanden,tests/test_T09.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,594
+T32,EXEC-023-A01,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,604 611 613
+T32,EXEC-025-A01,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,607 609 614
+T32,EXEC-025-A02,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,607 615
+T32,EXEC-027-A01,MVP,Wiederholungen,bestanden,tests/test_T14.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,622 625
+T32,EXEC-027-A02,MVP,Wiederholungen,bestanden,tests/test_T14.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,622 624
+T32,EXEC-027-A03,MVP,Wiederholungen,bestanden,tests/test_T14.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,623
+T32,EXEC-028-A01,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,606
+T32,EXEC-029-A01,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,606
+T32,EXEC-030-A02,MVP,Wiederholungen,bestanden,tests/test_T15.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,626 628
+T32,EXEC-032-A01,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,565
+T32,EXEC-032-A02,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,565
+T32,EXEC-032-A03,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,566 572
+T32,EXEC-032-A04,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,567
+T32,EXEC-032-A05,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,566
+T32,EXEC-032-A06,MVP,Wiederholungen,bestanden,tests/test_T21.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,644 645
+T32,EXEC-032-A08,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,566
+T32,EXEC-032-A09,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,566
+T32,EXEC-032-A11,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,605
+T32,EXEC-032-A12,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,568
+T32,EXEC-032-A13,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,568 571
+T32,EXEC-033-A01,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,557
+T32,EXEC-033-A02,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,558
+T32,EXEC-033-A03,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,559
+T32,MANAGE-001-A01,MVP,Wiederholungen,bestanden,tests/test_T05.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,574
+T32,MANAGE-002-A01,MVP,Wiederholungen,bestanden,tests/test_T05.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,575
+T32,MANAGE-003-A01,MVP,Wiederholungen,bestanden,tests/test_T07.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,583
+T32,MANAGE-003-A02,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,560
+T32,MANAGE-004-A01,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,659
+T32,MANAGE-005-A01,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,659
+T32,MANAGE-006-A01,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,659
+T32,MANAGE-007-A01,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,561
+T32,MANAGE-008-A01,MVP,Wiederholungen,bestanden,tests/test_T05.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,576
+T32,MANAGE-009-A01,MVP,Wiederholungen,bestanden,tests/test_T05.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,577
+T32,MANAGE-010-A01,MVP,Wiederholungen,bestanden,tests/test_T07.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,584
+T32,MANAGE-011-A01,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,586
+T32,MANAGE-012-A01,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,587
+T32,MANAGE-014-A01,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,588
+T32,MANAGE-014-A02,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,588
+T32,MANAGE-015-A01,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,587
+T32,NFR-004-A01,MVP,Wiederholungen,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,629
+T32,NFR-006-A01,MVP,Wiederholungen,bestanden,tests/test_T16.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,629
+T32,NFR-007-A01,MVP,Wiederholungen,bestanden,tests/test_T01.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,549 550
+T32,NFR-009-A01,MVP,Wiederholungen,bestanden,tests/test_T30.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,679
+T32,NFR-010-A01,MVP,Wiederholungen,bestanden,tests/test_T29.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,677 678
+T32,NFR-013-A01,teilweise,Kriterien,bestanden,tests/test_T32.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,680 681
+T32,REPORT-001-A01,MVP,Wiederholungen,bestanden,tests/test_T03.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,562
+T32,REPORT-002-A01,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,637
+T32,REPORT-002-A02,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,636
+T32,REPORT-003-A01,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,637
+T32,REPORT-004-A01,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,637
+T32,REPORT-004-A02,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,590
+T32,REPORT-004-A03,MVP,Wiederholungen,bestanden,tests/test_T08.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,591
+T32,REPORT-005-A01,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,661
+T32,REPORT-005-A02,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,634
+T32,REPORT-005-A03,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,662
+T32,REPORT-005-A04,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,663
+T32,REPORT-005-A05,MVP,Wiederholungen,bestanden,tests/test_T25.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,664
+T32,REPORT-006-A01,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,569
+T32,REPORT-007-A01,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,632
+T32,REPORT-007-A02,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,630
+T32,REPORT-007-A03,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,630
+T32,REPORT-008-A01,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,565
+T32,REPORT-010-A01,MVP,Wiederholungen,bestanden,tests/test_T13.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,619 620
+T32,REPORT-010-A02,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,636
+T32,REPORT-011-A01,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,563
+T32,REPORT-011-A02,MVP,Wiederholungen,bestanden,tests/test_T11.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,608
+T32,REPORT-011-A03,MVP,Wiederholungen,bestanden,tests/test_T04.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,564
+T32,REPORT-012-A01,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,631
+T32,REPORT-012-A02,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,631 633
+T32,REPORT-012-A03,MVP,Wiederholungen,bestanden,tests/test_T17.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,631
+T32,REPORT-013-A01,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,638
+T32,REPORT-014-A01,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,635 638
+T32,REPORT-014-A02,MVP,Wiederholungen,bestanden,tests/test_T18.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,635
+T32,REPORT-015-A01,MVP,Wiederholungen,bestanden,tests/test_T19.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,639
+T32,REPORT-015-A02,MVP,Wiederholungen,bestanden,tests/test_T19.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,640
+T32,REPORT-017-A01,MVP,Wiederholungen,bestanden,tests/test_T19.py,.AGENTS/05-nachweise/T32-Layout.md,8e6566ba,640

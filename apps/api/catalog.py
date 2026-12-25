@@ -132,7 +132,18 @@ def modify(root, data, db):
     else:
         config = tree["settings"]
         if data.operation == "sales":
-            if data.value not in ("1100/01/00", "2000/02/00"):
+            from leitstand_rf.variants import Mapping
+
+            from .parameters import read
+
+            available = {
+                f"{r.organization}/{r.channel}/{r.division}"
+                for r in read()[1].rows
+                if isinstance(r, Mapping)
+                and r.enabled
+                and r.company == config["company"]
+            }
+            if data.value not in available:
                 raise HTTPException(422, "Vertriebsbereich unbekannt")
             config["sales"] = data.value
         else:

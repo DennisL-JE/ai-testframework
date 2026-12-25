@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref} from 'vue'
+import {onMounted,ref} from 'vue'
 import {request} from './client'
 const data=ref<{probe?:{checked:string,ready:boolean,stale:boolean},events:{id:number,event:string,recorded:string}[]}>()
 const error=ref('')
@@ -11,11 +11,11 @@ async function load(){
   catch(e){error.value=(e as Error).message}
   finally{busy.value=false}
 }
-function show(e:Event){if((e.target as HTMLDetailsElement).open)load()}
+onMounted(load)
 </script>
 <template>
-<details @toggle="show">
-  <summary>Dienstzustand und Neustarts</summary>
+<section>
+  <h1>Dienstzustand und Neustarts</h1>
   <button class="secondary" :disabled="busy" @click="load">Zustand aktualisieren</button>
   <p v-if="error" role="alert">{{error}}</p>
   <p v-if="busy" role="status">Status wird geladen …</p>
@@ -24,5 +24,5 @@ function show(e:Event){if((e.target as HTMLDetailsElement).open)load()}
     <p v-else>Letzte Prüfung · {{new Date(data.probe.checked).toLocaleString('de-DE')}} · {{data.probe.stale?'Messung veraltet':data.probe.ready?'Erreichbar':'Ausgefallen'}}</p>
     <ol><li v-for="event in data.events" :key="event.id">{{new Date(event.recorded).toLocaleString('de-DE')}} · {{event.event}}</li></ol>
   </template>
-</details>
+</section>
 </template>

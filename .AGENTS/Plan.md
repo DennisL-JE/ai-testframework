@@ -4,6 +4,8 @@ Arbeite in der Reihenfolge T01 bis T32. Die Spalte „Benötigt“ nennt direkte
 
 Federführung zählt die primär betreuten Anforderungen. Für den Abschluss zählen die expliziten Erstprüfungen und Wiederholungen in plan.json. Jede Wiederholung benötigt einen eigenen Eintrag im Nachweisregister.
 
+Die [Bedienregeln der Weboberfläche](01-soll/Anforderungen.md#layout-der-weboberfläche-access-020) gelten ab dem ersten betroffenen Teilziel. Die [Browserprüfung in T32](03-teilziele/T32.md#gemeinsame-browserprüfung) führt die Fälle aus den einzelnen Arbeitsblättern zusammen. Die [Vorführung M08](04-meilensteine/M08.md) ergänzt die menschliche Sichtprüfung.
+
 ## [M01 · Erster echter Robot-Lauf](04-meilensteine/M01.md)
 
 | Arbeitsblatt | Benötigt | Federführung | Erstprüfungen | Wiederholungen |
@@ -74,6 +76,6 @@ Federführung zählt die primär betreuten Anforderungen. Für den Abschluss zä
 | [T29 · Sicherung und Wiederherstellung](03-teilziele/T29.md) | T19, T28 | 3 | 5 | 17 |
 | [T30 · Überwachung und Skalierung](03-teilziele/T30.md) | T16, T18 | 4 | 5 | 0 |
 | [T31 · Last und Antwortzeiten](03-teilziele/T31.md) | T28, T30 | 2 | 3 | 3 |
-| [T32 · Update, Rückkehr und Gesamtprüfung](03-teilziele/T32.md) | T29, T31 | 2 | 2 | 202 |
+| [T32 · Update, Rückkehr und Gesamtprüfung](03-teilziele/T32.md) | T29, T31 | 3 | 4 | 202 |
 
-**Summe** · 32 Teilziele, 8 Meilensteine, 124 Anforderungen und 204 Abnahmekriterien. [Status und Belege](05-nachweise/Verlauf.md) · [Zurück zum Auftrag](../AGENTS.md)
+**Summe** · 32 Teilziele, 8 Meilensteine, 125 Anforderungen und 206 Abnahmekriterien. [Status und Belege](05-nachweise/Verlauf.md) · [Zurück zum Auftrag](../AGENTS.md)

@@ -52,8 +52,10 @@ def test_ACCESS_002_A02_ACCESS_012_A01(page):
         try:
             page_login(page, "admin")
             page.get_by_text("Skills und Lesequellen").click()
-            pane = page.locator("details").filter(
-                has=page.get_by_text("Skills und Lesequellen", exact=True)
+            pane = page.locator("section").filter(
+                has=page.get_by_role(
+                    "heading", name="Skills und Lesequellen", exact=True
+                )
             )
             pane.get_by_label("Fähigkeit auswählen").select_option(label="Analyse")
             pane.get_by_role("button", name="Skill duplizieren").click()

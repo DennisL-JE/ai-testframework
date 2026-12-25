@@ -76,6 +76,7 @@ def test_ACCESS_001_A02(page):
         save()
         assert c.get("users").status_code == 401
         assert login(c, "probe", password).status_code == 401
+    page.get_by_role("button", name="Profilmenü").click()
     page.get_by_text("Abmelden").click()
     expect(page.get_by_label("Passwort")).to_be_visible()
 

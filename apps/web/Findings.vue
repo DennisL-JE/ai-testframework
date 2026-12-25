@@ -1,11 +1,12 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import Followup from './Followup.vue'
 import {ref,onMounted,onUnmounted} from 'vue'
 import {request} from './client'
 type Rule={scope:string,target:string,priority:number,contains:string,category:string}
 type Version={revision:number,author:string,entries:Rule[]}
 type Finding={cause_id:string,origin:string,category:string,decision:string,revision:number,skill_revision?:string,model_revision?:number,details?:{sources:string[],facts:string[],contrary:string[],interpretation:string,uncertainty:string,recommendation:string,missing:string[],links:{name:string,url:string}[],proposal?:Rule}}
-const props=defineProps<{execution:string,admin:boolean}>()
+const props=defineProps<{execution?:string,admin:boolean}>()
 const rows=ref<Finding[]>([])
 const prompt=ref<Record<string,string[]>>({})
 const error=ref('')
@@ -53,15 +54,16 @@ function add(){
   entries.value.push({scope:'Global',target:'',priority:10,contains:'',category:categories.value[0]})
   preview.value=undefined
 }
-onMounted(load)
+onMounted(()=>props.execution?load():operate(()=>edit()))
 onUnmounted(()=>{disposed=true;clearTimeout(timer)})
 </script>
 <template>
 <section aria-label="Fehleranalyse" v-if="rows.length||error||admin">
-  <h3>Fehleranalyse</h3>
+  <h1 v-if="!execution">Analyseregeln</h1>
+  <h3 v-else>Fehleranalyse</h3>
   <p v-if="error" role="alert">{{error}}</p>
-  <p v-if="!ready&&!error" role="status">Befunde werden erstellt …</p>
-  <p v-if="ready&&!rows.length">Keine eigenständige Fehlerursache vorhanden.</p>
+  <p v-if="execution&&!ready&&!error" role="status">Befunde werden erstellt …</p>
+  <p v-if="execution&&ready&&!rows.length">Keine eigenständige Fehlerursache vorhanden.</p>
   <article v-for="item in rows" :key="item.cause_id">
     <h4>{{item.category||'Analyse läuft'}} · {{item.origin}}</h4>
     <small>{{item.decision}} · Regelfassung {{item.revision}} <span v-if="item.skill_revision">· Skill {{item.skill_revision.slice(0,9)}} · Modellstand {{item.model_revision}}</span></small>
@@ -87,7 +89,7 @@ onUnmounted(()=>{disposed=true;clearTimeout(timer)})
     </template>
     <p v-else-if="item.category">Detailfrist abgelaufen.</p>
   </article>
-  <button v-if="admin" class="secondary" :disabled="busy" @click="operate(()=>edit())">Analyseregeln verwalten</button>
+  <button v-if="!execution" class="secondary" :disabled="busy" @click="operate(()=>edit())">Regeln neu laden</button>
   <fieldset v-if="admin&&versions.length" :disabled="busy">
     <legend>Regelfassung {{versions[0].revision}} · {{versions[0].author}}</legend>
     <p>Suite vor Anwendung vor globalen Regeln. Die kleinste Prioritätszahl gilt zuerst.</p>
@@ -96,7 +98,7 @@ onUnmounted(()=>{disposed=true;clearTimeout(timer)})
       <label v-if="rule.scope!=='Global'">Ziel<input v-model="rule.target"></label>
       <label>Priorität<input type="number" min="1" max="9999" v-model.number="rule.priority"></label>
       <label>Beleg enthält<input v-model="rule.contains"></label>
-      <label>Klasse<select v-model="rule.category"><option v-for="option in categories" :key="option">{{option}}</option></select></label>
+      <div class="linked-field"><label>Klasse<select v-model="rule.category"><option v-for="option in categories" :key="option">{{option}}</option></select></label><SourceLink label="Klasse" source="Freigegebene Ursachenklassen der Fehleranalyse."/></div>
       <button class="secondary" @click="entries.splice(i,1);preview=undefined">Entfernen</button>
     </div>
     <div class="row">

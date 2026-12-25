@@ -63,6 +63,24 @@ Versioniere die fachlichen HTTP-Wege unter `/api/v1`. Implementiere mindestens A
 
 Git- und DB-Schreibvorgänge über prüfbare Zustandsübergänge verbinden. Erst bestätigte Commits für Aktivierung verwenden. Bei Konflikten den vorherigen aktiven Stand bewahren. Für Queue, Import, Versand und Wiederherstellung Unterbrechungen vor und nach jedem dauerhaften Schritt testen. Bei unklarer externer Wirkung erst abgleichen. Nur interne, belegbar idempotente Operationen automatisch wiederholen.
 
+## Weboberfläche und Konfigurationszugriff
+
+Für die [Bedienregeln](../01-soll/Anforderungen.md#layout-der-weboberfläche-access-020) und [Modellzugänge](../01-soll/Anforderungen.md#anbieter-und-modelle) gilt derselbe Vertrag auf der Fachseite und im Quellendialog. Die API prüft Rolle und fachliche Zulässigkeit je Aufruf. Die Pfade in der Tabelle liegen unter `/api/v1`.
+
+| Aufruf | Verbindliches Verhalten |
+| --- | --- |
+| `GET /ai/agents` | Für das angemeldete Konto die Optionen Bericht und Erstellen mit etwaigem Sperrgrund liefern. Keine Zugangsdaten ausgeben und keinen Modellauftrag auslösen. |
+| `GET /parameters` | Admin erhält Git-Stand, Einträge, Abhängigkeiten und Referenznamen. Fachanwender erhalten den Stand und ausschließlich aktive Umgebungen und Vertriebszuordnungen. |
+| `PUT /parameters` | Admin übergibt `parent`, `item`, `create` und `preview`. Vorschau prüft den Gesamtbestand ohne Schreibwirkung. Speichern bestätigt die neue Git-Revision. |
+| `POST /parameters/references` | Admin übergibt `parent`, `key` und `source`. Bei Erfolg HTTP 201 und aktualisierte Konfiguration zurückgeben. Beide Schreibwege melden konkurrierende Stände mit 409 und ungültige Eingaben mit 422. |
+| `GET /ai` und `POST /ai/access` | Admin liest den Konfigurationsstand und speichert einen Zugang als neue Revision. Nur eine für Modelle zulässige Geheimnisreferenz akzeptieren. Speicherung löst keinen Verbindungstest aus. |
+| `POST /ai/test/{revision}` | Admin prüft die Fähigkeiten der angegebenen Revision ausschließlich an einem zugelassenen Ziel. |
+| `PUT /ai/assignment` | Admin übergibt `skill` und `revision`. Nur die aktuelle, aktive und für Text sowie gegebenenfalls Bilder geprüfte Revision zulassen. `null` hebt die Bindung auf. Änderungen versionieren und protokollieren. Bei jeder Verwendung die Gültigkeit prüfen. Kein automatischer Ersatz. |
+
+**Referenzen im lokalen Profil.** Im Git-Zweig `settings` enthält `settings.json` optional die Zuordnung `aliases`. Alte Stände ohne diesen Eintrag bleiben lesbar. Bis zu 500 zusätzliche eindeutige Namen mit dem Muster `^[a-zA-Z][a-zA-Z0-9_-]{0,39}$` sind zulässig. Ziel ist ausschließlich `model_key`, `sim-A` oder `sim-B`. Namen sind nach Anlage fest gebunden. Modell- und Loginreferenzen sowie die Umgebungen getrennt prüfen. Weder Geheimniswerte noch Dateipfade gehören in diese Zuordnung.
+
+**Freitext im lokalen Profil.** `base` ist eine HTTP- oder HTTPS-Adresse mit Host und höchstens 512 Zeichen. Anmeldedaten, Abfragen, Fragmente und Hosts unter `.invalid` sind ausgeschlossen. Für `model` gilt `^[a-zA-Z0-9][a-zA-Z0-9_./:@+-]{0,199}$`. Die Werte bleiben beim Speichern erhalten. Für Verbindungsprüfungen und Aufrufe gilt unabhängig davon die feste Zielbindung an `http://model:8000/v1` für OpenAI bzw. `http://model:8000/api/beta/openai/v1` für Amber Search. Diese lokalen Simulatoradressen begründen keine externe Freigabe.
+
 ## Entscheidungen, die nicht erneut aufgerollt werden
 
 - Native RF-Auswahl, Variablen, Ressourcen, Listener, Result-API, Rebot und Status verwenden. Browser Library und RequestsLibrary bevorzugen. Kein eigener RF-Interpreter. Kein pauschales Rerun fehlgeschlagener Schreibtests. Pabot und DataDriver sind für das Zielbild keine Voraussetzung.

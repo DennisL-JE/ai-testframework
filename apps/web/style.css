@@ -34,11 +34,7 @@ h2{margin:0}
 [role=alert]{color:#a42530}
 .secondary{background:white;color:#195a66;border-color:#a7bac8}
 .secondary:hover{background:#edf6f6}
-.account{padding:12px 0;border-top:1px solid #dde5ec}
-.account b,.account span{flex:1}
-nav{margin-top:32px}
-nav b{margin-right:auto}
-@media(max-width:720px){.login{grid-template-columns:1fr;margin-top:26px}.flow{display:none}.intro p{margin-bottom:0}.account span{min-width:100px}}
+@media(max-width:720px){.login{grid-template-columns:1fr;margin-top:26px}.flow{display:none}.intro p{margin-bottom:0}}
 
 /* Laufansicht und Navigation */
 :root{--accent:#00685e;--line:#d7e2ea;--muted:#50687c}
@@ -46,16 +42,6 @@ body{background:#f2f6f9;color:#18324a}
 .wrap{width:min(1160px,93%)}
 header{padding:17px 0}
 header b{display:flex;align-items:center;font-weight:700}
-nav.primary{gap:6px;margin:20px 0 10px}
-.primary .identity{display:inline-flex;align-items:center;gap:9px;font-size:15px}
-.identity span{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#d5eee9;color:#12574e}
-.primary button{background:transparent;border-color:transparent;font-size:15px;padding:8px 12px;color:#264963}
-.primary button:hover{background:#e2ecef;color:#08473f}
-.primary .exit{border-color:#b9cbd6;margin-left:10px}
-.primary+details{font-size:14px;color:var(--muted);margin:0 0 14px}
-.primary+details>summary{cursor:pointer;width:fit-content}
-.primary+details[open]{background:white;padding:14px 20px;border:1px solid var(--line);border-radius:10px}
-.primary+details[open]>summary{margin-bottom:12px}
 a{color:#03675e;text-underline-offset:3px}
 a:hover{color:#003b36}
 :focus-visible{outline:3px solid #177cbb;outline-offset:3px}
@@ -101,12 +87,9 @@ fieldset{min-width:0}
 footer{padding:6px 0 25px}
 @media(max-width:970px){
   .selection .row{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .primary .identity{width:100%;margin-bottom:6px}
   .launch-head .launch-controls{justify-content:start}
 }
 @media(max-width:720px){
-  .primary button{font-size:14px;padding:8px 7px;background:#fff;border:1px solid var(--line);min-height:42px}
-  .primary .exit{margin-left:0}
   .workbench{grid-template-columns:minmax(0,1fr);gap:12px}
   .launch,.workbench .latest,.work-group{padding:16px}
   .work-groups{grid-template-columns:minmax(0,1fr);gap:12px}

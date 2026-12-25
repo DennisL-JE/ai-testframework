@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import {onMounted,ref,computed,onBeforeUnmount} from 'vue'
 import {uuid,request,type User} from './client'
 import Source from './Source.vue'
@@ -18,7 +19,7 @@ async function probe(){
     emit('probe',result.execution_id)
   })
 }
-const props=defineProps<{user:User}>()
+const props=defineProps<{user:User,sourceOnly?:boolean}>()
 type Summary={id:string|null,author:string,revision:string,suite:string,submitted?:string}
 type Entry={test:string,step:string,label:string,value:string,pattern:string}
 type Draft=Summary&{base:string,source:string,diff:string,problem:string,message:string,fields:Entry[],
@@ -31,8 +32,6 @@ type Choice={seq:number,actor:string,action:string,revision:string,decided:strin
 const versions=ref<Version[]>([])
 const labels=ref<Record<string,string>>({})
 const audit=ref<Choice[]>([])
-const code=ref('approved')
-const label=ref('')
 const names:Record<string,string>={approve:'Freigegeben',activate:'Aktiviert',return:'Zurückgegeben',deactivate:'Deaktiviert'}
 async function decisions(){
   audit.value=admin.value&&doc.value?.id?await request('releases/audit/'+doc.value.id):[]
@@ -48,13 +47,6 @@ function toggle(v:Version){
   action(async()=>{
     await request('releases/switch','POST',{decision_id:v.seq,enabled:!v.enabled})
     await refresh()
-  })
-}
-function rename(){
-  action(async()=>{
-    await request('releases/labels','PUT',{code:code.value,label:label.value})
-    await refresh()
-    label.value=''
   })
 }
 const head=ref('')
@@ -133,15 +125,6 @@ onMounted(()=>action(refresh))
     <span>{{v.suite}} · {{v.revision.slice(0,10)}} · {{v.enabled?labels.active:labels.inactive}}</span>
     <button v-if="admin" class="secondary" :disabled="busy" @click="toggle(v)">{{v.enabled?'Deaktivieren':'Erneut aktivieren'}}</button>
   </div>
-  <details v-if="admin"><summary>Statusbezeichnungen</summary>
-    <form class="row" @submit.prevent="rename">
-      <label>Statuscode<input v-model="code" required list="codes"></label>
-      <datalist id="codes"><option v-for="(text,key) in labels" :key="key" :value="key">{{text}}</option></datalist>
-      <label>Bezeichnung<input v-model="label" maxlength="60" required :placeholder="labels[code]"></label>
-      <button :disabled="busy">Bezeichnung speichern</button>
-    </form>
-    <p>{{Object.values(labels).join(' · ')}}</p>
-  </details>
   <h2>Gespeicherte Entwürfe</h2>
   <p v-if="!list.length&&!busy">Noch keine Entwürfe vorhanden.</p>
   <ul><li v-for="entry in list" :key="entry.revision">
@@ -175,13 +158,13 @@ onMounted(()=>action(refresh))
       <h3>Änderungen zur Basis</h3><pre>{{doc.diff||'Keine Abweichung'}}</pre>
       <p>Bearbeitet von {{doc.contributors.map(c=>c.actor+' · '+c.revision.slice(0,10)).join(', ')}}</p>
       <div class="row">
-        <fieldset v-if="passed&&!changed&&!doc.problem">
+        <fieldset v-if="!sourceOnly&&passed&&!changed&&!doc.problem">
           <legend>Lesende Probe im Simulator</legend>
           <p>Die Probe reserviert keine Daten. Sie kann laufende Tests stören.</p>
-          <label>Testumgebung für Probe<select v-model="target" :disabled="busy">
+          <div class="linked-field"><label>Testumgebung für Probe<select v-model="target" :disabled="busy">
             <option value="" disabled>Bitte auswählen</option>
             <option v-for="c in choices" :key="c.key" :value="c.key">{{c.environment}} · {{c.company}} · {{c.organization}}/{{c.channel}}/{{c.division}}</option>
-          </select></label>
+          </select></label><SourceLink kind="mapping" label="Testumgebung für Probe" @refresh="action(refresh)"/></div>
           <button :disabled="busy||!target" @click="probe">Probe starten</button>
         </fieldset>
         <button :disabled="busy||changed" @click="transition('validate')">Stand prüfen</button>

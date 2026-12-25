@@ -17,8 +17,7 @@ async function exchange(save=false){
 onMounted(()=>exchange())
 </script>
 <template>
-<details>
-  <summary>Stabilität und Laufzeit bewerten</summary>
+<section class="config-page"><h1>Stabilität und Laufzeit bewerten</h1>
   <p>Die Ampel vergleicht mit den letzten fünf erfolgreichen Messungen. Die Grenzen gelten für die prozentuale Verlängerung gegenüber dem Median.</p>
   <form v-if="limits" @submit.prevent="exchange(true)" class="row">
     <label>Stabilitätsfenster<select v-model.number="limits.samples"><option :value="3">3 Läufe</option><option :value="5">5 Läufe</option></select></label>
@@ -28,5 +27,5 @@ onMounted(()=>exchange())
     <button :disabled="busy">Vergleichsgrenzen speichern</button>
   </form>
   <p role="status" v-if="status||busy">{{busy?'Bitte warten …':status}}</p>
-</details>
+</section>
 </template>

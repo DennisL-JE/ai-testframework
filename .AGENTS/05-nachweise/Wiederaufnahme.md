@@ -2,7 +2,21 @@
 
 Maßgeblich sind der letzte Eintrag im [Verlauf](Verlauf.md), [Status](status.json) und die Ausgabe von `python3 .AGENTS/tools/plan.py`. Vor jedem Neustart im Projektstamm `git status --short` und `git log -3 --oneline` prüfen. Fremde Änderungen erhalten. Reale Zugänge und Entscheidungen stehen in [Offene Fragen](Offene-Fragen.md).
 
-## Übergabe am 22.12.2026
+## Übergabe am 25.12.2026
+
+Die [GUI-Vorgaben](../01-soll/Anforderungen.md#layout-der-weboberfläche-access-020), [Modellzugänge](../01-soll/Anforderungen.md#anbieter-und-modelle) und [Browserfälle](../03-teilziele/T32.md#gemeinsame-browserprüfung) sind im lokalen Dokumentationsstand `refs/aitf/gui-definitionen-20261225` nachgeführt. Der geprüfte Anwendungsstand und die bestehenden Testprotokolle bleiben unverändert.
+
+[Konfiguration und Stammdaten](T32-Admin.md) und [M08](M08-Admin.md) sind geprüft. Aktuell sind die [353 Prüfzeilen](MVP-Testbilanz-Admin.csv) und der [MVP-Abschluss](MVP-Abschluss.md). Vor weiteren Änderungen im Projektstamm `git status --short`, `python3 .AGENTS/tools/plan.py` und `docker compose ls` prüfen. Kein laufendes Teilziel. Der Vollausbau ist nicht beauftragt.
+
+Das Archiv unter .local/admin/0ff19ab9 und die Referenz refs/aitf/admin-0ff19ab9 enthalten die geprüfte Anwendung. Das spätere Nachweispaket ist unter refs/aitf/admin-0ff19ab9-nachweise gesichert. Für die laufende [Demo](http://127.0.0.1:8080) den bereits geöffneten Tab neu laden. Zugang als admin mit der lokalen Datei ~/.aitf/aitf-m08/admin. Zum erneuten Start im Archiv `python3 tools/dev.py demo M08` ausführen. Die [offenen Nachweise](Offene-Fragen.md) betreffen die echte Umgebung und die menschliche Sichtprüfung.
+
+## Frühere Übergabe am 24.12.2026
+
+[Layout und Verwaltung](T32-Layout.md) und [M08](M08-Layout.md) sind lokal geprüft. Maßgeblich sind die [353 Prüfzeilen](MVP-Testbilanz-Layout.csv) und der [MVP-Abschluss](MVP-Abschluss.md). Im Projektstamm `python3 .AGENTS/tools/plan.py` und `docker compose ls` ausführen. Der Vollausbau ist nicht beauftragt. Das lokale Archiv unter .local/ui24/8e6566ba enthält die getestete Anwendung. Die Referenz refs/aitf/layout-8e6566ba sichert diesen Stand unabhängig vom Arbeitsbaum. Status und Nachweise sind anschließend aktualisiert worden.
+
+Die laufende [Demo](http://127.0.0.1:8080) bei bereits geöffnetem Tab neu laden. Unter „Benutzer verwalten“ als admin mit dem lokalen Kennwort aus ~/.aitf/aitf-m08/admin prüfen. Für einen erneuten Start im geprüften Archiv `python3 tools/dev.py demo M08` ausführen. Die [offenen Nachweise](Offene-Fragen.md) betreffen die echte Umgebung und die Sichtprüfung.
+
+## Frühere Übergabe am 22.12.2026
 
 Der [lokale MVP](MVP-Abschluss.md) ist geprüft. Die letzte automatische Folge endete nach M08 erfolgreich. Kein laufendes Teilziel. Die Anleitung unten dokumentiert auch den Weg für frühere Zwischenstände. Den alten Helfer nach Abschluss nicht erneut über bestandene Ziele laufen lassen. Das Planwerkzeug nennt jetzt T01 für den Vollausbau. Dieser ist nicht beauftragt.
 

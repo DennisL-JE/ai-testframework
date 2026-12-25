@@ -1,6 +1,6 @@
 # Technische Architektur für das Testframework
 
-Grundlage ist [Anforderungen](../01-soll/Anforderungen.md) mit 124 Anforderungen und 204 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Plans. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
+Grundlage ist [Anforderungen](../01-soll/Anforderungen.md) mit 125 Anforderungen und 206 Abnahmekriterien. Für die Umsetzungsreihenfolge gelten die 32 Teilziele des Plans. Die Technikauswahl und die nachfolgenden Beispiele sind Vorschläge. Die Anforderungsdatei bleibt für die Abnahme maßgeblich.
 
 ## 1. Empfehlung
 
@@ -59,6 +59,12 @@ Die beiden Puffer liegen außerhalb der kurzlebigen Testcontainer. Die Pfeile ze
 ### Warum diese Aufteilung?
 
 Python erlaubt, den RF-Parser und die Ergebnis-API unmittelbar zu verwenden. PostgreSQL übernimmt anfangs auch die dauerhafte Auftragsliste. Das vermeidet einen zusätzlichen Broker im Regelbetrieb. Die angenommene Spitzenlast von 10 gleichzeitigen Robot-Prozessen allein begründet noch keine verteilte Dienstlandschaft. Erst wenn die Messungen Rückstau oder konkurrierende Datenbankzugriffe zeigen, sollten einzelne Komponenten ausgelagert werden.
+
+### Navigation und gemeinsame Pflegeformulare
+
+- `Workspace.vue` hält die aktive Seite, die Menübreite und die geöffneten Gruppen. `TopBar.vue` bleibt bei Seitenwechseln erhalten. Die Kopfleiste und die Berichtsansicht teilen den Sitzungszustand über `report.ts`. Die Katalogsuche funktioniert auch ohne KI-Zugang.
+- `sources.ts` führt die Quellen und die sechs Parameterbereiche. `Definitions.vue` gruppiert die Quellen. `SourceLink.vue` öffnet aus dem Formular denselben `SourceDialog.vue`. Verschachtelte Dialoge schließen in umgekehrter Reihenfolge. Der Aufrufer aktualisiert die betroffene Auswahl und behält seine übrigen Eingaben.
+- `Parameters.vue` und `References.vue` verwenden denselben versionierten Konfigurationsstand. `Models.vue` und `Skills.vue` trennen Modellzugänge und Skill-Pflege. Nach einer Checkbox-Aktion zeigt die Oberfläche die vom Server bestätigte Zuordnung. Für alle Wege gilt der [Vertrag zum Konfigurationszugriff](Vertraege.md#weboberfläche-und-konfigurationszugriff).
 
 ## 3. Testquellen und Freigabe
 

@@ -1,0 +1,3430 @@
+{
+  "snapshot": "8e6566ba",
+  "tests": [
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_installation",
+      "result": "passed",
+      "seconds": 0.17
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_browser",
+      "result": "passed",
+      "seconds": 0.141
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A01",
+      "result": "passed",
+      "seconds": 0.152
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A02",
+      "result": "passed",
+      "seconds": 1.424
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_009_A01",
+      "result": "passed",
+      "seconds": 0.246
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_001_A01",
+      "result": "passed",
+      "seconds": 2.159
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_002_A01",
+      "result": "passed",
+      "seconds": 1.791
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_008_A01",
+      "result": "passed",
+      "seconds": 1.39
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A02",
+      "result": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_007_A01",
+      "result": "passed",
+      "seconds": 1.737
+    },
+    {
+      "test": "tests/test_T03.py::test_REPORT_001_A01",
+      "result": "passed",
+      "seconds": 3.912
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A01_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A01_EXEC_032_A02_REPORT_008_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 10.533
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 25.528
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A04",
+      "result": "passed",
+      "seconds": 22.61
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A12_EXEC_032_A13",
+      "result": "passed",
+      "seconds": 9.335
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_006_A01",
+      "result": "passed",
+      "seconds": 8.108
+    },
+    {
+      "test": "tests/test_T04.py::test_CREATE_011_A02",
+      "result": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A13_revocation",
+      "result": "passed",
+      "seconds": 9.381
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 11.283
+    },
+    {
+      "test": "tests/test_T04.py::test_run_access",
+      "result": "passed",
+      "seconds": 0.123
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_installation",
+      "result": "passed",
+      "seconds": 0.192
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_browser",
+      "result": "passed",
+      "seconds": 0.127
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A01",
+      "result": "passed",
+      "seconds": 0.106
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A02",
+      "result": "passed",
+      "seconds": 1.999
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_009_A01",
+      "result": "passed",
+      "seconds": 0.246
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_001_A01",
+      "result": "passed",
+      "seconds": 2.05
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_002_A01",
+      "result": "passed",
+      "seconds": 1.813
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_008_A01",
+      "result": "passed",
+      "seconds": 1.396
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_007_A01",
+      "result": "passed",
+      "seconds": 1.678
+    },
+    {
+      "test": "tests/test_T03.py::test_REPORT_001_A01",
+      "result": "passed",
+      "seconds": 4.012
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A01_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A01_EXEC_032_A02_REPORT_008_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 9.969
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 25.143
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A04",
+      "result": "passed",
+      "seconds": 22.676
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A12_EXEC_032_A13",
+      "result": "passed",
+      "seconds": 9.051
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_006_A01",
+      "result": "passed",
+      "seconds": 8.273
+    },
+    {
+      "test": "tests/test_T04.py::test_CREATE_011_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A13_revocation",
+      "result": "passed",
+      "seconds": 9.2
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 11.312
+    },
+    {
+      "test": "tests/test_T04.py::test_run_access",
+      "result": "passed",
+      "seconds": 0.129
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_001_A01",
+      "result": "passed",
+      "seconds": 0.113
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_002_A01",
+      "result": "passed",
+      "seconds": 0.244
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_008_A01",
+      "result": "passed",
+      "seconds": 0.832
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_009_A01",
+      "result": "passed",
+      "seconds": 0.855
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A01",
+      "result": "passed",
+      "seconds": 1.218
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A02",
+      "result": "passed",
+      "seconds": 3.322
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_011_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_012_A01",
+      "result": "passed",
+      "seconds": 0.004
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_013_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A01",
+      "result": "passed",
+      "seconds": 1.172
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_010_A01",
+      "result": "passed",
+      "seconds": 4.243
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.888
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_011_A01_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 6.135
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_012_A01_MANAGE_015_A01",
+      "result": "passed",
+      "seconds": 14.733
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_014_A01_MANAGE_014_A02",
+      "result": "passed",
+      "seconds": 5.425
+    },
+    {
+      "test": "tests/test_T08.py::test_ACCESS_003_A02_ACCESS_002_A03_EXEC_032_A02_EXEC_032_A05_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 10.255
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A02",
+      "result": "passed",
+      "seconds": 3.895
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A03",
+      "result": "passed",
+      "seconds": 0.991
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_installation",
+      "result": "passed",
+      "seconds": 0.158
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_browser",
+      "result": "passed",
+      "seconds": 0.122
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A01",
+      "result": "passed",
+      "seconds": 0.107
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A02",
+      "result": "passed",
+      "seconds": 1.245
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_009_A01",
+      "result": "passed",
+      "seconds": 0.268
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_001_A01",
+      "result": "passed",
+      "seconds": 2.07
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_002_A01",
+      "result": "passed",
+      "seconds": 1.927
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_008_A01",
+      "result": "passed",
+      "seconds": 1.452
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_007_A01",
+      "result": "passed",
+      "seconds": 1.707
+    },
+    {
+      "test": "tests/test_T03.py::test_REPORT_001_A01",
+      "result": "passed",
+      "seconds": 3.933
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A01_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A01_EXEC_032_A02_REPORT_008_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 10.011
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 25.086
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A04",
+      "result": "passed",
+      "seconds": 22.624
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A12_EXEC_032_A13",
+      "result": "passed",
+      "seconds": 9.497
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_006_A01",
+      "result": "passed",
+      "seconds": 8.366
+    },
+    {
+      "test": "tests/test_T04.py::test_CREATE_011_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A13_revocation",
+      "result": "passed",
+      "seconds": 9.164
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 11.237
+    },
+    {
+      "test": "tests/test_T04.py::test_run_access",
+      "result": "passed",
+      "seconds": 0.142
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_001_A01",
+      "result": "passed",
+      "seconds": 0.121
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_002_A01",
+      "result": "passed",
+      "seconds": 0.254
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_008_A01",
+      "result": "passed",
+      "seconds": 0.797
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_009_A01",
+      "result": "passed",
+      "seconds": 0.885
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A01",
+      "result": "passed",
+      "seconds": 1.247
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A02",
+      "result": "passed",
+      "seconds": 3.241
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_011_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_012_A01",
+      "result": "passed",
+      "seconds": 0.004
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_013_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A01",
+      "result": "passed",
+      "seconds": 1.142
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_010_A01",
+      "result": "passed",
+      "seconds": 4.223
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.891
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_011_A01_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 5.747
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_012_A01_MANAGE_015_A01",
+      "result": "passed",
+      "seconds": 14.514
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_014_A01_MANAGE_014_A02",
+      "result": "passed",
+      "seconds": 5.363
+    },
+    {
+      "test": "tests/test_T08.py::test_ACCESS_003_A02_ACCESS_002_A03_EXEC_032_A02_EXEC_032_A05_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 9.527
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A02",
+      "result": "passed",
+      "seconds": 4.389
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A03",
+      "result": "passed",
+      "seconds": 0.963
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A01_EXEC_018_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 18.498
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A02_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 0.776
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_EXEC_022_A01",
+      "result": "passed",
+      "seconds": 0.54
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_single_area",
+      "result": "passed",
+      "seconds": 0.469
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_004_A01_EXEC_007_A01",
+      "result": "passed",
+      "seconds": 0.687
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A02_EXEC_005_A03_EXEC_005_A04_EXEC_005_A05_EXEC_016_A01_EXEC_016_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[A-4711]",
+      "result": "passed",
+      "seconds": 13.427
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[B-8123]",
+      "result": "passed",
+      "seconds": 13.205
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[omit]",
+      "result": "passed",
+      "seconds": 4.457
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[missing]",
+      "result": "passed",
+      "seconds": 12.744
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_016_A02_EXEC_033_A03_deadline",
+      "result": "passed",
+      "seconds": 0.021
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_scope_browser",
+      "result": "passed",
+      "seconds": 6.043
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.027
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A01_EXEC_032_A04_EXEC_032_A05_EXEC_032_A08_EXEC_032_A11_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 29.712
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_003_A01_EXEC_028_A01_EXEC_029_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 25.214
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_EXEC_025_A02_EXEC_016_A04",
+      "result": "passed",
+      "seconds": 9.824
+    },
+    {
+      "test": "tests/test_T11.py::test_REPORT_011_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 4.453
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_native_timeout_and_stop",
+      "result": "passed",
+      "seconds": 2.449
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A12_EXEC_032_A01_EXEC_032_A05_EXEC_032_A08_browser",
+      "result": "passed",
+      "seconds": 13.067
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_live_queue",
+      "result": "passed",
+      "seconds": 15.926
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_033_A03_stop_all",
+      "result": "passed",
+      "seconds": 5.048
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_033_A02_EXEC_033_A01_EXEC_023_A01_double_delivery",
+      "result": "passed",
+      "seconds": 2.927
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_no_result",
+      "result": "passed",
+      "seconds": 0.017
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A02_incomplete_xml",
+      "result": "passed",
+      "seconds": 0.014
+    },
+    {
+      "test": "tests/test_T12.py::test_ACCESS_004_A01",
+      "result": "passed",
+      "seconds": 0.072
+    },
+    {
+      "test": "tests/test_T12.py::test_EXEC_009_A01",
+      "result": "passed",
+      "seconds": 10.565
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_installation",
+      "result": "passed",
+      "seconds": 0.152
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_browser",
+      "result": "passed",
+      "seconds": 0.128
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A01",
+      "result": "passed",
+      "seconds": 0.11
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A02",
+      "result": "passed",
+      "seconds": 1.398
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_009_A01",
+      "result": "passed",
+      "seconds": 0.262
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_001_A01",
+      "result": "passed",
+      "seconds": 2.016
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_002_A01",
+      "result": "passed",
+      "seconds": 1.749
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_008_A01",
+      "result": "passed",
+      "seconds": 1.458
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_007_A01",
+      "result": "passed",
+      "seconds": 1.717
+    },
+    {
+      "test": "tests/test_T03.py::test_REPORT_001_A01",
+      "result": "passed",
+      "seconds": 3.915
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A01_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A01_EXEC_032_A02_REPORT_008_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 10.801
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 24.668
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A04",
+      "result": "passed",
+      "seconds": 22.748
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A12_EXEC_032_A13",
+      "result": "passed",
+      "seconds": 9.024
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_006_A01",
+      "result": "passed",
+      "seconds": 8.253
+    },
+    {
+      "test": "tests/test_T04.py::test_CREATE_011_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A13_revocation",
+      "result": "passed",
+      "seconds": 8.95
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 11.277
+    },
+    {
+      "test": "tests/test_T04.py::test_run_access",
+      "result": "passed",
+      "seconds": 0.114
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_001_A01",
+      "result": "passed",
+      "seconds": 0.103
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_002_A01",
+      "result": "passed",
+      "seconds": 0.229
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_008_A01",
+      "result": "passed",
+      "seconds": 0.781
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_009_A01",
+      "result": "passed",
+      "seconds": 0.829
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A01",
+      "result": "passed",
+      "seconds": 1.247
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A02",
+      "result": "passed",
+      "seconds": 2.737
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_011_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_012_A01",
+      "result": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_013_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A01",
+      "result": "passed",
+      "seconds": 1.155
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_010_A01",
+      "result": "passed",
+      "seconds": 4.11
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.862
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_011_A01_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 5.309
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_012_A01_MANAGE_015_A01",
+      "result": "passed",
+      "seconds": 14.492
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_014_A01_MANAGE_014_A02",
+      "result": "passed",
+      "seconds": 5.305
+    },
+    {
+      "test": "tests/test_T08.py::test_ACCESS_003_A02_ACCESS_002_A03_EXEC_032_A02_EXEC_032_A05_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 10.32
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A02",
+      "result": "passed",
+      "seconds": 4.299
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A03",
+      "result": "passed",
+      "seconds": 0.959
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A01_EXEC_018_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 18.757
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A02_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 0.738
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_EXEC_022_A01",
+      "result": "passed",
+      "seconds": 0.54
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_single_area",
+      "result": "passed",
+      "seconds": 0.35
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_004_A01_EXEC_007_A01",
+      "result": "passed",
+      "seconds": 0.627
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A02_EXEC_005_A03_EXEC_005_A04_EXEC_005_A05_EXEC_016_A01_EXEC_016_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[A-4711]",
+      "result": "passed",
+      "seconds": 13.478
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[B-8123]",
+      "result": "passed",
+      "seconds": 15.207
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[omit]",
+      "result": "passed",
+      "seconds": 5.763
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[missing]",
+      "result": "passed",
+      "seconds": 13.027
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_016_A02_EXEC_033_A03_deadline",
+      "result": "passed",
+      "seconds": 0.063
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_scope_browser",
+      "result": "passed",
+      "seconds": 7.107
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.037
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A01_EXEC_032_A04_EXEC_032_A05_EXEC_032_A08_EXEC_032_A11_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 29.773
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_003_A01_EXEC_028_A01_EXEC_029_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 25.124
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_EXEC_025_A02_EXEC_016_A04",
+      "result": "passed",
+      "seconds": 9.868
+    },
+    {
+      "test": "tests/test_T11.py::test_REPORT_011_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 4.147
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_native_timeout_and_stop",
+      "result": "passed",
+      "seconds": 2.477
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A12_EXEC_032_A01_EXEC_032_A05_EXEC_032_A08_browser",
+      "result": "passed",
+      "seconds": 13.561
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_live_queue",
+      "result": "passed",
+      "seconds": 16.235
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_033_A03_stop_all",
+      "result": "passed",
+      "seconds": 5.171
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_033_A02_EXEC_033_A01_EXEC_023_A01_double_delivery",
+      "result": "passed",
+      "seconds": 3.308
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_no_result",
+      "result": "passed",
+      "seconds": 0.012
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A02_incomplete_xml",
+      "result": "passed",
+      "seconds": 0.008
+    },
+    {
+      "test": "tests/test_T12.py::test_ACCESS_004_A01",
+      "result": "passed",
+      "seconds": 0.065
+    },
+    {
+      "test": "tests/test_T12.py::test_EXEC_009_A01",
+      "result": "passed",
+      "seconds": 10.766
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_011_A01_EXEC_014_A01",
+      "result": "passed",
+      "seconds": 19.871
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_012_A01_EXEC_014_A01_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 21.744
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 1.514
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_signal_catalog",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_EXEC_027_A02",
+      "result": "passed",
+      "seconds": 32.425
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A03",
+      "result": "passed",
+      "seconds": 1.341
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A02_browser",
+      "result": "passed",
+      "seconds": 3.556
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_unknown_reference",
+      "result": "passed",
+      "seconds": 0.122
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02",
+      "result": "passed",
+      "seconds": 3.075
+    },
+    {
+      "test": "tests/test_T15.py::test_CREATE_014_A01",
+      "result": "passed",
+      "seconds": 5.419
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02_cancel",
+      "result": "passed",
+      "seconds": 1.371
+    },
+    {
+      "test": "tests/test_T16.py::test_NFR_004_A01_NFR_006_A01_EXEC_032_A04_EXEC_032_A08_REPORT_011_A01_EXEC_033_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 9.302
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_installation",
+      "result": "passed",
+      "seconds": 0.164
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_browser",
+      "result": "passed",
+      "seconds": 0.123
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A01",
+      "result": "passed",
+      "seconds": 0.103
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A02",
+      "result": "passed",
+      "seconds": 2.059
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_009_A01",
+      "result": "passed",
+      "seconds": 0.243
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_001_A01",
+      "result": "passed",
+      "seconds": 2.215
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_002_A01",
+      "result": "passed",
+      "seconds": 1.758
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_008_A01",
+      "result": "passed",
+      "seconds": 1.428
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 0.001
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A02",
+      "result": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.004
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_007_A01",
+      "result": "passed",
+      "seconds": 1.734
+    },
+    {
+      "test": "tests/test_T03.py::test_REPORT_001_A01",
+      "result": "passed",
+      "seconds": 3.947
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A01_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A01_EXEC_032_A02_REPORT_008_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 10.599
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 25.47
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A04",
+      "result": "passed",
+      "seconds": 22.592
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A12_EXEC_032_A13",
+      "result": "passed",
+      "seconds": 9.22
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_006_A01",
+      "result": "passed",
+      "seconds": 8.297
+    },
+    {
+      "test": "tests/test_T04.py::test_CREATE_011_A02",
+      "result": "passed",
+      "seconds": 0.001
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A13_revocation",
+      "result": "passed",
+      "seconds": 9.391
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 11.276
+    },
+    {
+      "test": "tests/test_T04.py::test_run_access",
+      "result": "passed",
+      "seconds": 0.135
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_001_A01",
+      "result": "passed",
+      "seconds": 0.116
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_002_A01",
+      "result": "passed",
+      "seconds": 0.251
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_008_A01",
+      "result": "passed",
+      "seconds": 0.779
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_009_A01",
+      "result": "passed",
+      "seconds": 0.921
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A01",
+      "result": "passed",
+      "seconds": 1.231
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A02",
+      "result": "passed",
+      "seconds": 2.763
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_011_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_012_A01",
+      "result": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_013_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A01",
+      "result": "passed",
+      "seconds": 1.087
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_010_A01",
+      "result": "passed",
+      "seconds": 4.237
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.889
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_011_A01_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 5.297
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_012_A01_MANAGE_015_A01",
+      "result": "passed",
+      "seconds": 14.913
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_014_A01_MANAGE_014_A02",
+      "result": "passed",
+      "seconds": 5.804
+    },
+    {
+      "test": "tests/test_T08.py::test_ACCESS_003_A02_ACCESS_002_A03_EXEC_032_A02_EXEC_032_A05_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 10.635
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A02",
+      "result": "passed",
+      "seconds": 3.892
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A03",
+      "result": "passed",
+      "seconds": 0.945
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A01_EXEC_018_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 18.118
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A02_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 0.808
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_EXEC_022_A01",
+      "result": "passed",
+      "seconds": 0.639
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_single_area",
+      "result": "passed",
+      "seconds": 0.344
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_004_A01_EXEC_007_A01",
+      "result": "passed",
+      "seconds": 0.67
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A02_EXEC_005_A03_EXEC_005_A04_EXEC_005_A05_EXEC_016_A01_EXEC_016_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[A-4711]",
+      "result": "passed",
+      "seconds": 13.706
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[B-8123]",
+      "result": "passed",
+      "seconds": 13.752
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[omit]",
+      "result": "passed",
+      "seconds": 4.911
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[missing]",
+      "result": "passed",
+      "seconds": 12.883
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_016_A02_EXEC_033_A03_deadline",
+      "result": "passed",
+      "seconds": 0.024
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_scope_browser",
+      "result": "passed",
+      "seconds": 6.561
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.027
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A01_EXEC_032_A04_EXEC_032_A05_EXEC_032_A08_EXEC_032_A11_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 29.921
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_003_A01_EXEC_028_A01_EXEC_029_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 26.428
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_EXEC_025_A02_EXEC_016_A04",
+      "result": "passed",
+      "seconds": 10.213
+    },
+    {
+      "test": "tests/test_T11.py::test_REPORT_011_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 5.323
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_native_timeout_and_stop",
+      "result": "passed",
+      "seconds": 2.481
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A12_EXEC_032_A01_EXEC_032_A05_EXEC_032_A08_browser",
+      "result": "passed",
+      "seconds": 13.214
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_live_queue",
+      "result": "passed",
+      "seconds": 16.022
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_033_A03_stop_all",
+      "result": "passed",
+      "seconds": 5.024
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_033_A02_EXEC_033_A01_EXEC_023_A01_double_delivery",
+      "result": "passed",
+      "seconds": 3.227
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_no_result",
+      "result": "passed",
+      "seconds": 0.02
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A02_incomplete_xml",
+      "result": "passed",
+      "seconds": 0.01
+    },
+    {
+      "test": "tests/test_T12.py::test_ACCESS_004_A01",
+      "result": "passed",
+      "seconds": 0.074
+    },
+    {
+      "test": "tests/test_T12.py::test_EXEC_009_A01",
+      "result": "passed",
+      "seconds": 10.521
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_011_A01_EXEC_014_A01",
+      "result": "passed",
+      "seconds": 19.83
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_012_A01_EXEC_014_A01_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 21.606
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 1.534
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_signal_catalog",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_EXEC_027_A02",
+      "result": "passed",
+      "seconds": 31.941
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A03",
+      "result": "passed",
+      "seconds": 1.341
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A02_browser",
+      "result": "passed",
+      "seconds": 3.586
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_unknown_reference",
+      "result": "passed",
+      "seconds": 0.145
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02",
+      "result": "passed",
+      "seconds": 2.916
+    },
+    {
+      "test": "tests/test_T15.py::test_CREATE_014_A01",
+      "result": "passed",
+      "seconds": 4.956
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02_cancel",
+      "result": "passed",
+      "seconds": 1.392
+    },
+    {
+      "test": "tests/test_T16.py::test_NFR_004_A01_NFR_006_A01_EXEC_032_A04_EXEC_032_A08_REPORT_011_A01_EXEC_033_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 9.186
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A02_REPORT_007_A03",
+      "result": "passed",
+      "seconds": 0.665
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_012_A01_REPORT_012_A02_REPORT_012_A03",
+      "result": "passed",
+      "seconds": 0.671
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 13.875
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_011_A02_REPORT_012_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 6.13
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_005_A02",
+      "result": "passed",
+      "seconds": 3.543
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_014_A01_REPORT_014_A02",
+      "result": "passed",
+      "seconds": 0.407
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_002_A02_REPORT_010_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_002_A01_REPORT_003_A01_REPORT_004_A01_REPORT_004_A02_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 6.901
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_013_A01_REPORT_014_A01_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 2.132
+    },
+    {
+      "test": "tests/test_T19.py::test_REPORT_015_A01",
+      "result": "passed",
+      "seconds": 0.435
+    },
+    {
+      "test": "tests/test_T19.py::test_REPORT_015_A02_REPORT_017_A01",
+      "result": "passed",
+      "seconds": 4.403
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_installation",
+      "result": "passed",
+      "seconds": 0.211
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_browser",
+      "result": "passed",
+      "seconds": 0.129
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A01",
+      "result": "passed",
+      "seconds": 0.113
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A02",
+      "result": "passed",
+      "seconds": 1.827
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_009_A01",
+      "result": "passed",
+      "seconds": 0.257
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_001_A01",
+      "result": "passed",
+      "seconds": 1.912
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_002_A01",
+      "result": "passed",
+      "seconds": 1.813
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_008_A01",
+      "result": "passed",
+      "seconds": 1.445
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_007_A01",
+      "result": "passed",
+      "seconds": 1.809
+    },
+    {
+      "test": "tests/test_T03.py::test_REPORT_001_A01",
+      "result": "passed",
+      "seconds": 3.937
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A01_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A01_EXEC_032_A02_REPORT_008_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 9.944
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 24.898
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A04",
+      "result": "passed",
+      "seconds": 22.562
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A12_EXEC_032_A13",
+      "result": "passed",
+      "seconds": 9.16
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_006_A01",
+      "result": "passed",
+      "seconds": 8.267
+    },
+    {
+      "test": "tests/test_T04.py::test_CREATE_011_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A13_revocation",
+      "result": "passed",
+      "seconds": 9.158
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 11.272
+    },
+    {
+      "test": "tests/test_T04.py::test_run_access",
+      "result": "passed",
+      "seconds": 0.142
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_001_A01",
+      "result": "passed",
+      "seconds": 0.107
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_002_A01",
+      "result": "passed",
+      "seconds": 0.242
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_008_A01",
+      "result": "passed",
+      "seconds": 0.918
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_009_A01",
+      "result": "passed",
+      "seconds": 0.903
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A01",
+      "result": "passed",
+      "seconds": 1.276
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A02",
+      "result": "passed",
+      "seconds": 3.223
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_011_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_012_A01",
+      "result": "passed",
+      "seconds": 0.004
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_013_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A01",
+      "result": "passed",
+      "seconds": 1.161
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_010_A01",
+      "result": "passed",
+      "seconds": 4.329
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.912
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_011_A01_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 5.374
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_012_A01_MANAGE_015_A01",
+      "result": "passed",
+      "seconds": 14.621
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_014_A01_MANAGE_014_A02",
+      "result": "passed",
+      "seconds": 5.44
+    },
+    {
+      "test": "tests/test_T08.py::test_ACCESS_003_A02_ACCESS_002_A03_EXEC_032_A02_EXEC_032_A05_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 9.98
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A02",
+      "result": "passed",
+      "seconds": 3.881
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A03",
+      "result": "passed",
+      "seconds": 0.93
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A01_EXEC_018_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 18.252
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A02_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 0.776
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_EXEC_022_A01",
+      "result": "passed",
+      "seconds": 0.637
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_single_area",
+      "result": "passed",
+      "seconds": 0.36
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_004_A01_EXEC_007_A01",
+      "result": "passed",
+      "seconds": 0.693
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A02_EXEC_005_A03_EXEC_005_A04_EXEC_005_A05_EXEC_016_A01_EXEC_016_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[A-4711]",
+      "result": "passed",
+      "seconds": 13.33
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[B-8123]",
+      "result": "passed",
+      "seconds": 13.424
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[omit]",
+      "result": "passed",
+      "seconds": 4.328
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[missing]",
+      "result": "passed",
+      "seconds": 12.363
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_016_A02_EXEC_033_A03_deadline",
+      "result": "passed",
+      "seconds": 0.022
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_scope_browser",
+      "result": "passed",
+      "seconds": 6.03
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.041
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A01_EXEC_032_A04_EXEC_032_A05_EXEC_032_A08_EXEC_032_A11_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 29.714
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_003_A01_EXEC_028_A01_EXEC_029_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 25.325
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_EXEC_025_A02_EXEC_016_A04",
+      "result": "passed",
+      "seconds": 10.124
+    },
+    {
+      "test": "tests/test_T11.py::test_REPORT_011_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 4.455
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_native_timeout_and_stop",
+      "result": "passed",
+      "seconds": 2.492
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A12_EXEC_032_A01_EXEC_032_A05_EXEC_032_A08_browser",
+      "result": "passed",
+      "seconds": 13.534
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_live_queue",
+      "result": "passed",
+      "seconds": 16.184
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_033_A03_stop_all",
+      "result": "passed",
+      "seconds": 5.026
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_033_A02_EXEC_033_A01_EXEC_023_A01_double_delivery",
+      "result": "passed",
+      "seconds": 3.082
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_no_result",
+      "result": "passed",
+      "seconds": 0.032
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A02_incomplete_xml",
+      "result": "passed",
+      "seconds": 0.015
+    },
+    {
+      "test": "tests/test_T12.py::test_ACCESS_004_A01",
+      "result": "passed",
+      "seconds": 0.055
+    },
+    {
+      "test": "tests/test_T12.py::test_EXEC_009_A01",
+      "result": "passed",
+      "seconds": 10.63
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_011_A01_EXEC_014_A01",
+      "result": "passed",
+      "seconds": 19.769
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_012_A01_EXEC_014_A01_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 21.342
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 1.521
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_signal_catalog",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_EXEC_027_A02",
+      "result": "passed",
+      "seconds": 32.271
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A03",
+      "result": "passed",
+      "seconds": 1.343
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A02_browser",
+      "result": "passed",
+      "seconds": 4.064
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_unknown_reference",
+      "result": "passed",
+      "seconds": 0.129
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02",
+      "result": "passed",
+      "seconds": 3.087
+    },
+    {
+      "test": "tests/test_T15.py::test_CREATE_014_A01",
+      "result": "passed",
+      "seconds": 5.128
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02_cancel",
+      "result": "passed",
+      "seconds": 1.375
+    },
+    {
+      "test": "tests/test_T16.py::test_NFR_004_A01_NFR_006_A01_EXEC_032_A04_EXEC_032_A08_REPORT_011_A01_EXEC_033_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 9.175
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A02_REPORT_007_A03",
+      "result": "passed",
+      "seconds": 0.691
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_012_A01_REPORT_012_A02_REPORT_012_A03",
+      "result": "passed",
+      "seconds": 0.691
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 13.781
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_011_A02_REPORT_012_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 6.117
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_005_A02",
+      "result": "passed",
+      "seconds": 3.485
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_014_A01_REPORT_014_A02",
+      "result": "passed",
+      "seconds": 0.472
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_002_A02_REPORT_010_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_002_A01_REPORT_003_A01_REPORT_004_A01_REPORT_004_A02_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 7.02
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_013_A01_REPORT_014_A01_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 2.193
+    },
+    {
+      "test": "tests/test_T19.py::test_REPORT_015_A01",
+      "result": "passed",
+      "seconds": 0.378
+    },
+    {
+      "test": "tests/test_T19.py::test_REPORT_015_A02_REPORT_017_A01",
+      "result": "passed",
+      "seconds": 4.432
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_015_A01_ACCESS_017_A01",
+      "result": "passed",
+      "seconds": 1.623
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_014_A01_ACCESS_016_A01_ACCESS_018_A01_ACCESS_019_A01",
+      "result": "passed",
+      "seconds": 0.664
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_010_A01_ACCESS_011_A01_ACCESS_017_A02",
+      "result": "passed",
+      "seconds": 0.959
+    },
+    {
+      "test": "tests/test_T21.py::test_EXEC_032_A06_EXEC_032_A03_EXEC_032_A09[False]",
+      "result": "passed",
+      "seconds": 10.176
+    },
+    {
+      "test": "tests/test_T21.py::test_EXEC_032_A06_EXEC_032_A03_EXEC_032_A09[True]",
+      "result": "passed",
+      "seconds": 10.176
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_011_A01_ACCESS_017_A02_retry_policy",
+      "result": "passed",
+      "seconds": 0.5
+    },
+    {
+      "test": "tests/test_T21.py::test_NFR_004_A01_model_outage",
+      "result": "passed",
+      "seconds": 1.936
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_015_A01_limits",
+      "result": "passed",
+      "seconds": 0.219
+    },
+    {
+      "test": "tests/test_T22.py::test_ACCESS_002_A02_ACCESS_012_A01",
+      "result": "passed",
+      "seconds": 1.018
+    },
+    {
+      "test": "tests/test_T22.py::test_ACCESS_008_A01_ACCESS_013_A01",
+      "result": "passed",
+      "seconds": 0.338
+    },
+    {
+      "test": "tests/test_T23.py::test_CREATE_003_A01_CREATE_004_A01_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 2.96
+    },
+    {
+      "test": "tests/test_T23.py::test_CREATE_003_A01_browser",
+      "result": "passed",
+      "seconds": 1.334
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A01_CREATE_010_A03_EXEC_032_A01_EXEC_032_A02_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09_EXEC_033_A01_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 12.327
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_001_A01_CREATE_002_A01_CREATE_005_A01_CREATE_006_A01_CREATE_007_A01",
+      "result": "passed",
+      "seconds": 5.289
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A02_ACCESS_003_A01_ACCESS_002_A02_ACCESS_003_A02",
+      "result": "passed",
+      "seconds": 16.177
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A01_ACCESS_003_A01_EXEC_032_A12_stale",
+      "result": "passed",
+      "seconds": 12.199
+    },
+    {
+      "test": "tests/test_T24.py::test_EXEC_032_A04_EXEC_032_A06_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 25.428
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_001_A01_CREATE_010_A01_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 15.302
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_installation",
+      "result": "passed",
+      "seconds": 0.186
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_browser",
+      "result": "passed",
+      "seconds": 0.115
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A01",
+      "result": "passed",
+      "seconds": 0.117
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A02",
+      "result": "passed",
+      "seconds": 1.762
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_009_A01",
+      "result": "passed",
+      "seconds": 0.251
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_001_A01",
+      "result": "passed",
+      "seconds": 1.956
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_002_A01",
+      "result": "passed",
+      "seconds": 1.795
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_008_A01",
+      "result": "passed",
+      "seconds": 1.453
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 0.001
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.005
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_007_A01",
+      "result": "passed",
+      "seconds": 1.718
+    },
+    {
+      "test": "tests/test_T03.py::test_REPORT_001_A01",
+      "result": "passed",
+      "seconds": 3.93
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A01_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A01_EXEC_032_A02_REPORT_008_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 11.005
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 25.243
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A04",
+      "result": "passed",
+      "seconds": 22.61
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A12_EXEC_032_A13",
+      "result": "passed",
+      "seconds": 9.179
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_006_A01",
+      "result": "passed",
+      "seconds": 8.487
+    },
+    {
+      "test": "tests/test_T04.py::test_CREATE_011_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A13_revocation",
+      "result": "passed",
+      "seconds": 9.212
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 11.282
+    },
+    {
+      "test": "tests/test_T04.py::test_run_access",
+      "result": "passed",
+      "seconds": 0.128
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_001_A01",
+      "result": "passed",
+      "seconds": 0.124
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_002_A01",
+      "result": "passed",
+      "seconds": 0.262
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_008_A01",
+      "result": "passed",
+      "seconds": 0.773
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_009_A01",
+      "result": "passed",
+      "seconds": 0.912
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A01",
+      "result": "passed",
+      "seconds": 1.25
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A02",
+      "result": "passed",
+      "seconds": 3.223
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_011_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_012_A01",
+      "result": "passed",
+      "seconds": 0.004
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_013_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A01",
+      "result": "passed",
+      "seconds": 1.199
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_010_A01",
+      "result": "passed",
+      "seconds": 4.167
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.902
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_011_A01_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 5.652
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_012_A01_MANAGE_015_A01",
+      "result": "passed",
+      "seconds": 14.36
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_014_A01_MANAGE_014_A02",
+      "result": "passed",
+      "seconds": 5.805
+    },
+    {
+      "test": "tests/test_T08.py::test_ACCESS_003_A02_ACCESS_002_A03_EXEC_032_A02_EXEC_032_A05_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 10.719
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A02",
+      "result": "passed",
+      "seconds": 3.75
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A03",
+      "result": "passed",
+      "seconds": 0.928
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A01_EXEC_018_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 18.73
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A02_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 1.177
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_EXEC_022_A01",
+      "result": "passed",
+      "seconds": 0.55
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_single_area",
+      "result": "passed",
+      "seconds": 0.432
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_004_A01_EXEC_007_A01",
+      "result": "passed",
+      "seconds": 0.658
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A02_EXEC_005_A03_EXEC_005_A04_EXEC_005_A05_EXEC_016_A01_EXEC_016_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[A-4711]",
+      "result": "passed",
+      "seconds": 13.65
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[B-8123]",
+      "result": "passed",
+      "seconds": 13.38
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[omit]",
+      "result": "passed",
+      "seconds": 4.713
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[missing]",
+      "result": "passed",
+      "seconds": 12.796
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_016_A02_EXEC_033_A03_deadline",
+      "result": "passed",
+      "seconds": 0.02
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_scope_browser",
+      "result": "passed",
+      "seconds": 6.563
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.034
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A01_EXEC_032_A04_EXEC_032_A05_EXEC_032_A08_EXEC_032_A11_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 30.347
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_003_A01_EXEC_028_A01_EXEC_029_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 25.367
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_EXEC_025_A02_EXEC_016_A04",
+      "result": "passed",
+      "seconds": 9.891
+    },
+    {
+      "test": "tests/test_T11.py::test_REPORT_011_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 4.243
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_native_timeout_and_stop",
+      "result": "passed",
+      "seconds": 2.482
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A12_EXEC_032_A01_EXEC_032_A05_EXEC_032_A08_browser",
+      "result": "passed",
+      "seconds": 13.462
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_live_queue",
+      "result": "passed",
+      "seconds": 16.245
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_033_A03_stop_all",
+      "result": "passed",
+      "seconds": 5.13
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_033_A02_EXEC_033_A01_EXEC_023_A01_double_delivery",
+      "result": "passed",
+      "seconds": 3.212
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_no_result",
+      "result": "passed",
+      "seconds": 0.018
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A02_incomplete_xml",
+      "result": "passed",
+      "seconds": 0.014
+    },
+    {
+      "test": "tests/test_T12.py::test_ACCESS_004_A01",
+      "result": "passed",
+      "seconds": 0.071
+    },
+    {
+      "test": "tests/test_T12.py::test_EXEC_009_A01",
+      "result": "passed",
+      "seconds": 10.75
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_011_A01_EXEC_014_A01",
+      "result": "passed",
+      "seconds": 19.829
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_012_A01_EXEC_014_A01_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 20.889
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 1.519
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_signal_catalog",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_EXEC_027_A02",
+      "result": "passed",
+      "seconds": 31.964
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A03",
+      "result": "passed",
+      "seconds": 1.339
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A02_browser",
+      "result": "passed",
+      "seconds": 3.436
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_unknown_reference",
+      "result": "passed",
+      "seconds": 0.112
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02",
+      "result": "passed",
+      "seconds": 3.05
+    },
+    {
+      "test": "tests/test_T15.py::test_CREATE_014_A01",
+      "result": "passed",
+      "seconds": 5.327
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02_cancel",
+      "result": "passed",
+      "seconds": 1.274
+    },
+    {
+      "test": "tests/test_T16.py::test_NFR_004_A01_NFR_006_A01_EXEC_032_A04_EXEC_032_A08_REPORT_011_A01_EXEC_033_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 8.664
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A02_REPORT_007_A03",
+      "result": "passed",
+      "seconds": 0.681
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_012_A01_REPORT_012_A02_REPORT_012_A03",
+      "result": "passed",
+      "seconds": 0.671
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 13.623
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_011_A02_REPORT_012_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 6.354
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_005_A02",
+      "result": "passed",
+      "seconds": 3.51
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_014_A01_REPORT_014_A02",
+      "result": "passed",
+      "seconds": 0.433
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_002_A02_REPORT_010_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_002_A01_REPORT_003_A01_REPORT_004_A01_REPORT_004_A02_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 6.919
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_013_A01_REPORT_014_A01_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 2.145
+    },
+    {
+      "test": "tests/test_T19.py::test_REPORT_015_A01",
+      "result": "passed",
+      "seconds": 0.453
+    },
+    {
+      "test": "tests/test_T19.py::test_REPORT_015_A02_REPORT_017_A01",
+      "result": "passed",
+      "seconds": 4.346
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_015_A01_ACCESS_017_A01",
+      "result": "passed",
+      "seconds": 1.738
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_014_A01_ACCESS_016_A01_ACCESS_018_A01_ACCESS_019_A01",
+      "result": "passed",
+      "seconds": 0.668
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_010_A01_ACCESS_011_A01_ACCESS_017_A02",
+      "result": "passed",
+      "seconds": 0.949
+    },
+    {
+      "test": "tests/test_T21.py::test_EXEC_032_A06_EXEC_032_A03_EXEC_032_A09[False]",
+      "result": "passed",
+      "seconds": 9.967
+    },
+    {
+      "test": "tests/test_T21.py::test_EXEC_032_A06_EXEC_032_A03_EXEC_032_A09[True]",
+      "result": "passed",
+      "seconds": 9.87
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_011_A01_ACCESS_017_A02_retry_policy",
+      "result": "passed",
+      "seconds": 0.464
+    },
+    {
+      "test": "tests/test_T21.py::test_NFR_004_A01_model_outage",
+      "result": "passed",
+      "seconds": 2.084
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_015_A01_limits",
+      "result": "passed",
+      "seconds": 0.246
+    },
+    {
+      "test": "tests/test_T22.py::test_ACCESS_002_A02_ACCESS_012_A01",
+      "result": "passed",
+      "seconds": 1.009
+    },
+    {
+      "test": "tests/test_T22.py::test_ACCESS_008_A01_ACCESS_013_A01",
+      "result": "passed",
+      "seconds": 0.32
+    },
+    {
+      "test": "tests/test_T23.py::test_CREATE_003_A01_CREATE_004_A01_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 2.862
+    },
+    {
+      "test": "tests/test_T23.py::test_CREATE_003_A01_browser",
+      "result": "passed",
+      "seconds": 1.256
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A01_CREATE_010_A03_EXEC_032_A01_EXEC_032_A02_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09_EXEC_033_A01_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 12.349
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_001_A01_CREATE_002_A01_CREATE_005_A01_CREATE_006_A01_CREATE_007_A01",
+      "result": "passed",
+      "seconds": 5.033
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A02_ACCESS_003_A01_ACCESS_002_A02_ACCESS_003_A02",
+      "result": "passed",
+      "seconds": 16.044
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A01_ACCESS_003_A01_EXEC_032_A12_stale",
+      "result": "passed",
+      "seconds": 11.92
+    },
+    {
+      "test": "tests/test_T24.py::test_EXEC_032_A04_EXEC_032_A06_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 25.117
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_001_A01_CREATE_010_A01_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 14.89
+    },
+    {
+      "test": "tests/test_T25.py::test_MANAGE_004_A01_MANAGE_005_A01_MANAGE_006_A01",
+      "result": "passed",
+      "seconds": 1.098
+    },
+    {
+      "test": "tests/test_T25.py::test_changed_rule_and_nested_resource",
+      "result": "passed",
+      "seconds": 0.047
+    },
+    {
+      "test": "tests/test_T25.py::test_REPORT_005_A01",
+      "result": "passed",
+      "seconds": 0.215
+    },
+    {
+      "test": "tests/test_T25.py::test_REPORT_005_A03_REPORT_004_A02_REPORT_005_A02",
+      "result": "passed",
+      "seconds": 10.921
+    },
+    {
+      "test": "tests/test_T25.py::test_REPORT_005_A04",
+      "result": "passed",
+      "seconds": 0.731
+    },
+    {
+      "test": "tests/test_T25.py::test_REPORT_005_A05",
+      "result": "passed",
+      "seconds": 0.244
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_002_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A01_REPORT_011_A02",
+      "result": "passed",
+      "seconds": 13.478
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A02",
+      "result": "passed",
+      "seconds": 0.012
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A03",
+      "result": "passed",
+      "seconds": 26.034
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_003_A01_ANALYSIS_005_A01_ANALYSIS_007_A01_ACCESS_002_A01_ACCESS_003_A01",
+      "result": "passed",
+      "seconds": 9.645
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_004_A01_ANALYSIS_006_A01",
+      "result": "passed",
+      "seconds": 20.766
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_003_A01_slow_provider_and_source_error",
+      "result": "passed",
+      "seconds": 10.728
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_004_A01_qs_readers",
+      "result": "passed",
+      "seconds": 0.005
+    },
+    {
+      "test": "tests/test_T28.py::test_CREATE_008_A01",
+      "result": "passed",
+      "seconds": 2.216
+    },
+    {
+      "test": "tests/test_T28.py::test_ANALYSIS_008_A01",
+      "result": "passed",
+      "seconds": 0.295
+    },
+    {
+      "test": "tests/test_T28.py::test_ANALYSIS_009_A01_ANALYSIS_009_A02",
+      "result": "passed",
+      "seconds": 2.663
+    },
+    {
+      "test": "tests/test_T28.py::test_wrong_ticket_permissions",
+      "result": "passed",
+      "seconds": 0.054
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_installation",
+      "result": "passed",
+      "seconds": 0.184
+    },
+    {
+      "test": "tests/test_T01.py::test_NFR_007_A01_browser",
+      "result": "passed",
+      "seconds": 0.124
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A01",
+      "result": "passed",
+      "seconds": 0.119
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_001_A02",
+      "result": "passed",
+      "seconds": 2.278
+    },
+    {
+      "test": "tests/test_T02.py::test_ACCESS_009_A01",
+      "result": "passed",
+      "seconds": 0.255
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_001_A01",
+      "result": "passed",
+      "seconds": 2.14
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_002_A01",
+      "result": "passed",
+      "seconds": 2.01
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_008_A01",
+      "result": "passed",
+      "seconds": 1.439
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 0.001
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.004
+    },
+    {
+      "test": "tests/test_T03.py::test_MANAGE_007_A01",
+      "result": "passed",
+      "seconds": 1.705
+    },
+    {
+      "test": "tests/test_T03.py::test_REPORT_001_A01",
+      "result": "passed",
+      "seconds": 3.974
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A01_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_011_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A01_EXEC_032_A02_REPORT_008_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 10.605
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 25.354
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A04",
+      "result": "passed",
+      "seconds": 22.601
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A12_EXEC_032_A13",
+      "result": "passed",
+      "seconds": 9.777
+    },
+    {
+      "test": "tests/test_T04.py::test_REPORT_006_A01",
+      "result": "passed",
+      "seconds": 8.455
+    },
+    {
+      "test": "tests/test_T04.py::test_CREATE_011_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A13_revocation",
+      "result": "passed",
+      "seconds": 9.351
+    },
+    {
+      "test": "tests/test_T04.py::test_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 11.286
+    },
+    {
+      "test": "tests/test_T04.py::test_run_access",
+      "result": "passed",
+      "seconds": 0.163
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_001_A01",
+      "result": "passed",
+      "seconds": 0.113
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_002_A01",
+      "result": "passed",
+      "seconds": 0.263
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_008_A01",
+      "result": "passed",
+      "seconds": 0.776
+    },
+    {
+      "test": "tests/test_T05.py::test_MANAGE_009_A01",
+      "result": "passed",
+      "seconds": 0.922
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A01",
+      "result": "passed",
+      "seconds": 1.464
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_009_A02",
+      "result": "passed",
+      "seconds": 3.24
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_011_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_012_A01",
+      "result": "passed",
+      "seconds": 0.003
+    },
+    {
+      "test": "tests/test_T06.py::test_CREATE_013_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A01",
+      "result": "passed",
+      "seconds": 1.183
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_010_A01",
+      "result": "passed",
+      "seconds": 4.11
+    },
+    {
+      "test": "tests/test_T07.py::test_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 0.904
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_011_A01_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 5.847
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_012_A01_MANAGE_015_A01",
+      "result": "passed",
+      "seconds": 14.42
+    },
+    {
+      "test": "tests/test_T08.py::test_MANAGE_014_A01_MANAGE_014_A02",
+      "result": "passed",
+      "seconds": 5.714
+    },
+    {
+      "test": "tests/test_T08.py::test_ACCESS_003_A02_ACCESS_002_A03_EXEC_032_A02_EXEC_032_A05_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 10.198
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A02",
+      "result": "passed",
+      "seconds": 4.506
+    },
+    {
+      "test": "tests/test_T08.py::test_REPORT_004_A03",
+      "result": "passed",
+      "seconds": 1.014
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A01_EXEC_018_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 18.37
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_017_A02_ACCESS_002_A02",
+      "result": "passed",
+      "seconds": 0.848
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_EXEC_022_A01",
+      "result": "passed",
+      "seconds": 0.689
+    },
+    {
+      "test": "tests/test_T09.py::test_EXEC_019_A01_single_area",
+      "result": "passed",
+      "seconds": 0.366
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_004_A01_EXEC_007_A01",
+      "result": "passed",
+      "seconds": 0.666
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A02_EXEC_005_A03_EXEC_005_A04_EXEC_005_A05_EXEC_016_A01_EXEC_016_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[A-4711]",
+      "result": "passed",
+      "seconds": 13.448
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A01_EXEC_005_A05_EXEC_015_A01_EXEC_033_A01[B-8123]",
+      "result": "passed",
+      "seconds": 13.595
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[omit]",
+      "result": "passed",
+      "seconds": 4.485
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_EXEC_005_A04_EXEC_033_A03[missing]",
+      "result": "passed",
+      "seconds": 12.579
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_016_A02_EXEC_033_A03_deadline",
+      "result": "passed",
+      "seconds": 0.02
+    },
+    {
+      "test": "tests/test_T10.py::test_EXEC_005_A03_scope_browser",
+      "result": "passed",
+      "seconds": 6.572
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 0.034
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A01_EXEC_032_A04_EXEC_032_A05_EXEC_032_A08_EXEC_032_A11_EXEC_032_A12",
+      "result": "passed",
+      "seconds": 29.871
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_003_A01_EXEC_028_A01_EXEC_029_A01_EXEC_033_A01",
+      "result": "passed",
+      "seconds": 25.448
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_EXEC_025_A02_EXEC_016_A04",
+      "result": "passed",
+      "seconds": 10.027
+    },
+    {
+      "test": "tests/test_T11.py::test_REPORT_011_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 4.433
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_native_timeout_and_stop",
+      "result": "passed",
+      "seconds": 2.451
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_032_A12_EXEC_032_A01_EXEC_032_A05_EXEC_032_A08_browser",
+      "result": "passed",
+      "seconds": 13.326
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A04_EXEC_023_A01_EXEC_033_A02_live_queue",
+      "result": "passed",
+      "seconds": 16.403
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_016_A03_EXEC_033_A03_stop_all",
+      "result": "passed",
+      "seconds": 5.106
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_033_A02_EXEC_033_A01_EXEC_023_A01_double_delivery",
+      "result": "passed",
+      "seconds": 3.357
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A01_no_result",
+      "result": "passed",
+      "seconds": 0.015
+    },
+    {
+      "test": "tests/test_T11.py::test_EXEC_025_A02_incomplete_xml",
+      "result": "passed",
+      "seconds": 0.009
+    },
+    {
+      "test": "tests/test_T12.py::test_ACCESS_004_A01",
+      "result": "passed",
+      "seconds": 0.075
+    },
+    {
+      "test": "tests/test_T12.py::test_EXEC_009_A01",
+      "result": "passed",
+      "seconds": 10.912
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_011_A01_EXEC_014_A01",
+      "result": "passed",
+      "seconds": 19.979
+    },
+    {
+      "test": "tests/test_T13.py::test_EXEC_012_A01_EXEC_014_A01_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 21.462
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_REPORT_010_A01",
+      "result": "passed",
+      "seconds": 1.599
+    },
+    {
+      "test": "tests/test_T13.py::test_MANAGE_003_A02_signal_catalog",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_EXEC_027_A02",
+      "result": "passed",
+      "seconds": 32.311
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A03",
+      "result": "passed",
+      "seconds": 1.146
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A02_browser",
+      "result": "passed",
+      "seconds": 3.598
+    },
+    {
+      "test": "tests/test_T14.py::test_EXEC_027_A01_unknown_reference",
+      "result": "passed",
+      "seconds": 0.113
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02",
+      "result": "passed",
+      "seconds": 3.182
+    },
+    {
+      "test": "tests/test_T15.py::test_CREATE_014_A01",
+      "result": "passed",
+      "seconds": 5.253
+    },
+    {
+      "test": "tests/test_T15.py::test_EXEC_030_A02_cancel",
+      "result": "passed",
+      "seconds": 1.316
+    },
+    {
+      "test": "tests/test_T16.py::test_NFR_004_A01_NFR_006_A01_EXEC_032_A04_EXEC_032_A08_REPORT_011_A01_EXEC_033_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 9.378
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A02_REPORT_007_A03",
+      "result": "passed",
+      "seconds": 0.701
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_012_A01_REPORT_012_A02_REPORT_012_A03",
+      "result": "passed",
+      "seconds": 0.655
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_007_A01_EXEC_033_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 14.228
+    },
+    {
+      "test": "tests/test_T17.py::test_REPORT_011_A02_REPORT_012_A02_EXEC_033_A03",
+      "result": "passed",
+      "seconds": 6.486
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_005_A02",
+      "result": "passed",
+      "seconds": 3.67
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_014_A01_REPORT_014_A02",
+      "result": "passed",
+      "seconds": 0.449
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_002_A02_REPORT_010_A02",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_002_A01_REPORT_003_A01_REPORT_004_A01_REPORT_004_A02_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 6.885
+    },
+    {
+      "test": "tests/test_T18.py::test_REPORT_013_A01_REPORT_014_A01_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 2.025
+    },
+    {
+      "test": "tests/test_T19.py::test_REPORT_015_A01",
+      "result": "passed",
+      "seconds": 0.416
+    },
+    {
+      "test": "tests/test_T19.py::test_REPORT_015_A02_REPORT_017_A01",
+      "result": "passed",
+      "seconds": 4.311
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_015_A01_ACCESS_017_A01",
+      "result": "passed",
+      "seconds": 1.62
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_014_A01_ACCESS_016_A01_ACCESS_018_A01_ACCESS_019_A01",
+      "result": "passed",
+      "seconds": 0.687
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_010_A01_ACCESS_011_A01_ACCESS_017_A02",
+      "result": "passed",
+      "seconds": 0.977
+    },
+    {
+      "test": "tests/test_T21.py::test_EXEC_032_A06_EXEC_032_A03_EXEC_032_A09[False]",
+      "result": "passed",
+      "seconds": 10.041
+    },
+    {
+      "test": "tests/test_T21.py::test_EXEC_032_A06_EXEC_032_A03_EXEC_032_A09[True]",
+      "result": "passed",
+      "seconds": 9.8
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_011_A01_ACCESS_017_A02_retry_policy",
+      "result": "passed",
+      "seconds": 0.608
+    },
+    {
+      "test": "tests/test_T21.py::test_NFR_004_A01_model_outage",
+      "result": "passed",
+      "seconds": 2.106
+    },
+    {
+      "test": "tests/test_T21.py::test_ACCESS_015_A01_limits",
+      "result": "passed",
+      "seconds": 0.201
+    },
+    {
+      "test": "tests/test_T22.py::test_ACCESS_002_A02_ACCESS_012_A01",
+      "result": "passed",
+      "seconds": 1.191
+    },
+    {
+      "test": "tests/test_T22.py::test_ACCESS_008_A01_ACCESS_013_A01",
+      "result": "passed",
+      "seconds": 0.355
+    },
+    {
+      "test": "tests/test_T23.py::test_CREATE_003_A01_CREATE_004_A01_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 3.061
+    },
+    {
+      "test": "tests/test_T23.py::test_CREATE_003_A01_browser",
+      "result": "passed",
+      "seconds": 1.23
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A01_CREATE_010_A03_EXEC_032_A01_EXEC_032_A02_EXEC_032_A03_EXEC_032_A05_EXEC_032_A08_EXEC_032_A09_EXEC_033_A01_MANAGE_003_A02",
+      "result": "passed",
+      "seconds": 12.186
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_001_A01_CREATE_002_A01_CREATE_005_A01_CREATE_006_A01_CREATE_007_A01",
+      "result": "passed",
+      "seconds": 5.317
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A02_ACCESS_003_A01_ACCESS_002_A02_ACCESS_003_A02",
+      "result": "passed",
+      "seconds": 17.004
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_010_A01_ACCESS_003_A01_EXEC_032_A12_stale",
+      "result": "passed",
+      "seconds": 12.029
+    },
+    {
+      "test": "tests/test_T24.py::test_EXEC_032_A04_EXEC_032_A06_EXEC_032_A09",
+      "result": "passed",
+      "seconds": 26.744
+    },
+    {
+      "test": "tests/test_T24.py::test_CREATE_001_A01_CREATE_010_A01_EXEC_032_A03_browser",
+      "result": "passed",
+      "seconds": 15.414
+    },
+    {
+      "test": "tests/test_T25.py::test_MANAGE_004_A01_MANAGE_005_A01_MANAGE_006_A01",
+      "result": "passed",
+      "seconds": 1.166
+    },
+    {
+      "test": "tests/test_T25.py::test_changed_rule_and_nested_resource",
+      "result": "passed",
+      "seconds": 0.058
+    },
+    {
+      "test": "tests/test_T25.py::test_REPORT_005_A01",
+      "result": "passed",
+      "seconds": 0.166
+    },
+    {
+      "test": "tests/test_T25.py::test_REPORT_005_A03_REPORT_004_A02_REPORT_005_A02",
+      "result": "passed",
+      "seconds": 10.908
+    },
+    {
+      "test": "tests/test_T25.py::test_REPORT_005_A04",
+      "result": "passed",
+      "seconds": 0.781
+    },
+    {
+      "test": "tests/test_T25.py::test_REPORT_005_A05",
+      "result": "passed",
+      "seconds": 0.23
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_002_A01",
+      "result": "passed",
+      "seconds": 0.0
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A01_REPORT_011_A02",
+      "result": "passed",
+      "seconds": 13.444
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A02",
+      "result": "passed",
+      "seconds": 0.024
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_001_A03",
+      "result": "passed",
+      "seconds": 26.598
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_003_A01_ANALYSIS_005_A01_ANALYSIS_007_A01_ACCESS_002_A01_ACCESS_003_A01",
+      "result": "passed",
+      "seconds": 9.654
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_004_A01_ANALYSIS_006_A01",
+      "result": "passed",
+      "seconds": 20.959
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_003_A01_slow_provider_and_source_error",
+      "result": "passed",
+      "seconds": 10.638
+    },
+    {
+      "test": "tests/test_T27.py::test_ANALYSIS_004_A01_qs_readers",
+      "result": "passed",
+      "seconds": 0.004
+    },
+    {
+      "test": "tests/test_T28.py::test_CREATE_008_A01",
+      "result": "passed",
+      "seconds": 2.229
+    },
+    {
+      "test": "tests/test_T28.py::test_ANALYSIS_008_A01",
+      "result": "passed",
+      "seconds": 0.26
+    },
+    {
+      "test": "tests/test_T28.py::test_ANALYSIS_009_A01_ANALYSIS_009_A02",
+      "result": "passed",
+      "seconds": 2.5
+    },
+    {
+      "test": "tests/test_T28.py::test_wrong_ticket_permissions",
+      "result": "passed",
+      "seconds": 0.057
+    },
+    {
+      "test": "tests/test_T29.py::test_NFR_010_A01",
+      "result": "passed",
+      "seconds": 0.004
+    },
+    {
+      "test": "tests/test_T29.py::test_NFR_010_A01_retains_assignment_history",
+      "result": "passed",
+      "seconds": 0.007
+    },
+    {
+      "test": "tests/test_T30.py::test_NFR_009_A01",
+      "result": "passed",
+      "seconds": 10.169
+    },
+    {
+      "test": "tests/test_T32.py::test_NFR_013_A01",
+      "result": "passed",
+      "seconds": 9.279
+    },
+    {
+      "test": "tests/test_T32.py::test_NFR_013_A01_unlock_only_after_reconciliation",
+      "result": "passed",
+      "seconds": 0.002
+    },
+    {
+      "test": "tests/test_T32.py::test_ACCESS_002_A01_browser_layout",
+      "result": "passed",
+      "seconds": 1.053
+    },
+    {
+      "test": "tests/test_T32.py::test_ACCESS_020_A01",
+      "result": "passed",
+      "seconds": 1.248
+    },
+    {
+      "test": "tests/test_T32.py::test_ACCESS_020_A02",
+      "result": "passed",
+      "seconds": 1.822
+    },
+    {
+      "test": "tests/test_T32.py::test_ACCESS_020_A01_ACCESS_020_A02_feedback",
+      "result": "passed",
+      "seconds": 0.465
+    }
+  ]
+}

@@ -26,8 +26,7 @@ async function submit(rule?:Rule){
 onMounted(()=>submit())
 </script>
 <template>
-<details>
-  <summary>Aufbewahrungsfristen</summary>
+<section class="config-page"><h1>Aufbewahrungsfristen</h1>
   <p>Abgelaufene Daten werden täglich gelöscht. Für gemeinsame Rohbelege gilt die kürzeste Frist. Ungeklärte Buchungen bleiben gesperrt.</p>
   <p v-if="last">Letzte Bereinigung · {{last.finished}} · {{last.removed}} Belegsätze</p>
   <p v-else>Noch kein Löschlauf protokolliert.</p>
@@ -37,7 +36,7 @@ onMounted(()=>submit())
     <label>{{rule.label}} ({{rule.unit}})<input type="number" required :max="rule.unit==='Tage'?36500:100" min="1" v-model.number="rule.amount"></label>
     <button :disabled="busy" class="secondary">Frist speichern</button>
   </form>
-</details>
+</section>
 </template>
 <style scoped>
 form{padding:.5rem 0;border-bottom:1px solid #c5d4dc}

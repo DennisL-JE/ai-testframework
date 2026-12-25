@@ -26,7 +26,7 @@ def check():
     require(set(milestones) == {f"M{i:02}" for i in range(1,9)}, "Meilensteine")
     spec = (BASE / "01-soll/Anforderungen.md").read_text(encoding="utf-8")
     criteria = re.findall(r"^\| (?:[A-Z]+-\d{3}|↳) \| [^|]+ \| ([A-Z]+-\d{3}-A\d+) \|", spec, re.M)
-    require(len(criteria) == len(set(criteria)) == 204, "Register der Fachvorgaben prüfen")
+    require(len(criteria) == len(set(criteria)) == 206, "Register der Fachvorgaben prüfen")
     expected = {c.rsplit("-",1)[0] for c in criteria}
     scenarios = {}
     definitions = set()
@@ -75,10 +75,10 @@ def check():
             require(evidence(entry["evidence"]), f"{key} Nachweisdatei fehlt")
         if state=="blockiert":
             require(entry["reason"].strip(), f"{key} Grund fehlt")
-    require(set(owners)==expected and len(owners)==124, "Anforderungszuordnung")
+    require(set(owners)==expected and len(owners)==125, "Anforderungszuordnung")
     with (BASE / "05-nachweise/Kriterien.csv").open(encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
-    require(len(rows)==204 and {r["Kriterium"] for r in rows}==set(criteria), "CSV unvollständig")
+    require(len(rows)==206 and {r["Kriterium"] for r in rows}==set(criteria), "CSV unvollständig")
     require(set(first)==set(criteria),"Erstprüfungen unvollständig")
     require(set(plan["T32"]["repeat"])==set(criteria)-set(plan["T32"]["first"]), "Gesamtprüfung unvollständig")
     require(first["EXEC-032-A06"]=="T21" and first["EXEC-032-A07"]=="T12","EXEC-032 zu früh")
@@ -152,7 +152,7 @@ def check():
         require(row["Prüfkontext"].strip(),"Prüfkontext fehlt")
         proof(row)
     print(f"{len(repeat)} Pflichtwiederholungen zugeordnet.")
-    print(f"Plan konsistent. 32 Teilziele, 8 Meilensteine, 124 Anforderungen, 204 Kriterien. Lokal abgeschlossen: {len(done)}.")
+    print(f"Plan konsistent. 32 Teilziele, 8 Meilensteine, 125 Anforderungen, 206 Kriterien. Lokal abgeschlossen: {len(done)}.")
     mvp_tasks = [k for k in plan if k not in skipped]
     mvp_open = [k for k in mvp_tasks if k not in mvp_done]
     passed = sum(1 for r in rows if r["Stufe"]!="später" and r["Lokal"]=="bestanden") + sum(1 for r in checks if r["Stufe"]!="später" and r["Lokal"]=="bestanden")

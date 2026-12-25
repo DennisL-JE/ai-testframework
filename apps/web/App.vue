@@ -16,15 +16,11 @@ onMounted(check)
 </script>
 
 <template>
-<header><div class="wrap"><b><span class="mark">✓</span> {{health?.title || 'Testleitstand'}}</b><span>Lokale Demo</span></div></header>
-<main class="wrap">
-  <section v-if="!health" role="status">
+<Portal v-if="health" :timezone="health.timezone" :title="health.title" :version="health.version"/>
+<main v-else class="wrap">
+  <section role="status">
     <h1>{{failed?'Dienst nicht erreichbar':'Verbindung wird geprüft …'}}</h1>
     <button v-if="failed" @click="check">Erneut versuchen</button>
   </section>
-  <template v-else>
-    <Portal :timezone="health.timezone"/>
-    <footer>Version {{health.version}} · {{health.timezone}} <span>● Betriebsbereit</span></footer>
-  </template>
 </main>
 </template>

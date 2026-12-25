@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import {ref,computed,onMounted} from 'vue'
 import {request} from './client'
 type Binding={target:string,source:string|null,output:string|null,policy:string}
@@ -23,6 +24,10 @@ function edit(key:string){
   editing.value=!chosen
   dirty.value=!chosen
   error.value=notice.value=''
+}
+async function reloadScopes(){
+  if(!dirty.value)await load()
+  else notice.value='Lokale Änderungen behalten. Zum Übernehmen anderer Scopes bitte neu laden.'
 }
 async function load(){
   busy.value=true
@@ -87,9 +92,9 @@ onMounted(load)
 <template>
 <details class="scope"><summary>Scopes und Datenübergabe</summary>
   <div v-if="graph&&config" class="row">
-    <label>Scope<select aria-label="Scope" :value="editing?'':graph.key" @change="edit(($event.target as HTMLSelectElement).value)">
+    <div class="linked-field"><label>Scope<select aria-label="Scope" :value="editing?'':graph.key" @change="edit(($event.target as HTMLSelectElement).value)">
       <option disabled value="">Neuer Scope</option><option v-for="g in config.graphs" :key="g.key" :value="g.key">{{g.title}}</option>
-    </select></label>
+    </select></label><SourceLink v-if="revision" kind="scopes" label="Scope" @refresh="reloadScopes"/></div>
     <button v-if="admin" class="secondary" @click="edit('')">Neuer Scope</button>
     <button class="secondary" :disabled="busy" @click="load">Scopes neu laden</button>
   </div>
@@ -119,12 +124,12 @@ onMounted(load)
               <option value="own">Eigene Daten</option><option value="prefer">Vorgängerdaten bevorzugen</option><option value="require">Vorgängerdaten erforderlich</option>
             </select></label>
             <template v-if="link.policy!=='own'">
-              <label>Quellsuite<select v-model="link.source" @change="link.output=null;dirty=true">
+              <div class="linked-field"><label>Quellsuite<select v-model="link.source" @change="link.output=null;dirty=true">
                 <option :value="null">Bitte wählen</option><option v-for="s in sources(node,link)" :key="s">{{s}}</option>
-              </select></label>
-              <label>Quellfeld<select v-model="link.output" @change="dirty=true">
+              </select></label><SourceLink label="Quellsuite" source="Zulässige Vorgänger aus der aktuellen Scope-Definition."/></div>
+              <div class="linked-field"><label>Quellfeld<select v-model="link.output" @change="dirty=true">
                 <option :value="null">Bitte wählen</option><option v-for="f in config.outputs[link.source||'']?.filter(f=>f===link.target)" :key="f">{{f}}</option>
-              </select></label>
+              </select></label><SourceLink label="Quellfeld" source="Passende Ausgaben der gewählten Suite im Git-Vertrag."/></div>
             </template>
           </div>
         </template>

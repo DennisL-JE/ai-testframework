@@ -133,9 +133,17 @@ def test_EXEC_017_A02_ACCESS_002_A02(page):
     page.get_by_label("Aktiv", exact=True).uncheck()
     page.get_by_text("In Git speichern").click()
     expect(row).to_contain_text("Deaktiviert")
-    picker = page.get_by_label("Bereich", exact=True)
-    for key in ("environment", "connection", "login", "mapping", "parameter"):
-        picker.select_option(key)
+    picker = page.get_by_role("group", name="Bereich", exact=True)
+    for key in (
+        "Umgebungen",
+        "Zielverbindungen",
+        "Loginprofile",
+        "Vertriebsbereiche",
+        "Parameter",
+    ):
+        category = picker.get_by_role("button", name=key)
+        category.click()
+        expect(category).to_have_attribute("aria-pressed", "true")
         expect(page.locator("article").first).to_be_visible()
     with client() as admin, client() as sap:
         login(admin, "admin")

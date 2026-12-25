@@ -80,7 +80,9 @@ def test_MANAGE_011_A01_ACCESS_002_A02(page):
         expect(page.get_by_label("Entscheidungen")).to_contain_text("Freigegeben")
         page.get_by_text("Stand aktivieren", exact=True).click()
         expect(page.get_by_label("Entscheidungen")).to_contain_text("Aktiviert")
-        page.get_by_text("Zur Laufansicht").click()
+        page.get_by_role("navigation", name="Hauptmenü").get_by_role(
+            "button", name="Testläufe", exact=True
+        ).click()
         page.get_by_label("Aktive Suite").select_option("stock")
         page.get_by_text("Test starten").click()
         expect(page.get_by_text("FAIL · Zuordnung prüfen", exact=True)).to_be_visible(

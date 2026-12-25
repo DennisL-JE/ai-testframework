@@ -410,6 +410,68 @@ Die Anwendung hat genau zwei Rollen. Jeder Benutzer ist entweder **Admin** oder 
 
 **Applikationszuordnung.** Bei Fachanwendern bestimmt die Zuordnung den Umfang der ausführbaren und bearbeitbaren Tests. Für anwendungsübergreifende Starts und Probeläufe müssen alle beteiligten Applikationen zugeordnet sein. Es gibt keine gesonderten Autoren-, Ausführungs- oder Freigaberollen. Technische Schnittstellen erhalten ausschließlich die nachfolgend beschriebenen Funktionen.
 
+### Layout der Weboberfläche (ACCESS-020)
+
+Das [Mockup](mockups/Mockup-Layout.pdf) legt das Grundlayout aller Seiten nach der Anmeldung fest. Die folgenden Bedienregeln konkretisieren die Skizze. Aufbau und Bedienelemente sind verbindlich. Die [Ansichten der Verwaltung](mockups/verwaltung/README.md) zeigen Beispiele mit lokalen Testdaten.
+
+#### Kopfleiste, Menü und Arbeitsfläche
+
+| Bereich | Festlegung |
+| --- | --- |
+| Kopfleiste | Über die volle Breite. Eingabe und Profil bleiben auch beim Scrollen und auf schmalen Bildschirmen erreichbar. |
+| Eingabefeld | Mittig mit dem Platzhalter „mein Prompt oder Suche“. Enter oder die Schaltfläche am rechten Feldrand sendet die Eingabe. |
+| Agentenauswahl | Runder Button links am Feld. „Ohne Agent suchen“ ist die Ausgangsauswahl. „Report“ und „Test erstellen“ sind nur mit gültiger Zuordnung von Skill, Anbieter, Modell und erforderlichen Rechten wählbar. Gesperrte Einträge zeigen den Grund. |
+| Profil | Runder Button rechts. „Profil“ öffnet „Mein Profil“ mit Benutzername, Rolle, Anwendungen und Zeitzone. „Abmelden“ beendet die Sitzung. |
+| Menüleiste | Links unter der Kopfleiste über die verbleibende Höhe. Aktive Seite markieren. Jeder Menüpunkt ist direkt über eine Schaltfläche erreichbar. |
+| Menübreite | Der runde Pfeil unten wechselt unabhängig von den Gruppen zwischen Symbolen mit Text und einer schmalen Symbolleiste. Auf kleinen Bildschirmen beginnt das Menü schmal. Die Symbole behalten ihre zugänglichen Namen. |
+| Menügruppen | Jede Überschrift ist per Maus und Tastatur einzeln auf- und zuklappbar. Pfeil und zugänglicher Zustand zeigen die Auswahl. Andere Gruppen bleiben unverändert. Beim Seitenwechsel bleiben Menübreite und Gruppenzustände erhalten. Führt etwa ein Suchtreffer in eine geschlossene Zielgruppe, öffnet sich diese Gruppe. |
+| Inhaltsbereich | Rechts vom Menü unter der Kopfleiste. Die Seite nutzt die verfügbare Breite. Listen, Formulare und Aktionen bleiben auch mobil bedienbar. |
+
+**Suche und Unterhaltung.** Ohne Agent durchsucht das Feld den zugänglichen Testkatalog nach Suite, Testkennung, Name, Prüfziel, Tags und Schritten. Alle Suchbegriffe müssen vorkommen. Ein Treffer öffnet und fokussiert den Test im Katalog. Die Anfrage geht an kein Modell. Bei leerem Ergebnis erscheint eine verständliche Meldung.
+
+„Report“ führt den Berichtsdialog einschließlich Folgefragen fort. „Test erstellen“ erzeugt einen Vorschlag, der sich mit „Entwurf bearbeiten“ im Editor öffnen lässt. Ein Prompt allein erteilt keine Freigabe. Entwürfe im Eingabefeld und angezeigte Antworten bleiben je Auswahl bei Seiten- und Agentenwechsel erhalten. „Verlauf anzeigen“ öffnet die bisherigen Ergebnisse. Escape schließt die Anzeige. „Neue Unterhaltung“ oder „Leeren“ setzt die jeweilige Ansicht zurück. Abmeldung oder vollständiges Neuladen leert den lokalen Dialogzustand. Gespeicherte Entwürfe bleiben erhalten.
+
+#### Menügruppen und Zuständigkeiten
+
+Die folgende Reihenfolge und die Bezeichnungen gelten im MVP. Nur der Arbeitsbereich steht beiden Rollen offen. Die fachlichen Rechte gelten auch bei direktem Aufruf und beim Öffnen einer Quelle.
+
+| Menügruppe | Einträge in Reihenfolge | Sichtbar für |
+| --- | --- | --- |
+| Arbeitsbereich | Testläufe, Testkatalog, Entwürfe | Beide Rollen |
+| Stammdaten | Definitionen, Parameter verwalten, Benutzer verwalten, Statusbezeichnungen | Admin |
+| Teststeuerung | Zeitgrenzen verwalten, Stabilität und Laufzeit bewerten, Analyseregeln | Admin |
+| KI und Integration | KI-Zugänge und Verbrauch, Skills und Lesequellen, Jira und Übergaben | Admin |
+| Betrieb | Erzeugte Daten, Aufbewahrungsfristen, Dienstzustand und Neustarts | Admin |
+
+Die allgemeinen Einstellungen haben eigene Seiten. Auf „Testläufe“ bleiben Start, Testdaten, Laufdetails, „Tests vorbereiten“ und „Berichte“. Die frühere Karte „Administration“ entfällt. Die Gruppen „Verwaltung“ und „Administration“ entfallen zugunsten der fachlichen Gruppierung. Statusbezeichnungen, Analyseregeln, Entwicklungseingang und Jira-Zugang sind auch ohne geöffneten Entwurf oder Fehlerbefund erreichbar. Kontextbezogene Aktionen wie das Prüfen eines konkreten Regelvorschlags bleiben beim Befund.
+
+**Benutzer verwalten.** Konten nach Name, Rolle oder Anwendung filtern. Trefferzahl, Benutzername, Rolle, Anwendungen, Status und zulässige Aktionen anzeigen. Auf schmalen Bildschirmen die Tabelle als Karten darstellen. „Konto anlegen“ und „Bearbeiten“ öffnen die Kontodaten einschließlich Rollenauswahl, Anwendungszuordnung und Sperrstatus. Das eigene Konto ist in der Liste vor Selbstsperrung geschützt. Admins haben Zugriff auf alle Anwendungen. Für Fachanwender die Anwendungen einzeln per Checkbox zuweisen. Die persönliche Metabase-Anmeldung bleibt getrennt. Den persönlichen Metabase-Erstzugang nur einmal anzeigen und das Ausblenden ermöglichen.
+
+#### Definitionen und Quellen an Auswahlfeldern
+
+„Stammdaten“ → „Definitionen“ bündelt die Quellen. Admins können sie nach Namen suchen und unmittelbar öffnen.
+
+| Bereich | Quellen |
+| --- | --- |
+| Zugänge und Berechtigungen | Geheimnisreferenzen, Benutzer, Loginprofile, Modellzugänge, Skills und Lesequellen |
+| Systeme und Testdaten | Anwendungen, Umgebungen, Zielverbindungen, Vertriebsbereiche, Parameter |
+| Testabläufe | Statusbezeichnungen, Startprofile, Scopes und Datenübergabe, Testkatalog, Suite-Versionen und Entwürfe, Browseraufnahmen |
+
+- Neben jedem Auswahlfeld mit einer definierten Quelle steht für Admins ein kleines, benanntes Symbol „Quelle öffnen“. Es zeigt auf die zum Feld gehörende Quelle. Beispiele sind „Verantwortlich“ → Benutzer, „Aktive Suite“ → Suite-Versionen und Entwürfe sowie „Buchungskreis“ und „Vertriebsbereich“ → Vertriebsbereiche.
+- Bei pflegbaren Werten öffnet sich dieselbe Pflege wie unter „Definitionen“ in einem Dialog. Fehlende Werte dort anlegen und speichern. „Zurück zum Formular“ oder Escape schließt den Dialog. Bereits gemachte Eingaben bleiben erhalten. Die Auswahl aktualisiert sich unter Beachtung der aktuellen Filter und Rechte. Das Ausgangsformular wird dabei nicht gespeichert.
+- Bei fest vorgegebenen Werten wie Rollen, installierten Anbieteradaptern oder Simulatorzielen zeigt die Quelle Herkunft und zulässige Werte. Eine freie Erweiterung über das Formular ist hier ausgeschlossen. Reine Aktionsauswahlen haben keine eigene Stammdatenquelle.
+- Geheimnisreferenzen sind eindeutige Namen für freigegebene Zugänge. Im lokalen Profil lassen sich weitere Namen für den Modellsimulator oder für die simulierte Anmeldung einer bestimmten Umgebung vergeben. Die neue Referenz erscheint nur in passenden Feldern. Das Anlegen eines Namens erzeugt kein neues Geheimnis. Keine Schlüssel, Kennwörter oder Dateipfade eingeben, speichern oder anzeigen.
+
+#### Parameter verwalten
+
+1. Auf der Seite „Umgebungen und Parameter“ ersetzen sechs ständig sichtbare Bereichsschaltflächen das frühere Bereichs-Dropdown. Ein Direktaufruf über eine Quelle öffnet nur den zugehörigen Bereich. Sie heißen „Anwendungen“, „Umgebungen“, „Zielverbindungen“, „Loginprofile“, „Vertriebsbereiche“ und „Parameter“. Jede zeigt die Zahl ihrer Einträge. Den aktiven Bereich hervorheben.
+2. Die Liste nach Kennung, Bezeichnung oder Wert filtern. Kennung und Bezeichnung, wichtige Werte und Zuordnungen, Aktivstatus und Bearbeitungsaktion direkt anzeigen. „Details“ zeigt weitere Felder und abhängige Einträge. Zwischen leerem Bestand und einer Suche ohne Treffer unterscheiden.
+3. „Eintrag anlegen“ oder „Bearbeiten“ öffnet das bereichsspezifische Formular bei der Liste. Eine bestehende Kennung bleibt fest. Ein Eintrag kann aktiviert oder deaktiviert werden. Beim Bereichswechsel vor dem Verwerfen einer offenen Bearbeitung nachfragen.
+4. Nur passende Folgewerte anbieten. Eindeutige Bezüge vorbelegen. Nach einer Änderung von Anwendung oder Umgebung unpassende Verbindungen, Ziele und Loginangaben verwerfen. Im Testkatalog stammen die Vertriebsbereiche aus den aktiven Zuordnungen zum Buchungskreis. Bei einem Teststart gilt zusätzlich die gewählte Umgebung. Führende Nullen bleiben erhalten.
+5. „Zuordnung prüfen“ validiert den Vorschlag ohne Speicherung. „In Git speichern“ versioniert die Änderung und meldet den bestätigten Stand. Konflikte sichtbar melden und fremde Änderungen bewahren. „Neu laden“ liest den aktuellen Stand.
+
+**Zustände und Rechte.** Für die betroffenen Seiten und Dialoge leere Bestände, Ladevorgang, Fehler und fehlende Berechtigung unterscheidbar darstellen. Während der Verarbeitung keine doppelte Änderung zulassen. Bei verweigertem Zugriff geschützte Inhalte und Schreibaktionen zurückhalten. Ein erneutes Laden muss nach einem behebbaren Fehler möglich sein.
+
 ### Automatisierung und Integration
 
 - **Native CI/CD-Ausführung.** Jede Suite mit den dokumentierten Abhängigkeiten, Testdaten und autorisierten Geheimnissen (Bezug über Workload-Identität, Kapitel 7.1) unmittelbar aus einem ausgecheckten Git-Stand über die [Robot-Kommandozeile][cli] ausführen können. Weder Weboberfläche noch Verwaltungsdienste, KI oder eine eigene REST-API dürfen dafür erforderlich sein. Bei vollständigen Scopes koordiniert die Pipeline die einzelnen Robot-Aufrufe anhand der versionierten Scope-Definition. Für Auswahl, Abbruch und Ergebnisse gelten dieselben RF-Funktionen wie bei Webstarts.
@@ -462,10 +524,16 @@ Die Plattform trennt die fachliche Logik eines Skills von der Anbieteranbindung.
 
 | Konfigurationsgruppe | Vom Admin zu pflegende Angaben |
 | --- | --- |
-| Identifikation | Anzeigename, Anbieter, API-Endpunkt, API-Version, Modellkennung |
+| Identifikation | Anzeigename, Anbieter, API-Endpunkt als Freitext, API-Version, Modellkennung als Freitext |
 | Zugang | Referenz auf die Geheimnisverwaltung, Status aktiv oder inaktiv |
 | Kapazität | Maximale Eingabe- und Ausgabegröße, Timeout, Anzahl technischer Wiederholungen, Parallelität |
 | Fähigkeiten und Kosten | Bildverarbeitung, weitere benötigte Funktionen, optionales Kostenlimit |
+
+**Modellzugänge bearbeiten.** Unter „KI und Integration“ → „KI-Zugänge und Verbrauch“ sind API-Endpunkt und Modellkennung frei beschreibbare Textfelder. Es gibt keine Bindung an eine vorgegebene Modellliste. Individuelle Eingaben einschließlich Pfad und Modellversion beim Speichern und Laden erhalten. Der Anbieterwechsel darf einen individuell eingegebenen Endpunkt nicht überschreiben. „Zugang versionieren“ legt eine neue Version an. Beim Öffnen die zuletzt gespeicherte Konfiguration anzeigen. „Laden“ übernimmt einen anderen gespeicherten Zugang ins Formular. Nach dem Versionieren die neue Fassung prüfen und betroffene Skills erneut zuordnen. Kapazität und Kosten sind ausklappbar.
+
+**Speichern und Freigeben.** Ein gespeicherter Endpunkt ist noch keine Erlaubnis zum Versand. Im lokalen Profil sind aktive Zugänge mit eigenen Adressen als „Nur gespeichert“ erkennbar. Ausschließlich freigegebene Simulatorziele dürfen geprüft oder verwendet werden. Die Geheimnisreferenz verweist auf eine passende freigegebene Quelle. Zugangsdaten gehören weder in den Endpunkt noch in die Modellkennung.
+
+**Zuordnung je Skill.** Eine kompakte Tabelle zeigt je Zeile den Skill, je Spalte einen aktiven geprüften Zugang mit Version und Modell sowie den Zuordnungsstatus. Ein Häkchen speichert die Zuordnung sofort und ersetzt eine bisherige Auswahl in derselben Zeile. Entfernen des Häkchens sperrt den Skill. Pro Skill ist höchstens ein Zugang ausgewählt. Bildbedarf kennzeichnen und ungeeignete Kombinationen deaktivieren. Ohne geprüften Zugang sind die Felder gesperrt und ein Hinweis erklärt die notwendige Verbindungsprüfung. Der Quellenlink führt zur Skill-Pflege. Die Auswahl des Modellzugangs je Skill und die Zuordnung des Skills zu einem Agenten werden getrennt bearbeitet. Ein Speicherfehler darf keine erfolgreiche Änderung vortäuschen.
 
 Der Admin kann die Verbindung und die Modellverfügbarkeit testen. Die Plattform prüft vor der Zuordnung die erforderlichen Fähigkeiten. Ein Dienst für Dokumentensuche allein erfüllt keine Anforderung an Textgenerierung. Die Freigabe zur Bildübermittlung nach Ziel 6 gilt unabhängig von der Modellfähigkeit.
 
@@ -621,7 +689,7 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ↳ | Weitere Prüfung | EXEC-016-A03 | Startbereite Ausführung ohne freien Runner oder mit gesperrten Daten | Unmittelbar vor und genau am Fristende disponieren | Nur vor der Frist starten. Blockierungsgrund vor eigenem Ablauf berücksichtigen. Laufende Prozesse bleiben aktiv. |
 | ↳ | Weitere Prüfung | EXEC-016-A04 | Startfenster F, A läuft länger als F, B hängt von A ab, zweite Variante derselben Suite läuft seriell nach der ersten | Per Testuhr abwarten, danach eine startbereite Ausführung ohne freien Runner F lang warten lassen | B und die zweite Variante starten nach ihrer Bereitschaft mit eigener Frist und werden nicht Verpasst. Nur die startbereite Ausführung ohne Runner wird nach F Verpasst, ihr Nachfolger Blockiert. |
 | EXEC-017 | Umgebung | EXEC-017-A01 | Dieselbe Suite für zwei Umgebungen | Je einen Lauf starten | Jeder nutzt ausschließlich seine Umgebung und passende Referenzdaten. |
-| ↳ | Weitere Prüfung | EXEC-017-A02 | Leeres System nach Grundinstallation | Apps, Umgebungen, Zielverbindungen und Anmeldeprofile in der Admin-UI pflegen | Nur Admin kann ändern. Geheimnisreferenzen und freigegebene Ziele je Umgebung bleiben getrennt. |
+| ↳ | Weitere Prüfung | EXEC-017-A02 | Leeres System nach Grundinstallation | Als Admin die sechs Bereiche öffnen, Apps, Umgebungen, Zielverbindungen und Loginprofile pflegen. Aus einem Parameterformular eine fehlende Anwendung über das Quellensymbol anlegen, zurückkehren, zuordnen, speichern und filtern | Nur Admin kann ändern. Die Formularwerte bleiben erhalten. Der neue Wert ist direkt wählbar. Die Vorschau schreibt nichts. Der gespeicherte Stand ist versioniert. Geheimnisreferenzen und freigegebene Ziele bleiben je Umgebung getrennt. |
 | EXEC-018 | Parameter | EXEC-018-A01 | Admin ordnet einen Parameter neu zu | Lauf läuft bereits | Gespeicherte Eingaben bleiben stabil, neue Starts sehen die Zuordnung. |
 | EXEC-019 | Auswahl | EXEC-019-A01 | 1000 hat nur 100 / 10 / 00 | 1000 wählen | Vollständiger Bereich ist vorausgewählt, 00 bleibt Text. |
 | EXEC-020 | Mehrfachauswahl | EXEC-020-A01 | Mehrere gültige Zuordnungen | Zwei Kombinationen und eine Dublette hinzufügen | Genau zwei Zeilen entstehen. Entfernen und Filterwechsel ändern nur die beabsichtigte Auswahl. |
@@ -769,7 +837,7 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ID | Anforderung | Kriterium | Gegeben | Wenn | Dann |
 | --- | --- | --- | --- | --- | --- |
 | ACCESS-001 | Anmeldung | ACCESS-001-A01 | Lokales Konto | Mit gültigem und ungültigem Passwort anmelden | Nur gültiges Konto erhält Zugriff. Entwurf für Entra-ID-Anbindung liegt vor. |
-| ↳ | Weitere Prüfung | ACCESS-001-A02 | Admin und Fachkonto | Benutzer, Zuordnungen und Sperrung in der Admin-UI pflegen | Nur Admin speichert. Rechteentzug wirkt auf bestehende Sitzungen. |
+| ↳ | Weitere Prüfung | ACCESS-001-A02 | Admin und Fachkonto | Unter „Stammdaten“ Konten filtern, anlegen, Rollen und Anwendungen zuordnen und ein anderes Konto sperren | Nur Admin pflegt die Konten. Die Liste zeigt Status und Zuordnungen, schützt vor Selbstsperrung und bleibt mobil bedienbar. Rechteentzug wirkt auf bestehende Sitzungen. |
 | ACCESS-002 | Rollen | ACCESS-002-A01 | Admin und Fachanwender | Alle Funktionen der Rollentabelle einschließlich Parameter, Skills, MCP-Verwaltung und Probelauf sowie Zugriff auf Ergebnisse und Analysen prüfen | Nur zwei Rollen, Befugnisse gemäß Rollentabelle, identische Ergebniseinsicht. |
 | ↳ | Weitere Prüfung | ACCESS-002-A02 | Beide Rollen sind eingerichtet | Anmeldung, Entwürfe, Freigabe und Aktivierung über UI und API prüfen | Ausschließlich Admin und Fachanwender. Die bereits verfügbaren Aktionen entsprechen der Rollentabelle. |
 | ↳ | Weitere Prüfung | ACCESS-002-A03 | Eigener Lauf, fremder Lauf und entzogene Rechte | Abbruch per UI und API anfordern | Nur Admin oder weiterhin voll berechtigter manueller Starter darf den Lauf abbrechen. |
@@ -792,12 +860,14 @@ Die automatisierte Prüfung im Repository weist doppelte Definitionen, fehlende 
 | ACCESS-012 | Skill-Pflege | ACCESS-012-A01 | Admin dupliziert und begrenzt Skill | Änderung ins Repository übernehmen | Zugewiesene Fassung ist verfügbar. Standard ist restriktiv, Unsicherheit führt zur Rückfrage. |
 | ACCESS-013 | Schreibgrenze | ACCESS-013-A01 | Nur Leseskill und Lesekonto | Schreibaktion anfordern | Technische Grenze verhindert Änderung unabhängig vom Prompt. |
 | ACCESS-014 | Adapter | ACCESS-014-A01 | OpenAI, Anthropic und Amber Search konfiguriert | Adapter wechseln | Skill-Logik bleibt unverändert, je Zugang werden verfügbare Fähigkeiten geprüft. |
-| ACCESS-015 | Anbieterdaten | ACCESS-015-A01 | Admin trägt alle Felder der Tabelle ein | Konfiguration speichern und laden | Werte und Status bleiben erhalten, Zugangsdaten sind ausschließlich referenziert. |
-| ACCESS-016 | Fähigkeitsprüfung | ACCESS-016-A01 | Skill braucht Bilder, Zugang unterstützt nur Text | Zuordnung prüfen | Fehlende Fähigkeit wird gemeldet. Keine unzulässige Bildanfrage. |
-| ACCESS-017 | Modellbindung | ACCESS-017-A01 | Zuordnung fehlt oder ist ungültig | KI-Skill starten | Skill ist gesperrt. Admin erhält Hinweis. Kein Standard- oder Ersatzanbieter wird aufgerufen. |
+| ACCESS-015 | Anbieterdaten | ACCESS-015-A01 | Admin trägt alle Felder der Tabelle ein, einschließlich eigener API-Adresse und Modellkennung | Geheimnisreferenz über den Quellenlink anlegen und auswählen. Zugang versionieren, Seite neu laden und gespeicherte Werte prüfen | Freitextwerte und Status bleiben erhalten. Zugangsdaten sind ausschließlich referenziert. Im lokalen Profil bleiben fremde Endpunkte für Verbindungstests und Modellaufrufe gesperrt. |
+| ACCESS-016 | Fähigkeitsprüfung | ACCESS-016-A01 | Skill braucht Bilder, Zugang unterstützt nur Text | Checkbox in „Zuordnung je Skill“ und serverseitige Zuordnung prüfen | Der Bildbedarf ist erkennbar, die Checkbox ist deaktiviert und die API lehnt die ungeeignete Zuordnung ab. Keine unzulässige Bildanfrage. |
+| ACCESS-017 | Modellbindung | ACCESS-017-A01 | Zuordnung fehlt oder ist ungültig | KI-Skill starten, einen geprüften Zugang per Checkbox zuordnen und die Zuordnung wieder entfernen | Ohne gültige Zuordnung bleibt der Skill gesperrt. Admin erhält einen Hinweis. Die Auswahl wird sofort gespeichert, höchstens ein Zugang ist je Skill zugeordnet. Abwählen sperrt den Skill erneut. Kein Standard- oder Ersatzanbieter wird aufgerufen. |
 | ↳ | Weitere Prüfung | ACCESS-017-A02 | Gültiger Anbieter fällt aus | Technische Wiederholungen ausschöpfen | Kein Wechsel zu anderem Modell oder Anbieter. |
 | ACCESS-018 | Auftragsbindung | ACCESS-018-A01 | KI-Auftrag läuft | Admin wechselt Modell | Wechsel ist versioniert und protokolliert. Erst der nächste Auftrag nutzt die Änderung. |
 | ACCESS-019 | Verbrauch | ACCESS-019-A01 | Aufträge mit und ohne Preisdaten | Auswertung je Anbieter, Modell und Skill öffnen | Verbrauch, Antwortzeiten und Fehlerquoten erscheinen. Fehlende Preise werden nicht als Nullkosten ausgegeben. |
+| ACCESS-020 | Layout | ACCESS-020-A01 | Admin und Fachanwender auf angemeldeten Seiten | Kopfleiste, Profil, Menübreite und Gruppen getrennt bedienen. Zwischen Seiten wechseln und die Menüpunkte mit der Tabelle „Menügruppen und Zuständigkeiten“ vergleichen | Kopfleiste mit Eingabe und Profil sowie Menü bleiben sichtbar. Profil und Abmeldung sind erreichbar. Gruppen lassen sich einzeln einklappen, Zustände bleiben beim Seitenwechsel erhalten. Nur Admins sehen die vier zusätzlichen Gruppen. Alle Konfigurationsseiten öffnen direkt. Auf „Testläufe“ entfällt die Administrationskarte. |
+| ↳ | Weitere Prüfung | ACCESS-020-A02 | Zwei Agenten, einer davon ohne gültige Modellzuordnung | Agent wählen, Frage senden, Seite wechseln und Folgefrage stellen. Ohne Agent suchen, Treffer öffnen und zum Agenten zurückkehren | Das Feld „mein Prompt oder Suche“ bleibt sichtbar. Der gesperrte Agent ist nicht wählbar und nennt den Grund. Der gewählte Agent erhält die Eingabe. Der Zusammenhang bleibt erhalten. Ohne Agent öffnet ein Suchtreffer den passenden Katalogeintrag. |
 
 ### 7 · Leistung und Betrieb
 

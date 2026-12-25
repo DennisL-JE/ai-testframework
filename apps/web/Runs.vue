@@ -1,16 +1,14 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import {ref,onMounted,onUnmounted,computed} from 'vue'
 import HistoryQuestion from './HistoryQuestion.vue'
 import Findings from './Findings.vue'
-import Profiles from "./Profiles.vue"
-import Thresholds from "./Thresholds.vue"
 import Authoring from "./Authoring.vue"
 import Recorder from "./Recorder.vue"
-import Skills from "./Skills.vue"
-import Models from "./Models.vue"
-import Retention from "./Retention.vue"
 import Scopes from "./Scopes.vue"
 import {uuid,request,type User} from './client'
+const author=ref<InstanceType<typeof Authoring>>()
+defineExpose({openProposal:(id:string)=>author.value?.openProposal(id)})
 const props=defineProps<{user:User,timezone:string}>()
 type Measured={invocation?:number,name:string,status:string,id?:string,expected?:string,reaction_ms?:number,duration_ms:number,source?:string,observed?:string}
 type Test={status:string,name:string,tags:string[],steps:Measured[]}
@@ -31,7 +29,6 @@ type Run={
 }
 const effects:Record<string,string>={planned:'Vorgemerkt',unknown:'Wirkung unklar',absent:'Nachweislich nicht ausgeführt',confirmed:'Bestätigt',rejected:'Fachlich abgelehnt'}
 const booking=ref("normal")
-const skillKey=ref(0)
 const options:Record<string,string>={lost:'Antwortverlust nach Buchung',uncertain:'Wirkung bleibt unklar',delayed:'Verspätete Bestätigung',rejected:'Fachliche Ablehnung','not-sent':'Endgültig nicht ausgeführt','fail-after':'Fehler nach Buchung',normal:'Ohne MFA','no-detail':'Folgefenster fehlt',empty:'Nummer ist leer',warning:'Sichtbare Fehlermeldung','wrong-object':'REST meldet anderen Auftrag',missing:'Fehlendes Feld',mfa:'MFA erforderlich','customer-missing':'Kunde fehlt'}
 const runs=ref<Run[]>([])
 const selected=ref<Run>()
@@ -71,12 +68,18 @@ async function load(){
   const config=await request<{revision:string,rows:Mapping[]}>('parameters')
   revision.value=config.revision
   optionsData.value=config.rows
-  environment.value=environments.value[0]?.key||''
-  reset()
+  if(!environments.value.some(e=>e.key===environment.value)){
+    environment.value=environments.value[0]?.key||''
+    reset()
+  }else if(!companies.value.some(([key])=>key===company.value))chooseCompany()
+  else if(!variant.value)chooseArea()
   const data=await request<{versions:typeof versions.value}>('releases')
   versions.value=data.versions
   if(!allowed.value.some(v=>v.suite===suite.value))suite.value=allowed.value[0]?.suite||''
   report.value=await request('reports')
+}
+function refreshChoices(){
+  load().catch(e=>message.value=e.message)
 }
 const remaining=computed(()=>Math.max(0,Math.ceil((Date.parse(selected.value?.login_deadline||'')-timer.value)/1000)))
 const format=(value:string)=>new Intl.DateTimeFormat('de-DE',{timeZone:props.timezone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',timeZoneName:'shortOffset'}).format(new Date(value))
@@ -204,12 +207,12 @@ function type(e:KeyboardEvent){
 <section class="launch">
   <div class="row launch-head"><h1>Auftrag prüfen</h1>
     <div v-if="allowed.length" class="row launch-controls">
-      <label>Aktive Suite<select v-model="suite" aria-label="Aktive Suite"><option v-for="v in allowed" :key="v.suite" :value="v.suite">{{v.suite}} · {{v.revision.slice(0,10)}}</option></select></label>
-      <label v-if="suite==='order-demo'">Szenario<select v-model="scenario" aria-label="Szenario"><option v-for="value in ['normal','missing','mfa','no-detail','empty','warning','wrong-object']" :key="value" :value="value">{{options[value]}}</option></select></label>
-      <label v-if="suite==='order-create'">Buchungssimulation
+      <div class="linked-field"><label>Aktive Suite<select v-model="suite" aria-label="Aktive Suite"><option v-for="v in allowed" :key="v.suite" :value="v.suite">{{v.suite}} · {{v.revision.slice(0,10)}}</option></select></label><SourceLink kind="drafts" label="Aktive Suite" @refresh="refreshChoices"/></div>
+      <div class="linked-field" v-if="suite==='order-demo'"><label>Szenario<select v-model="scenario" aria-label="Szenario"><option v-for="value in ['normal','missing','mfa','no-detail','empty','warning','wrong-object']" :key="value" :value="value">{{options[value]}}</option></select></label><SourceLink label="Szenario"/></div>
+      <div class="linked-field" v-if="suite==='order-create'"><label>Buchungssimulation
         <select v-model="booking" aria-label="Buchungssimulation"><option v-for="value in ['normal','lost','delayed','uncertain','not-sent','rejected','fail-after']" :key="value" :value="value">{{value==='normal'?'Bestätigte Buchung':options[value]}}</option></select>
         <small>Legt ausschließlich lokale Testdaten an.</small>
-      </label>
+      </label><SourceLink label="Buchungssimulation"/></div>
       <button :disabled="busy||!variant" @click="start">{{busy?'Startet …':'Test starten'}}</button>
     </div>
     <span v-else>Keine aktive Suite mit passender Zuordnung.</span>
@@ -217,10 +220,10 @@ function type(e:KeyboardEvent){
   <fieldset class="selection" v-if="allowed.length">
     <legend>Testdaten</legend>
     <div class="row">
-      <label>Umgebung<select v-model="environment" @change="reset"><option v-for="env in environments" :key="env.key" :value="env.key">{{env.key}} · {{env.title}}</option></select></label>
+      <div class="linked-field"><label>Umgebung<select v-model="environment" @change="reset"><option v-for="env in environments" :key="env.key" :value="env.key">{{env.key}} · {{env.title}}</option></select></label><SourceLink kind="environment" label="Umgebung" @refresh="refreshChoices"/></div>
       <label>Kennung oder Bezeichnung<input v-model="search" type="search" @input="chooseCompany"></label>
-      <label>Buchungskreis<select v-model="company" @change="chooseArea"><option disabled value="">Bitte auswählen</option><option v-for="[id,title] in companies" :key="id" :value="id">{{id}} · {{title}}</option></select></label>
-      <label>Vertriebsbereich<select v-model="area"><option disabled value="">Bitte auswählen</option><option v-for="a in areas" :key="a.key" :value="a.key">{{a.organization}} / {{a.channel}} / {{a.division}}</option></select></label>
+      <div class="linked-field"><label>Buchungskreis<select v-model="company" @change="chooseArea"><option disabled value="">Bitte auswählen</option><option v-for="[id,title] in companies" :key="id" :value="id">{{id}} · {{title}}</option></select></label><SourceLink kind="mapping" label="Buchungskreis" @refresh="refreshChoices"/></div>
+      <div class="linked-field"><label>Vertriebsbereich<select v-model="area"><option disabled value="">Bitte auswählen</option><option v-for="a in areas" :key="a.key" :value="a.key">{{a.organization}} / {{a.channel}} / {{a.division}}</option></select></label><SourceLink kind="mapping" label="Vertriebsbereich" @refresh="refreshChoices"/></div>
     </div>
     <p v-if="variant">1 Ausführung · {{variant.customer}} · {{variant.product}} · Parameterstand {{revision.slice(0,10)}}</p>
     <p v-else>{{areas.length?'Vertriebsbereich auswählen.':'Keine passende Zuordnung.'}}</p>
@@ -316,17 +319,9 @@ function type(e:KeyboardEvent){
   <div class="work-groups">
     <section class="work-group">
       <h2>Tests vorbereiten</h2>
-      <Authoring v-if="isAdmin||props.user.apps.includes('SAP')" :allowed="isAdmin||props.user.apps.includes('Salesforce')" :settings="revision" :selection="variant?selection(variant):undefined" @opened="show"/>
+      <Authoring ref="author" v-if="isAdmin||props.user.apps.includes('SAP')" :allowed="isAdmin||props.user.apps.includes('Salesforce')" :settings="revision" :selection="variant?selection(variant):undefined" @opened="show"/>
       <Recorder v-if="isAdmin||props.user.apps.includes('SAP')"/>
       <Scopes :admin="isAdmin" :suites="allowed.map(v=>v.suite)" :selection="variant?selection(variant):undefined" :revision="revision" :uuid="uuid" @show="show"/>
-    </section>
-    <section class="work-group" v-if="isAdmin">
-      <h2>Administration</h2>
-      <Profiles v-if="isAdmin"/>
-      <Thresholds v-if="isAdmin"/>
-      <Skills v-if="isAdmin" @saved="skillKey++"/>
-      <Models :key="skillKey" v-if="isAdmin"/>
-      <Retention v-if="isAdmin"/>
     </section>
     <section class="work-group reports" v-if="report">
       <h2>Berichte</h2>

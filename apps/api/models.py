@@ -1,15 +1,17 @@
-from typing import Annotated
+from typing import Annotated, Literal
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
+from apps.ai import gateway, skills
 from apps.ai.gateway import Refused, bind, perform
 from apps.ai.guard import color_sample
 from apps.ai.provider import BASES, Access
 
-from .identity import User, admin, audit
+from .identity import User, admin, audit, current
+from .parameters import read as settings
 from .security import vault
 from .skills import capabilities
 from .storage import connect
@@ -49,6 +51,56 @@ class Toggle(BaseModel):
     online: bool
 
 
+class PromptAgent(BaseModel):
+    agent: Literal["Bericht", "Erstellen"]
+    reason: str | None
+
+
+@router.get(
+    "/agents",
+    responses={
+        200: {
+            "content": {
+                "application/json": {
+                    "example": [
+                        {"agent": "Bericht", "reason": None},
+                        {"agent": "Erstellen", "reason": "SAP-Berechtigung fehlt."},
+                    ]
+                }
+            }
+        },
+        401: {"description": "Anmeldung erforderlich"},
+        503: {"description": "Skill-Stand nicht lesbar"},
+    },
+)
+def prompt_agents(user: Annotated[User, Depends(current)]) -> list[PromptAgent]:
+    """Nur frei adressierbare Agenten, ohne Zugangsdaten oder Anlage eines KI-Auftrags."""
+    try:
+        _, registry = skills.read()
+    except Refused as err:
+        raise HTTPException(503, str(err)) from None
+    result = []
+    with connect() as db:
+        for agent in ("Bericht", "Erstellen"):
+            reason = None
+            skill = next((s for s in registry.skills if s.agent == agent), None)
+            if agent == "Erstellen" and not user.allowed(["SAP"]):
+                reason = "SAP-Berechtigung fehlt."
+            elif not skill:
+                reason = "Kein Skill zugeordnet."
+            else:
+                try:
+                    gateway.checked_access(
+                        gateway.current(db, skill.name), skill.images
+                    )
+                except Refused as err:
+                    reason = str(err)
+                except ValueError:
+                    reason = "Anbieter oder Modell ist ungültig."
+            result.append(PromptAgent(agent=agent, reason=reason))
+    return result
+
+
 @router.get(
     "",
     responses={
@@ -80,6 +132,11 @@ def read(user: Admin) -> dict:
          group by 1,2,3 order by 1,2,3""").fetchall()
         return {
             "bases": BASES,
+            "references": [
+                key
+                for key, source in settings()[1].references.items()
+                if source == "model_key"
+            ],
             "access": models,
             "assignments": assigned,
             "skills": capabilities(),
@@ -108,6 +165,8 @@ def change(user: Admin, policy: Policy) -> dict:
 
 @router.post("/access", status_code=201)
 def save(user: Admin, access: Access) -> dict:
+    if settings()[1].references.get(access.reference) != "model_key":
+        raise HTTPException(422, "Unbekannte Modellreferenz")
     with connect() as db:
         row = db.execute(
             "insert into ai_access(name,config,actor) values(%s,%s,%s) returning revision",

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import SourceLink from './SourceLink.vue'
 import {ref,onMounted} from 'vue'
 import {request} from './client'
 type Profile={version:number,window_seconds:number,duration_seconds:number,login_seconds:number}
@@ -20,10 +21,10 @@ async function update(save=false){
 onMounted(()=>update())
 </script>
 <template>
-<details><summary>Zeitgrenzen verwalten</summary>
-  <label>Startprofil<select v-model="kind" @change="update()" :disabled="busy">
+<section class="config-page"><h1>Zeitgrenzen verwalten</h1>
+  <div class="linked-field"><label>Startprofil<select v-model="kind" @change="update()" :disabled="busy">
     <option value="web">Manuell</option><option value="probe">Probe</option>
-  </select></label>
+  </select></label><SourceLink label="Startprofil" source="Manuelle Starts und Proben verwenden getrennte, hier bearbeitbare Fristen."/></div>
   <button class="secondary" :disabled="busy" @click="update()">Profil neu laden</button>
   <p v-if="busy">Profil wird geladen …</p>
   <p v-if="error" role="alert">{{error}}</p>
@@ -37,5 +38,5 @@ onMounted(()=>update())
       <button :disabled="busy">Zeitgrenzen speichern</button>
     </div>
   </form>
-</details>
+</section>
 </template>
